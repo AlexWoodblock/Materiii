@@ -5,19 +5,33 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            if let error = viewModel.error {
-                Text(error)
-                    .foregroundStyle(.red)
-            } else {
-                metadataSection
-                progressSection
-                controlsSection
-            }
+            trackNameSection
+            metadataSection
+            progressSection
+            controlsSection
+            navigationSection
         }
         .padding()
         .task {
-            try? await viewModel.load()
+            await viewModel.loadInitial()
         }
+        .alert(
+            "Error",
+            isPresented: Binding(
+                get: { viewModel.error != nil },
+                set: { if !$0 { viewModel.dismissError() } }
+            )
+        ) {
+            Button("OK") { viewModel.dismissError() }
+        } message: {
+            Text(viewModel.error ?? "")
+        }
+    }
+
+    private var trackNameSection: some View {
+        Text(viewModel.trackName)
+            .font(.caption.monospaced())
+            .foregroundStyle(.secondary)
     }
 
     private var metadataSection: some View {
@@ -59,6 +73,25 @@ struct ContentView: View {
             }
             .disabled(viewModel.error != nil)
         }
+    }
+
+    private var navigationSection: some View {
+        HStack(spacing: 60) {
+            Button {
+                Task { await viewModel.previous() }
+            } label: {
+                Image(systemName: "backward.fill")
+                    .font(.system(size: 28))
+            }
+
+            Button {
+                Task { await viewModel.next() }
+            } label: {
+                Image(systemName: "forward.fill")
+                    .font(.system(size: 28))
+            }
+        }
+        .disabled(viewModel.error != nil)
     }
 
     private func formatted(_ interval: TimeInterval) -> String {

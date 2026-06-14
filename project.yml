@@ -1,6 +1,6 @@
 name: MusicPlayerApp
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.woodblockwithoutco
   deploymentTarget:
     iOS: "17.0"
 
@@ -16,14 +16,23 @@ targets:
     platform: iOS
     sources:
       - Sources/MusicPlayeriOS
+      - path: Sources/MusicPlayeriOS/Localizable.xcstrings
+        type: file
+        buildPhase: resources
       - path: test_assets/sonic.vgm
+        type: file
+        buildPhase: resources
+      - path: test_assets/ff6.spc
+        type: file
+        buildPhase: resources
+      - path: test_assets/broken2.nsf
         type: file
         buildPhase: resources
     dependencies:
       - package: Core
       - package: MusicPlayer
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: com.example.MusicPlayeriOS
+      PRODUCT_BUNDLE_IDENTIFIER: com.woodblockwithoutco.RetroPlayer
       INFOPLIST_FILE: Supporting/Info-iOS.plist
     info:
       path: Supporting/Info-iOS.plist
