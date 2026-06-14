@@ -1,0 +1,38 @@
+name: MusicPlayerApp
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+
+packages:
+  Core:
+    path: Packages/Core
+  MusicPlayer:
+    path: Packages/MusicPlayer
+
+targets:
+  MusicPlayeriOS:
+    type: application
+    platform: iOS
+    sources:
+      - Sources/MusicPlayeriOS
+      - path: test_assets/sonic.vgm
+        type: file
+        buildPhase: resources
+    dependencies:
+      - package: Core
+      - package: MusicPlayer
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.example.MusicPlayeriOS
+      INFOPLIST_FILE: Supporting/Info-iOS.plist
+    info:
+      path: Supporting/Info-iOS.plist
+      properties:
+        UILaunchStoryboardName: ""
+        UIApplicationSupportsMultipleScenes: false
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
