@@ -8,7 +8,6 @@ struct ContentView: View {
             trackNameSection
             metadataSection
             progressSection
-            controlsSection
             navigationSection
         }
         .padding()
@@ -62,8 +61,15 @@ struct ContentView: View {
         }
     }
 
-    private var controlsSection: some View {
-        HStack(spacing: 40) {
+    private var navigationSection: some View {
+        HStack(spacing: 60) {
+            Button {
+                Task { await viewModel.previous() }
+            } label: {
+                Image(systemName: "backward.fill")
+                    .font(.system(size: 28))
+            }
+
             Button {
                 Task { await viewModel.togglePlayPause() }
             } label: {
@@ -72,16 +78,14 @@ struct ContentView: View {
                     .symbolRenderingMode(.hierarchical)
             }
             .disabled(viewModel.error != nil)
-        }
-    }
 
-    private var navigationSection: some View {
-        HStack(spacing: 60) {
             Button {
-                Task { await viewModel.previous() }
+                Task { await viewModel.toggleLooping() }
             } label: {
-                Image(systemName: "backward.fill")
+                Image(systemName: "repeat")
                     .font(.system(size: 28))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(viewModel.isLooping ? Color.accentColor : .secondary)
             }
 
             Button {

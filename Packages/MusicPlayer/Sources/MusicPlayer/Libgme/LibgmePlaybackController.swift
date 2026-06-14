@@ -4,8 +4,10 @@ actor LibgmePlaybackController {
 
     let playbackStates: AsyncStream<MusicPlaybackState>
     let playbackDuration: AsyncStream<Duration>
+    let optionsUpdates: AsyncStream<MusicPlayerOptions>
     private let playbackStateContinuation: AsyncStream<MusicPlaybackState>.Continuation
     private let playbackDurationContinuation: AsyncStream<Duration>.Continuation
+    private let optionsContinuation: AsyncStream<MusicPlayerOptions>.Continuation
 
     private let decoder: LibgmeDecoder
     private let audioOutput: LibgmeAudioOutput
@@ -29,6 +31,10 @@ actor LibgmePlaybackController {
         self.playbackDuration = durationStream
         self.playbackDurationContinuation = durationContinuation
 
+        let (optionsStream, optionsContinuation) = AsyncStream<MusicPlayerOptions>.makeStream()
+        self.optionsUpdates = optionsStream
+        self.optionsContinuation = optionsContinuation
+
         self.decoder = decoder
         self.audioOutput = audioOutput
     }
@@ -43,6 +49,14 @@ actor LibgmePlaybackController {
         }
 
         try audioOutput.start()
+        AudioSessionHelper.setupRemoteCommands(
+            play: { [weak self] in
+                Task { try? await self?.play() }
+            },
+            pause: { [weak self] in
+                Task { await self?.pause() }
+            }
+        )
         updateState(.playing)
         startEndMonitorIfNeeded()
         startDurationMonitor()
@@ -61,6 +75,7 @@ actor LibgmePlaybackController {
 
     func set(options: MusicPlayerOptions) throws {
         self.options = options
+        optionsContinuation.yield(options)
 
         switch currentPlaybackState {
         case .paused:
@@ -69,7 +84,6 @@ actor LibgmePlaybackController {
         case .playing:
             stopDurationMonitor()
             stopEndMonitor()
-            audioOutput.pause()
             do {
                 try decoder.set(options: options)
                 try audioOutput.start()
@@ -148,6 +162,7 @@ actor LibgmePlaybackController {
         
         let duration = decoder.currentPlaybackDuration()
         currentDuration = duration
+        AudioSessionHelper.updateElapsedTime(duration)
         playbackDurationContinuation.yield(duration)
     }
 

@@ -178,8 +178,6 @@ final class LibgmeDecoder: @unchecked Sendable {
 
         self.options = options
         Self.apply(options: options, to: emulator)
-
-        renderedFrames = 0
     }
 
     func requestRestart() throws {

@@ -52,6 +52,7 @@ final class LibgmeAudioOutput: @unchecked Sendable {
 
         try AudioSessionHelper.activatePlaybackSession()
         try engine.start()
+        AudioSessionHelper.publish(metadata: decoder.metadata)
     }
 
     func pause() {

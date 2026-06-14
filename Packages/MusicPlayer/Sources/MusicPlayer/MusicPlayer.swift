@@ -3,13 +3,14 @@ import Foundation
 public protocol MusicPlayer: Sendable {
     var playbackStates: AsyncStream<MusicPlaybackState> { get }
     var playbackDuration: AsyncStream<Duration> { get }
+    var options: AsyncStream<MusicPlayerOptions> { get }
 
     var currentPlaybackState: MusicPlaybackState { get async }
     var currentDuration: Duration { get async }
     
     var metadata: MusicMetadata { get async throws }
     
-    var options: MusicPlayerOptions { get async }
+    var currentOptions: MusicPlayerOptions { get async }
 
     func play() async throws
     func pause() async

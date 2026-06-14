@@ -25,16 +25,19 @@ final class PlayerViewModel {
     private(set) var totalSeconds: TimeInterval = 0
     private(set) var error: String?
     private(set) var trackName: String = ""
+    private(set) var isLooping: Bool = false
 
     private var trackIndex = 0
     private var player: (any MusicPlayer)?
     private var stateTask: Task<Void, Never>?
     private var durationTask: Task<Void, Never>?
+    private var optionsTask: Task<Void, Never>?
     private var activeLoadTask: Task<Void, Never>?
 
     deinit {
         stateTask?.cancel()
         durationTask?.cancel()
+        optionsTask?.cancel()
         activeLoadTask?.cancel()
     }
 
@@ -57,6 +60,7 @@ final class PlayerViewModel {
         activeLoadTask?.cancel()
         stateTask?.cancel()
         durationTask?.cancel()
+        optionsTask?.cancel()
         player = nil
 
         let track = tracks[index]
@@ -97,6 +101,15 @@ final class PlayerViewModel {
                     }
                 }
 
+                let initialOptions = await player.currentOptions
+                isLooping = initialOptions.contains(.looping)
+
+                optionsTask = Task { [weak self] in
+                    for await options in player.options {
+                        self?.isLooping = options.contains(.looping)
+                    }
+                }
+
                 try await player.set(options: [])
                 try await player.play()
             } catch {
@@ -117,6 +130,17 @@ final class PlayerViewModel {
             } else {
                 try await player.play()
             }
+            error = nil
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    func toggleLooping() async {
+        guard let player else { return }
+        let newOptions: MusicPlayerOptions = isLooping ? [] : [.looping]
+        do {
+            try await player.set(options: newOptions)
             error = nil
         } catch {
             self.error = error.localizedDescription

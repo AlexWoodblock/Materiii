@@ -43,7 +43,11 @@ final class LibgmeMusicPlayer: MusicPlayer, Sendable {
         }
     }
     
-    var options: MusicPlayerOptions {
+    var options: AsyncStream<MusicPlayerOptions> {
+        playbackController.optionsUpdates
+    }
+
+    var currentOptions: MusicPlayerOptions {
         get async {
             await playbackController.options
         }
