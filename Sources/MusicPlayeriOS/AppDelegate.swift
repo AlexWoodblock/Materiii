@@ -7,11 +7,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        do {
-            try AudioSessionHelper.activatePlaybackSession()
-        } catch {
-            print("Failed to configure audio session: \(error)")
-        }
         return true
     }
 

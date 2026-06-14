@@ -36,7 +36,7 @@ final class PlayerViewModel {
 
         metadata = try await player.getMetadata()
         if let duration = metadata?.duration {
-            totalSeconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18
+            totalSeconds = Double(duration.components.seconds)
         }
 
         stateTask = Task { [weak self] in
@@ -47,7 +47,7 @@ final class PlayerViewModel {
 
         durationTask = Task { [weak self] in
             for await duration in player.playbackDuration {
-                let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18
+                let seconds = Double(duration.components.seconds)
                 self?.elapsedSeconds = seconds
             }
         }
