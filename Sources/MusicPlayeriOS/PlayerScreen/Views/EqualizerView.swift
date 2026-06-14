@@ -24,9 +24,10 @@ struct EqualizerView: View {
             .frame(maxHeight: .infinity, alignment: .bottom)
             .padding(PlayerStyles.baseUnit)
         }
+        .padding(.horizontal, PlayerStyles.squarePadding - Self.glassCornerRadius)
         .aspectRatio(1, contentMode: .fit)
-        .padding(.horizontal, PlayerStyles.squarePadding)
         .background(glassBackground)
+        .padding(.horizontal, PlayerStyles.squarePadding)
     }
 
     private var glassBackground: some View {
