@@ -103,7 +103,15 @@ actor LibgmePlaybackController {
         }
 
         endMonitorTask = Task { [weak self] in
-            await self?.monitorEndedPlayback()
+            while !Task.isCancelled {
+                do {
+                    try await Task.sleep(for: Self.durationMonitorInterval)
+                } catch {
+                    return
+                }
+
+                await self?.checkEndedPlayback()
+            }
         }
     }
 
@@ -116,7 +124,15 @@ actor LibgmePlaybackController {
         stopDurationMonitor()
 
         durationMonitorTask = Task { [weak self] in
-            await self?.monitorPlaybackDuration()
+            while !Task.isCancelled {
+                do {
+                    try await Task.sleep(for: Self.durationMonitorInterval)
+                } catch {
+                    return
+                }
+
+                await self?.checkPlaybackDuration()
+            }
         }
     }
 
@@ -125,42 +141,26 @@ actor LibgmePlaybackController {
         durationMonitorTask = nil
     }
 
-    private func monitorPlaybackDuration() async {
-        while !Task.isCancelled {
-            do {
-                try await Task.sleep(for: Self.durationMonitorInterval)
-            } catch {
-                return
-            }
-
-            guard currentPlaybackState == .playing else {
-                return
-            }
-
-            let duration = decoder.currentPlaybackDuration()
-            currentDuration = duration
-            playbackDurationContinuation.yield(duration)
+    private func checkPlaybackDuration() async {
+        guard currentPlaybackState == .playing else {
+            return
         }
+        
+        let duration = decoder.currentPlaybackDuration()
+        currentDuration = duration
+        playbackDurationContinuation.yield(duration)
     }
 
-    private func monitorEndedPlayback() async {
-        while !Task.isCancelled {
-            do {
-                try await Task.sleep(for: Self.endMonitorInterval)
-            } catch {
-                return
-            }
-
-            guard currentPlaybackState == .playing else {
-                return
-            }
-
-            if decoder.hasReachedEnd() {
-                audioOutput.pause()
-                endMonitorTask = nil
-                updateState(.ended)
-                return
-            }
+    private func checkEndedPlayback() async {
+        guard currentPlaybackState == .playing else {
+            return
+        }
+        
+        if decoder.hasReachedEnd() {
+            audioOutput.pause()
+            endMonitorTask = nil
+            updateState(.ended)
+            return
         }
     }
 }

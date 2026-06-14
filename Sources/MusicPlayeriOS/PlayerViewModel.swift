@@ -9,13 +9,16 @@ private struct BundledTrack {
 }
 
 private let tracks: [BundledTrack] = [
-    .init(name: "sonic", fileExtension: "vgm"),
     .init(name: "ff6", fileExtension: "spc"),
+    .init(name: "sonic", fileExtension: "vgm"),
     .init(name: "broken2", fileExtension: "nsf"),
 ]
 
 @Observable
 final class PlayerViewModel {
+    
+    private static let secondsInAttosecond = 1e-18
+    
     private(set) var metadata: MusicMetadata?
     private(set) var playbackState: MusicPlaybackState = .paused
     private(set) var elapsedSeconds: TimeInterval = 0
@@ -23,6 +26,7 @@ final class PlayerViewModel {
     private(set) var error: String?
     private(set) var trackName: String = ""
 
+    private var trackIndex = 0
     private var player: (any MusicPlayer)?
     private var stateTask: Task<Void, Never>?
     private var durationTask: Task<Void, Never>?
@@ -39,20 +43,15 @@ final class PlayerViewModel {
     }
 
     func next() async {
-        guard let current = tracks.firstIndex(where: { "\($0.name).\($0.fileExtension)" == trackName }) else {
-            await load(at: 0)
-            return
-        }
-        await load(at: (current + 1) % tracks.count)
+        trackIndex = (trackIndex + 1) % tracks.count
+        await load(at: trackIndex)
     }
 
     func previous() async {
-        guard let current = tracks.firstIndex(where: { "\($0.name).\($0.fileExtension)" == trackName }) else {
-            await load(at: 0)
-            return
-        }
-        await load(at: (current - 1 + tracks.count) % tracks.count)
+        trackIndex = (trackIndex - 1 + tracks.count) % tracks.count
+        await load(at: trackIndex)
     }
+
 
     private func load(at index: Int) async {
         activeLoadTask?.cancel()
@@ -73,19 +72,15 @@ final class PlayerViewModel {
         error = nil
         trackName = "\(track.name).\(track.fileExtension)"
 
-        let loadTask = Task {
-            let player = try await MusicPlayerFactory().createMusicPlayer(path: url, format: format)
-            return player
-        }
         activeLoadTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let player = try await loadTask.value
+                let player = try await MusicPlayerFactory().createMusicPlayer(path: url, format: format)
                 self.player = player
 
                 metadata = try await player.metadata
                 if let duration = metadata?.duration {
-                    totalSeconds = Double(duration.components.seconds)
+                    totalSeconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * Self.secondsInAttosecond
                 }
                 elapsedSeconds = 0
 
@@ -94,9 +89,10 @@ final class PlayerViewModel {
                         self?.playbackState = state
                     }
                 }
+
                 durationTask = Task { [weak self] in
                     for await duration in player.playbackDuration {
-                        let seconds = Double(duration.components.seconds)
+                        let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * Self.secondsInAttosecond
                         self?.elapsedSeconds = seconds
                     }
                 }
