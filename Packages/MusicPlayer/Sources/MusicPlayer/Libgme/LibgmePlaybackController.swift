@@ -1,6 +1,7 @@
 actor LibgmePlaybackController {
     private static let endMonitorInterval: Duration = .milliseconds(100)
     private static let durationMonitorInterval: Duration = .milliseconds(100)
+    private static let frequencyAnalysisInterval: Duration = .milliseconds(33)
 
     let playbackStates: AsyncStream<MusicPlaybackState>
     let playbackDuration: AsyncStream<Duration>
@@ -11,17 +12,22 @@ actor LibgmePlaybackController {
 
     private let decoder: LibgmeDecoder
     private let audioOutput: LibgmeAudioOutput
+    private let analyzer: AudioAnalyzer
+    private let accumulator: AudioSampleAccumulator
     private(set) var currentPlaybackState: MusicPlaybackState = .paused
     private(set) var currentDuration: Duration = .seconds(0)
     private(set) var options: MusicPlayerOptions = [.looping]
     
-    // Ongoing playback monitors. We use them to avoid putting monitoring code in the renderer.
-    private var endMonitorTask: Task<Void, Never>? // tracks track ending
-    private var durationMonitorTask: Task<Void, Never>? // tracks
+    // Ongoing playback monitors.
+    private var endMonitorTask: Task<Void, Never>?
+    private var durationMonitorTask: Task<Void, Never>?
+    private var frequencyAnalysisTask: Task<Void, Never>?
 
     init(
         decoder: LibgmeDecoder,
-        audioOutput: LibgmeAudioOutput
+        audioOutput: LibgmeAudioOutput,
+        analyzer: AudioAnalyzer,
+        accumulator: AudioSampleAccumulator
     ) {
         let (stateStream, stateContinuation) = AsyncStream<MusicPlaybackState>.makeStream()
         self.playbackStates = stateStream
@@ -37,6 +43,12 @@ actor LibgmePlaybackController {
 
         self.decoder = decoder
         self.audioOutput = audioOutput
+        self.analyzer = analyzer
+        self.accumulator = accumulator
+    }
+
+    func readBuckets() -> [Float32] {
+        analyzer.readBuckets()
     }
 
     func play() throws {
@@ -60,6 +72,7 @@ actor LibgmePlaybackController {
         updateState(.playing)
         startEndMonitorIfNeeded()
         startDurationMonitor()
+        startFrequencyAnalysis()
     }
 
     func pause() {
@@ -69,6 +82,7 @@ actor LibgmePlaybackController {
 
         stopEndMonitor()
         stopDurationMonitor()
+        stopFrequencyAnalysis()
         audioOutput.pause()
         updateState(.paused)
     }
@@ -84,12 +98,14 @@ actor LibgmePlaybackController {
         case .playing:
             stopDurationMonitor()
             stopEndMonitor()
+            stopFrequencyAnalysis()
             do {
                 try decoder.set(options: options)
                 try audioOutput.start()
                 updateState(.playing)
                 startEndMonitorIfNeeded()
                 startDurationMonitor()
+                startFrequencyAnalysis()
             } catch {
                 updateState(.paused)
                 throw error
@@ -177,5 +193,31 @@ actor LibgmePlaybackController {
             updateState(.ended)
             return
         }
+    }
+
+    private func startFrequencyAnalysis() {
+        stopFrequencyAnalysis()
+
+        frequencyAnalysisTask = Task { [weak self] in
+            while !Task.isCancelled {
+                do {
+                    try await Task.sleep(for: Self.frequencyAnalysisInterval)
+                } catch {
+                    return
+                }
+
+                await self?.runFrequencyAnalysis()
+            }
+        }
+    }
+
+    private func stopFrequencyAnalysis() {
+        frequencyAnalysisTask?.cancel()
+        frequencyAnalysisTask = nil
+    }
+
+    private func runFrequencyAnalysis() {
+        guard currentPlaybackState == .playing else { return }
+        analyzer.process(accumulator: accumulator)
     }
 }

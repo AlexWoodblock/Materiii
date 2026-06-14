@@ -9,10 +9,9 @@ struct PlayerView: View {
             Spacer()
 
             ZStack {
-                Rectangle()
-                    .fill(.red)
-                    .aspectRatio(1, contentMode: .fit)
-                    .padding(.horizontal, PlayerStyles.squarePadding)
+                TimelineView(.animation(minimumInterval: 1 / 60)) { _ in
+                    EqualizerView(buckets: viewModel.frequencyBuckets)
+                }
 
                 Color.clear
                     .contentShape(Rectangle())
@@ -32,8 +31,6 @@ struct PlayerView: View {
                     )
             }
             .frame(maxWidth: .infinity)
-
-            Spacer()
 
             PlayerControls(
                 trackName: viewModel.trackName,

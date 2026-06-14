@@ -15,9 +15,17 @@ final class LibgmeMusicPlayer: MusicPlayer, Sendable {
             type: libgmeType,
             sampleRate: LibgmeMusicPlayer.sampleRate
         )
-        self.playbackController = try LibgmePlaybackController(
+        let accumulator = AudioSampleAccumulator(capacity: 8192)
+        let audioOutput = try LibgmeAudioOutput(
             decoder: self.decoder,
-            audioOutput: LibgmeAudioOutput(decoder: self.decoder)
+            accumulator: accumulator
+        )
+        let analyzer = AudioAnalyzer()
+        self.playbackController = LibgmePlaybackController(
+            decoder: self.decoder,
+            audioOutput: audioOutput,
+            analyzer: analyzer,
+            accumulator: accumulator
         )
     }
     
@@ -55,6 +63,12 @@ final class LibgmeMusicPlayer: MusicPlayer, Sendable {
 
     var playbackDuration: AsyncStream<Duration> {
         playbackController.playbackDuration
+    }
+
+    var currentFrequencyBuckets: [Float32] {
+        get async {
+            await playbackController.readBuckets()
+        }
     }
 
     func play() async throws {

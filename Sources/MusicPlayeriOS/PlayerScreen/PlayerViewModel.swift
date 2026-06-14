@@ -8,6 +8,7 @@ private struct BundledTrack {
     let fileExtension: String
 }
 
+// TODOWDB: add actual queue
 private let tracks: [BundledTrack] = [
     .init(name: "ff6", fileExtension: "spc"),
     .init(name: "sonic", fileExtension: "vgm"),
@@ -19,6 +20,7 @@ final class PlayerViewModel {
 
     private static let secondsInAttosecond = 1e-18
     private static let loopingUserDefaultsKey = "isLooping"
+    private static let frequencyPollingInterval: Duration = .milliseconds(16)
 
     private let userDefaults: UserDefaults
 
@@ -30,12 +32,14 @@ final class PlayerViewModel {
     private(set) var trackName: String = ""
     private(set) var isLooping: Bool
     private(set) var hasLoadError: Bool = false
+    private(set) var frequencyBuckets: [Float32] = .init(repeating: 0, count: 0)
 
     private var trackIndex = 0
     private var player: (any MusicPlayer)?
     private var stateTask: Task<Void, Never>?
     private var durationTask: Task<Void, Never>?
     private var optionsTask: Task<Void, Never>?
+    private var frequencyTask: Task<Void, Never>?
     private var activeLoadTask: Task<Void, Never>?
 
     init(userDefaults: UserDefaults = .standard) {
@@ -47,6 +51,7 @@ final class PlayerViewModel {
         stateTask?.cancel()
         durationTask?.cancel()
         optionsTask?.cancel()
+        frequencyTask?.cancel()
         activeLoadTask?.cancel()
     }
 
@@ -72,6 +77,7 @@ final class PlayerViewModel {
         stateTask?.cancel()
         durationTask?.cancel()
         optionsTask?.cancel()
+        frequencyTask?.cancel()
         player = nil
 
         let track = tracks[index]
@@ -123,11 +129,20 @@ final class PlayerViewModel {
                     }
                 }
 
+                frequencyTask = Task { [weak self] in
+                    while !Task.isCancelled {
+                        let buckets = await player.currentFrequencyBuckets
+                        self?.frequencyBuckets = buckets
+                        try? await Task.sleep(for: Self.frequencyPollingInterval)
+                    }
+                }
+
                 let savedOptions: MusicPlayerOptions = isLooping ? [.looping] : []
                 try await player.set(options: savedOptions)
                 try await player.play()
             } catch {
                 hasLoadError = true
+                frequencyBuckets = .init(repeating: 0, count: 0)
                 self.error = error.localizedDescription
             }
         }

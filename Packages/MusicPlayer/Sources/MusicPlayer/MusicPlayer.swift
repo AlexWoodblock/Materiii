@@ -11,6 +11,8 @@ public protocol MusicPlayer: Sendable {
     var metadata: MusicMetadata { get async throws }
     
     var currentOptions: MusicPlayerOptions { get async }
+    
+    var currentFrequencyBuckets: [Float32] { get async }
 
     func play() async throws
     func pause() async

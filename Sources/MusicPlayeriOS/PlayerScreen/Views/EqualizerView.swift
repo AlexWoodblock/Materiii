@@ -1,0 +1,41 @@
+import SwiftUI
+
+struct EqualizerView: View {
+    private static let barSpacing: CGFloat = 3
+    private static let barCornerRadius: CGFloat = 3
+    private static let minimumBarHeight: CGFloat = 1
+    private static let amplitudeGain: CGFloat = 2
+    private static let glassCornerRadius: CGFloat = 20
+
+    let buckets: [Float32]
+
+    var body: some View {
+        GeometryReader { geo in
+            HStack(alignment: .bottom, spacing: Self.barSpacing) {
+                ForEach(buckets.indices, id: \.self) { i in
+                    RoundedRectangle(cornerRadius: Self.barCornerRadius)
+                        .fill(Color.accentColor)
+                        .frame(height: max(
+                            Self.minimumBarHeight,
+                            min(geo.size.height, geo.size.height * CGFloat(buckets[i]) * Self.amplitudeGain)
+                        ))
+                }
+            }
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .padding(PlayerStyles.baseUnit)
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .padding(.horizontal, PlayerStyles.squarePadding)
+        .background(glassBackground)
+    }
+
+    private var glassBackground: some View {
+        RoundedRectangle(cornerRadius: Self.glassCornerRadius)
+            .fill(.ultraThinMaterial)
+            .shadow(color: .black.opacity(PlayerStyles.shadowOpacity), radius: PlayerStyles.baseUnit, x: 0, y: PlayerStyles.baseUnit / 2)
+            .overlay(
+                RoundedRectangle(cornerRadius: Self.glassCornerRadius)
+                    .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth)
+            )
+    }
+}
