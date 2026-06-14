@@ -1,0 +1,38 @@
+import CoreGraphics
+
+class PlayerStyles {
+    private init() {
+    }
+
+    // MARK: - Base
+    static let baseUnit: CGFloat = 4
+
+    // MARK: - Spacing
+    static let interSectionSpacing: CGFloat = 5 * baseUnit
+    static let innerSectionSpacing: CGFloat = baseUnit
+    static let glassButtonSpacing: CGFloat = 15 * baseUnit
+    static let bottomRowVerticalSpacing: CGFloat = 10 * baseUnit
+    static let pillHorizontalSpacing: CGFloat = 8 * baseUnit
+    static let pillEdgePadding: CGFloat = 5 * baseUnit
+    static let pillVerticalPadding: CGFloat = 3 * baseUnit
+    static let squarePadding: CGFloat = 10 * baseUnit
+
+    // MARK: - Icon & Button Sizes
+    static let smallIconSize: CGFloat = 7 * baseUnit
+    static let largeIconSize: CGFloat = 14 * baseUnit
+    static let smallerIconSize: CGFloat = 5 * baseUnit
+    static let glassRadiusSmall: CGFloat = 12 * baseUnit
+    static let glassRadiusLarge: CGFloat = 20 * baseUnit
+
+    // MARK: - Gesture Thresholds
+    static let swipeTranslationThreshold: CGFloat = 4 * baseUnit
+    static let swipeVelocityThreshold: CGFloat = 300
+
+    // MARK: - Line Widths
+    static let strokeLineWidth: CGFloat = 1
+
+    // MARK: - Opacities
+    static let disabledOpacity: Double = 0.5
+    static let shadowOpacity: Double = 0.15
+    static let strokeOpacity: Double = 0.3
+}

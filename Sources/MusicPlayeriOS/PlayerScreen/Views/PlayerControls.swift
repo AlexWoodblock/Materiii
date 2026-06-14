@@ -1,0 +1,162 @@
+import SwiftUI
+
+struct PlayerControls: View {
+
+    private static let errorPlaceholderElapsed: TimeInterval = 0
+    private static let errorPlaceholderTotal: TimeInterval = 1
+
+    let trackName: String
+    let title: String?
+    let author: String?
+    let game: String?
+    let hasLoadError: Bool
+    let isPlaying: Bool
+    let isLooping: Bool
+    let elapsedSeconds: TimeInterval
+    let totalSeconds: TimeInterval
+    let onPrevious: () async -> Void
+    let onTogglePlayPause: () async -> Void
+    let onNext: () async -> Void
+    let onToggleLooping: () async -> Void
+
+    var body: some View {
+        VStack(spacing: PlayerStyles.interSectionSpacing) {
+            trackNameSection
+            metadataSection
+            progressSection
+
+            VStack(spacing: PlayerStyles.bottomRowVerticalSpacing) {
+                HStack(spacing: PlayerStyles.glassButtonSpacing) {
+                    Button {
+                        Task { await onPrevious() }
+                    } label: {
+                        Image(systemName: "backward.fill")
+                            .font(.system(size: PlayerStyles.smallIconSize))
+                            .foregroundStyle(.primary)
+                            .background(glassBackground(size: PlayerStyles.glassRadiusSmall))
+                    }
+
+                    Button {
+                        Task { await onTogglePlayPause() }
+                    } label: {
+                        Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                            .font(.system(size: PlayerStyles.largeIconSize))
+                            .foregroundStyle(.primary)
+                            .background(glassBackground(size: PlayerStyles.glassRadiusLarge))
+                    }
+                    .disabled(hasLoadError)
+                    .opacity(hasLoadError ? PlayerStyles.disabledOpacity : 1)
+
+                    Button {
+                        Task { await onNext() }
+                    } label: {
+                        Image(systemName: "forward.fill")
+                            .font(.system(size: PlayerStyles.smallIconSize))
+                            .foregroundStyle(.primary)
+                            .background(glassBackground(size: PlayerStyles.glassRadiusSmall))
+                    }
+                }
+
+                HStack {
+                    Spacer()
+
+                    HStack(spacing: PlayerStyles.pillHorizontalSpacing) {
+                        Button {
+
+                        } label: {
+                            Image(systemName: "list.bullet")
+                                .font(.system(size: PlayerStyles.smallerIconSize))
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Button {
+                            Task { await onToggleLooping() }
+                        } label: {
+                            Image(systemName: "repeat")
+                                .font(.system(size: PlayerStyles.smallerIconSize))
+                                .foregroundStyle(isLooping ? Color.accentColor : .secondary)
+                        }
+                        .disabled(hasLoadError)
+                        .opacity(hasLoadError ? PlayerStyles.disabledOpacity : 1)
+                    }
+                    .padding(.horizontal, PlayerStyles.pillEdgePadding)
+                    .padding(.vertical, PlayerStyles.pillVerticalPadding)
+                    .background(glassPillBackground())
+
+                    Spacer()
+                }
+            }
+        }
+        .padding()
+    }
+
+    private func glassPillBackground() -> some View {
+        Capsule()
+            .fill(.ultraThinMaterial)
+            .shadow(color: .black.opacity(PlayerStyles.shadowOpacity), radius: PlayerStyles.baseUnit, x: 0, y: PlayerStyles.baseUnit / 2)
+            .overlay(
+                Capsule()
+                    .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth)
+            )
+    }
+
+    private var trackNameSection: some View {
+        Text(trackName)
+            .font(.caption.monospaced())
+            .foregroundStyle(.secondary)
+    }
+
+
+    private func glassBackground(size: CGFloat) -> some View {
+        Circle()
+            .fill(.ultraThinMaterial)
+            .frame(width: size, height: size)
+            .shadow(color: .black.opacity(PlayerStyles.shadowOpacity), radius: PlayerStyles.baseUnit, x: 0, y: PlayerStyles.baseUnit / 2)
+            .overlay(
+                Circle()
+                    .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth)
+            )
+    }
+
+    private var metadataSection: some View {
+        VStack(spacing: PlayerStyles.innerSectionSpacing) {
+            if hasLoadError {
+                Text("Unknown").font(.title2).bold()
+                Text("Unknown").font(.subheadline).foregroundStyle(.secondary)
+                Text("Unknown").font(.subheadline).foregroundStyle(.secondary)
+            } else {
+                if let title {
+                    Text(title).font(.title2).bold()
+                }
+                if let author {
+                    Text(author).font(.subheadline).foregroundStyle(.secondary)
+                }
+                if let game {
+                    Text(game).font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private var progressSection: some View {
+        let elapsed = hasLoadError ? Self.errorPlaceholderElapsed : elapsedSeconds
+        let total = hasLoadError ? Self.errorPlaceholderTotal : totalSeconds
+        return VStack(spacing: PlayerStyles.innerSectionSpacing) {
+            ProgressView(value: total > 0 ? elapsed / total : 0)
+                .tint(.accentColor)
+            HStack {
+                Text(formatted(elapsed))
+                Spacer()
+                Text(formatted(total))
+            }
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(.secondary)
+        }
+    }
+
+    private func formatted(_ interval: TimeInterval) -> String {
+        let minutes = Int(interval) / 60
+        let seconds = Int(interval) % 60
+        return String(format: "%d:%02d", minutes, seconds)
+    }
+}
