@@ -16,16 +16,19 @@ private let tracks: [BundledTrack] = [
 
 @Observable
 final class PlayerViewModel {
-    
+
     private static let secondsInAttosecond = 1e-18
-    
+    private static let loopingUserDefaultsKey = "isLooping"
+
+    private let userDefaults: UserDefaults
+
     private(set) var metadata: MusicMetadata?
     private(set) var playbackState: MusicPlaybackState = .paused
     private(set) var elapsedSeconds: TimeInterval = 0
     private(set) var totalSeconds: TimeInterval = 0
     private(set) var error: String?
     private(set) var trackName: String = ""
-    private(set) var isLooping: Bool = false
+    private(set) var isLooping: Bool
     private(set) var hasLoadError: Bool = false
 
     private var trackIndex = 0
@@ -34,6 +37,11 @@ final class PlayerViewModel {
     private var durationTask: Task<Void, Never>?
     private var optionsTask: Task<Void, Never>?
     private var activeLoadTask: Task<Void, Never>?
+
+    init(userDefaults: UserDefaults = .standard) {
+        self.userDefaults = userDefaults
+        isLooping = userDefaults.bool(forKey: Self.loopingUserDefaultsKey)
+    }
 
     deinit {
         stateTask?.cancel()
@@ -115,7 +123,8 @@ final class PlayerViewModel {
                     }
                 }
 
-                try await player.set(options: [])
+                let savedOptions: MusicPlayerOptions = isLooping ? [.looping] : []
+                try await player.set(options: savedOptions)
                 try await player.play()
             } catch {
                 hasLoadError = true
@@ -143,6 +152,7 @@ final class PlayerViewModel {
         let newOptions: MusicPlayerOptions = isLooping ? [] : [.looping]
         do {
             try await player.set(options: newOptions)
+            userDefaults.set(!isLooping, forKey: Self.loopingUserDefaultsKey)
             error = nil
         } catch {
             self.error = error.localizedDescription

@@ -15,7 +15,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let viewModel = PlayerViewModel()
 
-        window.rootViewController = UIHostingController(rootView: ContentView(viewModel: viewModel))
+        window.rootViewController = UIHostingController(rootView: PlayerView(viewModel: viewModel))
         
         self.window = window
         window.makeKeyAndVisible()
