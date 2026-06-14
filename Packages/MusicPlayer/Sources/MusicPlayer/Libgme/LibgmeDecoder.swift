@@ -29,7 +29,7 @@ final class LibgmeDecoder: @unchecked Sendable {
     private let lock = NSLock()
     private var emulator: OpaquePointer?
     private let trackIndex = 0
-    private let metadata: MusicMetadata
+    let metadata: MusicMetadata
     private var options: MusicPlayerOptions = LibgmeDecoder.defaultOptions
 
     private var renderedFrames: Int64 = 0
@@ -169,10 +169,6 @@ final class LibgmeDecoder: @unchecked Sendable {
             audioBufferList,
             frameCount: frameCount
         )
-    }
-    
-    func getMetadata() -> MusicMetadata {
-        metadata
     }
 
     func set(options: MusicPlayerOptions) throws {

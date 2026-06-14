@@ -11,7 +11,7 @@ actor LibgmePlaybackController {
     private let audioOutput: LibgmeAudioOutput
     private(set) var currentPlaybackState: MusicPlaybackState = .paused
     private(set) var currentDuration: Duration = .seconds(0)
-    private var options: MusicPlayerOptions = [.looping]
+    private(set) var options: MusicPlayerOptions = [.looping]
     
     // Ongoing playback monitors. We use them to avoid putting monitoring code in the renderer.
     private var endMonitorTask: Task<Void, Never>? // tracks track ending

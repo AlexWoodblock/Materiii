@@ -34,7 +34,7 @@ final class PlayerViewModel {
         let player = try await MusicPlayerFactory().createMusicPlayer(path: url, format: format)
         self.player = player
 
-        metadata = try await player.getMetadata()
+        metadata = try await player.metadata
         if let duration = metadata?.duration {
             totalSeconds = Double(duration.components.seconds)
         }
@@ -52,7 +52,7 @@ final class PlayerViewModel {
             }
         }
 
-        try player.set(options: [])
+        try await player.set(options: [])
         try await player.play()
     }
 

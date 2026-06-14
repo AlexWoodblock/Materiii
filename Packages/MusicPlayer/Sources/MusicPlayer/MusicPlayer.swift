@@ -6,14 +6,14 @@ public protocol MusicPlayer: Sendable {
 
     var currentPlaybackState: MusicPlaybackState { get async }
     var currentDuration: Duration { get async }
+    
+    var metadata: MusicMetadata { get async throws }
+    
+    var options: MusicPlayerOptions { get async }
 
     func play() async throws
     func pause() async
 
-    // TODO: refactor into a variable!
-    func getMetadata() async throws -> MusicMetadata
-    
-    // TODO: make it a property with getter and setter!
     func set(options: MusicPlayerOptions) async throws
 }
 

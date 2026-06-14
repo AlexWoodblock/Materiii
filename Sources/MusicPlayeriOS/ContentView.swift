@@ -15,6 +15,9 @@ struct ContentView: View {
             }
         }
         .padding()
+        .task {
+            try? await viewModel.load()
+        }
     }
 
     private var metadataSection: some View {

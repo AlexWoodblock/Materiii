@@ -36,6 +36,18 @@ final class LibgmeMusicPlayer: MusicPlayer, Sendable {
     var playbackStates: AsyncStream<MusicPlaybackState> {
         playbackController.playbackStates
     }
+    
+    var metadata: MusicMetadata {
+        get async {
+            decoder.metadata
+        }
+    }
+    
+    var options: MusicPlayerOptions {
+        get async {
+            await playbackController.options
+        }
+    }
 
     var playbackDuration: AsyncStream<Duration> {
         playbackController.playbackDuration
@@ -47,10 +59,6 @@ final class LibgmeMusicPlayer: MusicPlayer, Sendable {
 
     func pause() async {
         await playbackController.pause()
-    }
-
-    func getMetadata() async throws -> MusicMetadata {
-        return decoder.getMetadata()
     }
 
     func set(options: MusicPlayerOptions) async throws {
