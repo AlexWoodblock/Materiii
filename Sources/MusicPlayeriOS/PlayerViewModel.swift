@@ -26,6 +26,7 @@ final class PlayerViewModel {
     private(set) var error: String?
     private(set) var trackName: String = ""
     private(set) var isLooping: Bool = false
+    private(set) var hasLoadError: Bool = false
 
     private var trackIndex = 0
     private var player: (any MusicPlayer)?
@@ -57,6 +58,8 @@ final class PlayerViewModel {
 
 
     private func load(at index: Int) async {
+        hasLoadError = false
+        error = nil
         activeLoadTask?.cancel()
         stateTask?.cancel()
         durationTask?.cancel()
@@ -65,10 +68,12 @@ final class PlayerViewModel {
 
         let track = tracks[index]
         guard let url = Bundle.main.url(forResource: track.name, withExtension: track.fileExtension) else {
+            hasLoadError = true
             error = "Bundled audio file \(track.name).\(track.fileExtension) not found"
             return
         }
         guard let format = SystemTypeResolver.resolve(byPath: url.path) else {
+            hasLoadError = true
             error = "Unsupported file format"
             return
         }
@@ -113,13 +118,10 @@ final class PlayerViewModel {
                 try await player.set(options: [])
                 try await player.play()
             } catch {
+                hasLoadError = true
                 self.error = error.localizedDescription
             }
         }
-    }
-
-    func dismissError() {
-        error = nil
     }
 
     func togglePlayPause() async {
@@ -145,5 +147,9 @@ final class PlayerViewModel {
         } catch {
             self.error = error.localizedDescription
         }
+    }
+
+    func dismissError() {
+        error = nil
     }
 }

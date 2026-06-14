@@ -3,6 +3,9 @@ import SwiftUI
 struct ContentView: View {
     let viewModel: PlayerViewModel
 
+    private static let errorPlaceholderElapsed: TimeInterval = 0
+    private static let errorPlaceholderTotal: TimeInterval = 1
+
     var body: some View {
         VStack(spacing: 20) {
             trackNameSection
@@ -35,26 +38,34 @@ struct ContentView: View {
 
     private var metadataSection: some View {
         VStack(spacing: 4) {
-            if let title = viewModel.metadata?.title {
-                Text(title).font(.title2).bold()
-            }
-            if let author = viewModel.metadata?.author {
-                Text(author).font(.subheadline).foregroundStyle(.secondary)
-            }
-            if let game = viewModel.metadata?.game {
-                Text(game).font(.subheadline).foregroundStyle(.secondary)
+            if viewModel.hasLoadError {
+                Text("Unknown").font(.title2).bold()
+                Text("Unknown").font(.subheadline).foregroundStyle(.secondary)
+                Text("Unknown").font(.subheadline).foregroundStyle(.secondary)
+            } else {
+                if let title = viewModel.metadata?.title {
+                    Text(title).font(.title2).bold()
+                }
+                if let author = viewModel.metadata?.author {
+                    Text(author).font(.subheadline).foregroundStyle(.secondary)
+                }
+                if let game = viewModel.metadata?.game {
+                    Text(game).font(.subheadline).foregroundStyle(.secondary)
+                }
             }
         }
     }
 
     private var progressSection: some View {
-        VStack(spacing: 4) {
-            ProgressView(value: viewModel.totalSeconds > 0 ? viewModel.elapsedSeconds / viewModel.totalSeconds : 0)
+        let elapsed = viewModel.hasLoadError ? Self.errorPlaceholderElapsed : viewModel.elapsedSeconds
+        let total = viewModel.hasLoadError ? Self.errorPlaceholderTotal : viewModel.totalSeconds
+        return VStack(spacing: 4) {
+            ProgressView(value: total > 0 ? elapsed / total : 0)
                 .tint(.accentColor)
             HStack {
-                Text(formatted(viewModel.elapsedSeconds))
+                Text(formatted(elapsed))
                 Spacer()
-                Text(formatted(viewModel.totalSeconds))
+                Text(formatted(total))
             }
             .font(.caption.monospacedDigit())
             .foregroundStyle(.secondary)
@@ -77,7 +88,7 @@ struct ContentView: View {
                     .font(.system(size: 56))
                     .symbolRenderingMode(.hierarchical)
             }
-            .disabled(viewModel.error != nil)
+            .disabled(viewModel.hasLoadError)
 
             Button {
                 Task { await viewModel.toggleLooping() }
@@ -87,6 +98,7 @@ struct ContentView: View {
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(viewModel.isLooping ? Color.accentColor : .secondary)
             }
+            .disabled(viewModel.hasLoadError)
 
             Button {
                 Task { await viewModel.next() }
@@ -95,7 +107,6 @@ struct ContentView: View {
                     .font(.system(size: 28))
             }
         }
-        .disabled(viewModel.error != nil)
     }
 
     private func formatted(_ interval: TimeInterval) -> String {
