@@ -190,6 +190,8 @@ actor LibgmePlaybackController {
         if decoder.hasReachedEnd() {
             audioOutput.pause()
             endMonitorTask = nil
+            analyzer.reset()
+            accumulator.reset()
             updateState(.ended)
             return
         }

@@ -105,6 +105,13 @@ final class AudioAnalyzer: @unchecked Sendable {
         return copy
     }
 
+    func reset() {
+        lock.lock()
+        smoothed = [Float](repeating: 0, count: Self.bucketCount)
+        latest = [Float](repeating: 0, count: Self.bucketCount)
+        lock.unlock()
+    }
+
     private static func computeBucketRanges(
         sampleRate: Int,
         fftSize: Int,

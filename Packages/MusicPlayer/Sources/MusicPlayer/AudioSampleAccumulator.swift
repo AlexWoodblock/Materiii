@@ -40,6 +40,11 @@ final class AudioSampleAccumulator: @unchecked Sendable {
         writeCount.load(ordering: .acquiring) &- readCount.load(ordering: .relaxed)
     }
 
+    func reset() {
+        writeCount.store(0, ordering: .relaxed)
+        readCount.store(0, ordering: .relaxed)
+    }
+
     deinit {
         buffer.deallocate()
     }
