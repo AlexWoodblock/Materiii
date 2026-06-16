@@ -1,5 +1,6 @@
 import SwiftUI
 
+// TODOWDB: at the end of the song, reset equalizer to 0
 struct EqualizerView: View {
     private static let barSpacing: CGFloat = 3
     private static let barCornerRadius: CGFloat = 3

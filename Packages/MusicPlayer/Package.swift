@@ -15,13 +15,15 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../Core")
+        .package(path: "../Core"),
+        .package(url: "https://github.com/apple/swift-atomics.git", from: "1.2.0")
     ],
     targets: [
         .target(
             name: "MusicPlayer",
             dependencies: [
                 .product(name: "Core", package: "Core"),
+                .product(name: "Atomics", package: "swift-atomics"),
                 "CLibgme"
             ],
             linkerSettings: [

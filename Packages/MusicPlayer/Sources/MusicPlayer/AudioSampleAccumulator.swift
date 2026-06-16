@@ -1,12 +1,11 @@
+import Atomics
 import Foundation
 
-// TODOWDB: after writing, make an atomic copy to avoid read and write lock contention
 final class AudioSampleAccumulator: @unchecked Sendable {
     private let buffer: UnsafeMutablePointer<Float>
     private let capacity: Int
-    private var writeIndex: Int = 0
-    private var sampleCount: Int = 0
-    private let lock = NSLock()
+    private let writeCount = ManagedAtomic<Int>(0)
+    private let readCount = ManagedAtomic<Int>(0)
 
     init(capacity: Int) {
         self.capacity = capacity
@@ -15,34 +14,30 @@ final class AudioSampleAccumulator: @unchecked Sendable {
     }
 
     func write(samples: UnsafePointer<Float>, count: Int) {
-        lock.lock()
+        var wc = writeCount.load(ordering: .relaxed)
         for i in 0..<count {
-            buffer[writeIndex] = samples[i]
-            writeIndex = (writeIndex + 1) % capacity
-            if sampleCount < capacity {
-                sampleCount += 1
-            }
+            buffer[wc % capacity] = samples[i]
+            wc &+= 1
         }
-        lock.unlock()
+        writeCount.store(wc, ordering: .releasing)
     }
 
     func read(into destination: UnsafeMutablePointer<Float>, maxCount: Int) -> Int {
-        lock.lock()
-        let count = min(maxCount, sampleCount)
-        let startIndex = (writeIndex - sampleCount + capacity) % capacity
+        let wc = writeCount.load(ordering: .acquiring)
+        let rc = readCount.load(ordering: .relaxed)
+        let available = wc &- rc
+        let count = min(maxCount, available)
+        var rci = rc
         for i in 0..<count {
-            destination[i] = buffer[(startIndex + i) % capacity]
+            destination[i] = buffer[rci % capacity]
+            rci &+= 1
         }
-        sampleCount -= count
-        lock.unlock()
+        readCount.store(rci, ordering: .releasing)
         return count
     }
 
     var availableSamples: Int {
-        lock.lock()
-        let count = sampleCount
-        lock.unlock()
-        return count
+        writeCount.load(ordering: .acquiring) &- readCount.load(ordering: .relaxed)
     }
 
     deinit {
