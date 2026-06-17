@@ -6,20 +6,28 @@ public final class MusicPlayerFactory {
     public init() {}
 
     public func createMusicPlayer(path: URL, format: MusicFormat) async throws -> any MusicPlayer {
-        let libgmeFormat: LibgmeMusicFormat
+        let sampleRate: Int32 = 44_100
         switch format {
-        case .zxSpectrum:   libgmeFormat = .ay
-        case .gameBoy:      libgmeFormat = .gbs
-        case .segaGenesis:  libgmeFormat = .gym
-        case .turbografx:   libgmeFormat = .hes
-        case .msx:          libgmeFormat = .kss
-        case .nes:          libgmeFormat = .nsf
-        case .atari:        libgmeFormat = .sap
-        case .superNintendo: libgmeFormat = .spc
-        case .masterSystem: libgmeFormat = .vgm
+        case .zxSpectrum:
+            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .ay, sampleRate: sampleRate))
+        case .gameBoy:
+            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .gbs, sampleRate: sampleRate))
+        case .segaGenesis:
+            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .gym, sampleRate: sampleRate))
+        case .turbografx:
+            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .hes, sampleRate: sampleRate))
+        case .msx:
+            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .kss, sampleRate: sampleRate))
+        case .nes:
+            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .nsf, sampleRate: sampleRate))
+        case .atari:
+            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .sap, sampleRate: sampleRate))
+        case .superNintendo:
+            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .spc, sampleRate: sampleRate))
+        case .masterSystem:
+            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .vgm, sampleRate: sampleRate))
         case .playStation:
-            return try LibpsfMusicPlayer(path: path)
+            return DecoderMusicPlayer(decoder: try LibpsfDecoder(path: path))
         }
-        return try LibgmeMusicPlayer(path: path, format: libgmeFormat)
     }
 }

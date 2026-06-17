@@ -1,19 +1,19 @@
 import AVFoundation
 
-enum LibgmeAudioRenderBufferError: Error {
+enum AudioRenderBufferError: Error {
     case missingInt16SampleBuffer
 }
 
-extension LibgmeAudioRenderBufferError: LocalizedError {
+extension AudioRenderBufferError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingInt16SampleBuffer:
-            return "Int16 sample buffer is not available"
+            return "Sample buffer is not available"
         }
     }
 }
 
-final class LibgmeAudioRenderBuffer {
+final class AudioRenderBuffer {
     private static let outputChannelCount = 2
     private static let leftChannelIndex = 0
     private static let rightChannelIndex = 1
@@ -39,7 +39,7 @@ final class LibgmeAudioRenderBuffer {
 
         try int16Samples.withUnsafeMutableBufferPointer { samples in
             guard let baseAddress = samples.baseAddress else {
-                throw LibgmeAudioRenderBufferError.missingInt16SampleBuffer
+                throw AudioRenderBufferError.missingInt16SampleBuffer
             }
 
             try render(baseAddress, Int32(sampleCount))

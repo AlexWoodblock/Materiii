@@ -1,5 +1,4 @@
 import Foundation
-import AVFoundation
 import CLibgme
 import Core
 
@@ -31,7 +30,7 @@ extension LibgmeError: LocalizedError {
     }
 }
 
-final class LibgmeDecoder: @unchecked Sendable {
+final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
     private static let defaultOptions: MusicPlayerOptions = [.looping]
     private static let millisecondsPerSecond = 1_000.0
     private static let outputChannelCount: Int64 = 2
@@ -161,33 +160,6 @@ final class LibgmeDecoder: @unchecked Sendable {
             let ptr = buffer.advanced(by: renderedSamples)
             ptr.initialize(repeating: 0, count: totalSamples - renderedSamples)
         }
-    }
-
-    func renderFloat32(
-        into audioBufferList: UnsafeMutablePointer<AudioBufferList>,
-        frameCount: Int,
-        using renderBuffer: LibgmeAudioRenderBuffer
-    ) {
-        guard renderBuffer.hasCapacity(forFrameCount: frameCount) else {
-            renderBuffer.clearFloat32Buffers(audioBufferList, frameCount: frameCount)
-            return
-        }
-
-        do {
-            try renderBuffer.renderInt16Samples(frameCount: frameCount) { samples, sampleCount in
-                try render(
-                    into: samples,
-                    sampleCount: sampleCount
-                )
-            }
-        } catch {
-            renderBuffer.clearInt16Samples(frameCount: frameCount)
-        }
-
-        renderBuffer.copyInt16SamplesToFloat32(
-            audioBufferList,
-            frameCount: frameCount
-        )
     }
 
     func set(options: MusicPlayerOptions) throws {

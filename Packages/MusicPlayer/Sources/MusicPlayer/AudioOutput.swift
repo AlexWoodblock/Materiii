@@ -13,23 +13,21 @@ extension AudioOutputError: LocalizedError {
     }
 }
 
-final class LibgmeAudioOutput: @unchecked Sendable {
+final class AudioOutput: @unchecked Sendable {
     private static let maximumFramesToRender: AVAudioFrameCount = 4_096
 
-    private let decoder: LibgmeDecoder
+    private let decoder: any AudioDecoder
     private let engine = AVAudioEngine()
-    private let renderBuffer: LibgmeAudioRenderBuffer
+    private let renderBuffer: AudioRenderBuffer
     private let sourceNode: AVAudioSourceNode
     private let format: AVAudioFormat
     private let accumulator: AudioSampleAccumulator
 
-    init(decoder: LibgmeDecoder, accumulator: AudioSampleAccumulator) throws {
+    init(decoder: any AudioDecoder, accumulator: AudioSampleAccumulator) throws {
         self.decoder = decoder
         self.accumulator = accumulator
-        self.renderBuffer = LibgmeAudioRenderBuffer(
-            maximumFrameCount: Self.maximumFramesToRender
-        )
-        
+        self.renderBuffer = AudioRenderBuffer(maximumFrameCount: Self.maximumFramesToRender)
+
         let format = AVAudioFormat(
             standardFormatWithSampleRate: Double(decoder.sampleRate),
             channels: 2
@@ -42,11 +40,20 @@ final class LibgmeAudioOutput: @unchecked Sendable {
         let renderBuffer = self.renderBuffer
         let accumulator = self.accumulator
         self.sourceNode = AVAudioSourceNode { _, _, frameCount, audioBufferList in
-            decoder.renderFloat32(
-                into: audioBufferList,
-                frameCount: Int(frameCount),
-                using: renderBuffer
-            )
+            guard renderBuffer.hasCapacity(forFrameCount: Int(frameCount)) else {
+                renderBuffer.clearFloat32Buffers(audioBufferList, frameCount: Int(frameCount))
+                return noErr
+            }
+
+            do {
+                try renderBuffer.renderInt16Samples(frameCount: Int(frameCount)) { samples, sampleCount in
+                    try decoder.render(into: samples, sampleCount: sampleCount)
+                }
+            } catch {
+                renderBuffer.clearInt16Samples(frameCount: Int(frameCount))
+            }
+
+            renderBuffer.copyInt16SamplesToFloat32(audioBufferList, frameCount: Int(frameCount))
 
             let buffers = UnsafeMutableAudioBufferListPointer(audioBufferList)
             if let left = buffers.first?.mData?.assumingMemoryBound(to: Float.self) {

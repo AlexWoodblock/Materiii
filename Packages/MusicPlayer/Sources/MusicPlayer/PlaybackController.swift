@@ -1,4 +1,4 @@
-actor LibgmePlaybackController {
+actor PlaybackController {
     private static let endMonitorInterval: Duration = .milliseconds(100)
     private static let durationMonitorInterval: Duration = .milliseconds(100)
     private static let frequencyAnalysisInterval: Duration = .milliseconds(33)
@@ -10,22 +10,21 @@ actor LibgmePlaybackController {
     private let playbackDurationContinuation: AsyncStream<Duration>.Continuation
     private let optionsContinuation: AsyncStream<MusicPlayerOptions>.Continuation
 
-    private let decoder: LibgmeDecoder
-    private let audioOutput: LibgmeAudioOutput
+    private let decoder: any AudioDecoder
+    private let audioOutput: AudioOutput
     private let analyzer: AudioAnalyzer
     private let accumulator: AudioSampleAccumulator
     private(set) var currentPlaybackState: MusicPlaybackState = .paused
     private(set) var currentDuration: Duration = .seconds(0)
     private(set) var options: MusicPlayerOptions = [.looping]
-    
-    // Ongoing playback monitors.
+
     private var endMonitorTask: Task<Void, Never>?
     private var durationMonitorTask: Task<Void, Never>?
     private var frequencyAnalysisTask: Task<Void, Never>?
 
     init(
-        decoder: LibgmeDecoder,
-        audioOutput: LibgmeAudioOutput,
+        decoder: any AudioDecoder,
+        audioOutput: AudioOutput,
         analyzer: AudioAnalyzer,
         accumulator: AudioSampleAccumulator
     ) {
@@ -175,7 +174,7 @@ actor LibgmePlaybackController {
         guard currentPlaybackState == .playing else {
             return
         }
-        
+
         let duration = decoder.currentPlaybackDuration()
         currentDuration = duration
         AudioSessionHelper.updateElapsedTime(duration)
@@ -186,7 +185,7 @@ actor LibgmePlaybackController {
         guard currentPlaybackState == .playing else {
             return
         }
-        
+
         if decoder.hasReachedEnd() {
             audioOutput.pause()
             endMonitorTask = nil

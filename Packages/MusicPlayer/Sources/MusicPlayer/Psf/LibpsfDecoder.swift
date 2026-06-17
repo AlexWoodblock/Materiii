@@ -1,5 +1,4 @@
 import Foundation
-import AVFoundation
 import CLibaopsf
 import Core
 
@@ -37,7 +36,7 @@ extension PsfError: LocalizedError {
     }
 }
 
-final class LibpsfDecoder: @unchecked Sendable {
+final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
     static let defaultOptions: MusicPlayerOptions = [.looping]
     static let millisecondsPerSecond = 1_000.0
     static let outputChannelCount: Int64 = 2
@@ -49,6 +48,7 @@ final class LibpsfDecoder: @unchecked Sendable {
 
     let path: URL
     let metadata: MusicMetadata
+    var sampleRate: Int32 { Self.sampleRate }
 
     private let lock = NSLock()
     private var state: UnsafeMutablePointer<psx_state>?
@@ -114,27 +114,6 @@ final class LibpsfDecoder: @unchecked Sendable {
         }
 
         renderedFrames += Int64(frameCount)
-    }
-
-    func renderFloat32(
-        into audioBufferList: UnsafeMutablePointer<AudioBufferList>,
-        frameCount: Int,
-        using renderBuffer: LibpsfAudioRenderBuffer
-    ) {
-        guard renderBuffer.hasCapacity(forFrameCount: frameCount) else {
-            renderBuffer.clearFloat32Buffers(audioBufferList, frameCount: frameCount)
-            return
-        }
-
-        do {
-            try renderBuffer.renderInt16Samples(frameCount: frameCount) { samples, sampleCount in
-                try render(into: samples, sampleCount: sampleCount)
-            }
-        } catch {
-            renderBuffer.clearInt16Samples(frameCount: frameCount)
-        }
-
-        renderBuffer.copyInt16SamplesToFloat32(audioBufferList, frameCount: frameCount)
     }
 
     func set(options: MusicPlayerOptions) throws {

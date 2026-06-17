@@ -1,12 +1,11 @@
 import Accelerate
 import Foundation
 
-// TODOWDB: extract into a separate package
 final class AudioAnalyzer: @unchecked Sendable {
     private static let bucketCount = 32
     private static let sampleRate = 44_100
     private static let freqMin: Float = 20
-    private static let freqMax: Float = 20_000
+    private static let freqMax: Float = 16_000
     private static let smoothingDecay: Float = 0.75
     private static let smoothingFactor: Float = 0.25
     private static let normalizationDivisor: Float = 512

@@ -1,22 +1,17 @@
 import Foundation
 
-final class LibpsfMusicPlayer: MusicPlayer, Sendable {
+final class DecoderMusicPlayer: MusicPlayer, Sendable {
 
-    private static let sampleRate: Int32 = 44_100
+    private let playbackController: PlaybackController
+    private let decoder: any AudioDecoder
 
-    private let playbackController: LibpsfPlaybackController
-    private let decoder: LibpsfDecoder
-
-    init(path: URL) throws {
-        self.decoder = try LibpsfDecoder(path: path)
+    init(decoder: any AudioDecoder) {
+        self.decoder = decoder
         let accumulator = AudioSampleAccumulator(capacity: 8192)
-        let audioOutput = try LibpsfAudioOutput(
-            decoder: self.decoder,
-            accumulator: accumulator
-        )
+        let audioOutput = try! AudioOutput(decoder: decoder, accumulator: accumulator)
         let analyzer = AudioAnalyzer()
-        self.playbackController = LibpsfPlaybackController(
-            decoder: self.decoder,
+        self.playbackController = PlaybackController(
+            decoder: decoder,
             audioOutput: audioOutput,
             analyzer: analyzer,
             accumulator: accumulator
