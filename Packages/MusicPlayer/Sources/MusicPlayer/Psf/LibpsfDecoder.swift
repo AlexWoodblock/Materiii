@@ -71,24 +71,26 @@ final class LibpsfDecoder: @unchecked Sendable {
             throw PsfError.startFailed("Decoder not initialized")
         }
 
+        let frameCount = sampleCount / 2
+
         if options.contains(.looping) == false,
            let trackTotalFrames, renderedFrames >= trackTotalFrames {
             buffer.initialize(repeating: 0, count: Int(sampleCount))
             return
         }
 
-        let result = psf_gen(state, buffer, UInt32(sampleCount))
+        let result = psf_gen(state, buffer, UInt32(frameCount))
         if result == AO_FAIL {
             if options.contains(.looping) {
                 try restartTrack()
-                _ = psf_gen(state, buffer, UInt32(sampleCount))
+                _ = psf_gen(state, buffer, UInt32(frameCount))
             } else {
                 buffer.initialize(repeating: 0, count: Int(sampleCount))
                 return
             }
         }
 
-        renderedFrames += Int64(sampleCount) / Self.outputChannelCount
+        renderedFrames += Int64(frameCount)
     }
 
     func renderFloat32(
