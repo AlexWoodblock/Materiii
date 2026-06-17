@@ -5,7 +5,7 @@ struct EqualizerView: View {
     private static let barSpacing: CGFloat = 3
     private static let barCornerRadius: CGFloat = 3
     private static let minimumBarHeight: CGFloat = 1
-    private static let amplitudeGain: CGFloat = 2
+    private static let amplitudeGain: CGFloat = 0.75
     private static let glassCornerRadius: CGFloat = 20
 
     let buckets: [Float32]

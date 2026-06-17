@@ -5,10 +5,9 @@ final class AudioAnalyzer: @unchecked Sendable {
     private static let bucketCount = 32
     private static let sampleRate = 44_100
     private static let freqMin: Float = 20
-    private static let freqMax: Float = 16_000
+    private static let freqMax: Float = 20_000
     private static let smoothingDecay: Float = 0.75
     private static let smoothingFactor: Float = 0.25
-    private static let normalizationDivisor: Float = 512
 
     private let fftSize = 1024
     private let log2n: vDSP_Length
@@ -77,7 +76,7 @@ final class AudioAnalyzer: @unchecked Sendable {
 
         vDSP_vdist(realp, 1, imagp, 1, &magnitudes, 1, vDSP_Length(fftSize / 2))
 
-        vDSP_vsmul(smoothed, 1, [Self.smoothingDecay], &smoothed, 1, vDSP_Length(Self.bucketCount))
+        var bucketAvgs = [Float](repeating: 0, count: Self.bucketCount)
 
         for (i, range) in bucketRanges.enumerated() {
             guard range.count > 0 else { continue }
@@ -87,8 +86,16 @@ final class AudioAnalyzer: @unchecked Sendable {
                 guard binIndex < fftSize / 2 else { continue }
                 sum += magnitudes[binIndex]
             }
-            let avg = sum / Float(range.count)
-            let normalized = min(avg / Self.normalizationDivisor, 1.0)
+            bucketAvgs[i] = sum / Float(range.count)
+        }
+
+        let maxAvg = bucketAvgs.max() ?? 1
+        guard maxAvg > 0 else { return }
+
+        vDSP_vsmul(smoothed, 1, [Self.smoothingDecay], &smoothed, 1, vDSP_Length(Self.bucketCount))
+
+        for i in 0..<Self.bucketCount {
+            let normalized = bucketAvgs[i] / maxAvg
             smoothed[i] += Self.smoothingFactor * normalized
         }
 
