@@ -41,7 +41,6 @@ final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
     }
 
     let path: URL
-    let type: LibgmeMusicType
     let sampleRate: Int32
 
     private let lock = NSLock()
@@ -54,13 +53,12 @@ final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
     private var isRestartPending = false
     private let trackTotalFrames: Int64?
 
-    init(path: URL, type: LibgmeMusicType, sampleRate: Int32) throws {
+    init(path: URL, sampleRate: Int32) throws {
         guard FileManager.default.fileExists(atPath: path.path) else {
             throw LibgmeError.fileDoesNotExist(path)
         }
 
         self.path = path
-        self.type = type
         self.sampleRate = sampleRate
 
         var openedEmulator: OpaquePointer?

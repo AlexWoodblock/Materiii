@@ -9,23 +9,23 @@ public final class MusicPlayerFactory {
         let sampleRate: Int32 = 44_100
         switch format {
         case .zxSpectrum:
-            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .ay, sampleRate: sampleRate))
+            fallthrough
         case .gameBoy:
-            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .gbs, sampleRate: sampleRate))
+            fallthrough
         case .segaGenesis:
-            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .gym, sampleRate: sampleRate))
+            fallthrough
         case .turbografx:
-            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .hes, sampleRate: sampleRate))
+            fallthrough
         case .msx:
-            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .kss, sampleRate: sampleRate))
+            fallthrough
         case .nes:
-            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .nsf, sampleRate: sampleRate))
+            fallthrough
         case .atari:
-            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .sap, sampleRate: sampleRate))
+            fallthrough
         case .superNintendo:
-            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .spc, sampleRate: sampleRate))
+            fallthrough
         case .masterSystem:
-            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, type: .vgm, sampleRate: sampleRate))
+            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, sampleRate: sampleRate))
         case .playStation:
             return DecoderMusicPlayer(decoder: try LibpsfDecoder(path: path))
         }
