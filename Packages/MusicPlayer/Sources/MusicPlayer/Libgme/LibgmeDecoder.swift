@@ -12,6 +12,25 @@ enum LibgmeError: Error {
     case decoderNotLinked
 }
 
+extension LibgmeError: LocalizedError {
+    var errorDescription: String? {
+        switch self {
+        case .fileDoesNotExist(let url):
+            return "File does not exist at path: \(url.path)"
+        case .unsupportedFormat(let format):
+            return "Unsupported music format: \(format)"
+        case .openFailed(let message):
+            return "Failed to open file: \(message)"
+        case .startTrackFailed(let message):
+            return "Failed to start track: \(message)"
+        case .renderFailed(let message):
+            return "Failed to render audio: \(message)"
+        case .decoderNotLinked:
+            return "Decoder is not linked to an emulator"
+        }
+    }
+}
+
 final class LibgmeDecoder: @unchecked Sendable {
     private static let defaultOptions: MusicPlayerOptions = [.looping]
     private static let millisecondsPerSecond = 1_000.0

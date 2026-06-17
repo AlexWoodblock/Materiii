@@ -4,6 +4,15 @@ enum LibgmeAudioRenderBufferError: Error {
     case missingInt16SampleBuffer
 }
 
+extension LibgmeAudioRenderBufferError: LocalizedError {
+    var errorDescription: String? {
+        switch self {
+        case .missingInt16SampleBuffer:
+            return "Int16 sample buffer is not available"
+        }
+    }
+}
+
 final class LibgmeAudioRenderBuffer {
     private static let outputChannelCount = 2
     private static let leftChannelIndex = 0

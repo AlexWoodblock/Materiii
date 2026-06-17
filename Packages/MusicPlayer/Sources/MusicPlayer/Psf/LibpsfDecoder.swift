@@ -14,6 +14,29 @@ enum PsfError: Error {
     case libraryNotFound(String)
 }
 
+extension PsfError: LocalizedError {
+    var errorDescription: String? {
+        switch self {
+        case .fileDoesNotExist(let url):
+            return "File does not exist at path: \(url.path)"
+        case .unsupportedFormat:
+            return "Unsupported PSF format"
+        case .invalidPSFFile(let message):
+            return "Invalid PSF file: \(message)"
+        case .startFailed(let message):
+            return "Failed to start PSF track: \(message)"
+        case .renderFailed(let message):
+            return "Failed to render PSF audio: \(message)"
+        case .decompressFailed:
+            return "Failed to decompress PSF data"
+        case .psf2NotSupported:
+            return "PSF2 format is not supported"
+        case .libraryNotFound(let name):
+            return "PSF library not found: \(name)"
+        }
+    }
+}
+
 final class LibpsfDecoder: @unchecked Sendable {
     static let defaultOptions: MusicPlayerOptions = [.looping]
     static let millisecondsPerSecond = 1_000.0

@@ -4,6 +4,15 @@ enum AudioOutputError: Error {
     case invalidAudioFormat
 }
 
+extension AudioOutputError: LocalizedError {
+    var errorDescription: String? {
+        switch self {
+        case .invalidAudioFormat:
+            return "Invalid audio format"
+        }
+    }
+}
+
 final class LibgmeAudioOutput: @unchecked Sendable {
     private static let maximumFramesToRender: AVAudioFrameCount = 4_096
 
