@@ -8,4 +8,5 @@ public enum MusicFormat: Sendable {
     case atari
     case superNintendo
     case masterSystem
+    case playStation
 }

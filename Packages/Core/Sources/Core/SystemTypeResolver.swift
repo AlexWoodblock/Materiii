@@ -10,6 +10,9 @@ public enum SystemTypeResolver {
     private static let sapExtension = "sap"
     private static let spcExtension = "spc"
     private static let vgmExtension = "vgm"
+    private static let psfExtension = "psf"
+    private static let minipsfExtension = "minipsf"
+    private static let psf2Extension = "psf2"
 
     public static func resolve(byPath path: String) -> MusicFormat? {
         let ext = (path as NSString).pathExtension.lowercased()
@@ -23,6 +26,7 @@ public enum SystemTypeResolver {
         case Self.sapExtension: return .atari
         case Self.spcExtension: return .superNintendo
         case Self.vgmExtension: return .masterSystem
+        case Self.psfExtension, Self.minipsfExtension, Self.psf2Extension: return .playStation
         default:                return nil
         }
     }

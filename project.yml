@@ -28,6 +28,12 @@ targets:
       - path: test_assets/broken2.nsf
         type: file
         buildPhase: resources
+      - path: test_assets/ff7.minipsf
+        type: file
+        buildPhase: resources
+      - path: test_assets/Final Fantasy 7.psflib
+        type: file
+        buildPhase: resources
     dependencies:
       - package: Core
       - package: MusicPlayer

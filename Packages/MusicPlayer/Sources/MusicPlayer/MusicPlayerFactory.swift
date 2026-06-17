@@ -17,6 +17,8 @@ public final class MusicPlayerFactory {
         case .atari:        libgmeFormat = .sap
         case .superNintendo: libgmeFormat = .spc
         case .masterSystem: libgmeFormat = .vgm
+        case .playStation:
+            return try LibpsfMusicPlayer(path: path)
         }
         return try LibgmeMusicPlayer(path: path, format: libgmeFormat)
     }

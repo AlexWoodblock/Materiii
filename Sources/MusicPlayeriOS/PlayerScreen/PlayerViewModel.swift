@@ -12,6 +12,7 @@ private struct BundledTrack {
 private let tracks: [BundledTrack] = [
     .init(name: "ff6", fileExtension: "spc"),
     .init(name: "sonic", fileExtension: "vgm"),
+    .init(name: "ff7", fileExtension: "minipsf"),
     .init(name: "broken2", fileExtension: "nsf"),
 ]
 
