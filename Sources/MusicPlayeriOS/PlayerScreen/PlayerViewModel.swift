@@ -131,7 +131,6 @@ final class PlayerViewModel {
                 }
 
                 frequencyTask = Task { [weak self] in
-                    // TODOWDB: set to 0 once the song has ended, and also stop polling once song is paused or stopped
                     while !Task.isCancelled {
                         let buckets = await player.currentFrequencyBuckets
                         self?.frequencyBuckets = buckets

@@ -6,8 +6,8 @@ final class AudioAnalyzer: @unchecked Sendable {
     private static let sampleRate = 44_100
     private static let freqMin: Float = 20
     private static let freqMax: Float = 20_000
-    private static let smoothingDecay: Float = 0.75
-    private static let smoothingFactor: Float = 0.25
+    private static let smoothingDecay: Float = 0.9
+    private static let smoothingFactor: Float = 0.1
 
     private let fftSize = 1024
     private let log2n: vDSP_Length
