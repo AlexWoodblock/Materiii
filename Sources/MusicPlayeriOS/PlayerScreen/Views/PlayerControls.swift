@@ -1,5 +1,14 @@
 import SwiftUI
 
+struct BounceButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .tint(Color.accentColor)
+            .scaleEffect(configuration.isPressed ? 0.9 : 1.0)
+            .animation(.spring(response: 0.3, dampingFraction: 0.5), value: configuration.isPressed)
+    }
+}
+
 struct PlayerControls: View {
 
     private static let errorPlaceholderElapsed: TimeInterval = 0
@@ -32,18 +41,20 @@ struct PlayerControls: View {
                     } label: {
                         Image(systemName: "backward.fill")
                             .font(.system(size: PlayerStyles.smallIconSize))
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(Color.accentColor)
                             .background(glassBackground(size: PlayerStyles.glassRadiusSmall))
                     }
+                    .buttonStyle(BounceButtonStyle())
 
                     Button {
                         Task { await onTogglePlayPause() }
                     } label: {
                         Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
                             .font(.system(size: PlayerStyles.largeIconSize))
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(Color.accentColor)
                             .background(glassBackground(size: PlayerStyles.glassRadiusLarge))
                     }
+                    .buttonStyle(BounceButtonStyle())
                     .disabled(hasLoadError)
                     .opacity(hasLoadError ? PlayerStyles.disabledOpacity : 1)
 
@@ -52,9 +63,10 @@ struct PlayerControls: View {
                     } label: {
                         Image(systemName: "forward.fill")
                             .font(.system(size: PlayerStyles.smallIconSize))
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(Color.accentColor)
                             .background(glassBackground(size: PlayerStyles.glassRadiusSmall))
                     }
+                    .buttonStyle(BounceButtonStyle())
                 }
 
                 HStack {
@@ -68,6 +80,7 @@ struct PlayerControls: View {
                                 .font(.system(size: PlayerStyles.smallerIconSize))
                                 .foregroundStyle(.secondary)
                         }
+                        .buttonStyle(BounceButtonStyle())
 
                         Button {
                             Task { await onToggleLooping() }
@@ -76,6 +89,7 @@ struct PlayerControls: View {
                                 .font(.system(size: PlayerStyles.smallerIconSize))
                                 .foregroundStyle(isLooping ? Color.accentColor : .secondary)
                         }
+                        .buttonStyle(BounceButtonStyle())
                         .disabled(hasLoadError)
                         .opacity(hasLoadError ? PlayerStyles.disabledOpacity : 1)
                     }
