@@ -25,6 +25,8 @@ final class PlayerViewModel {
 
     private let userDefaults: UserDefaults
 
+    let queueViewModel: QueueViewModel
+
     private(set) var metadata: MusicMetadata?
     private(set) var playbackState: MusicPlaybackState = .paused
     private(set) var elapsedSeconds: TimeInterval = 0
@@ -35,7 +37,6 @@ final class PlayerViewModel {
     private(set) var hasLoadError: Bool = false
     private(set) var frequencyBuckets: [Float32] = .init(repeating: 0, count: 0)
 
-    private var trackIndex = 0
     private var player: (any MusicPlayer)?
     private var stateTask: Task<Void, Never>?
     private var durationTask: Task<Void, Never>?
@@ -46,6 +47,15 @@ final class PlayerViewModel {
     init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
         isLooping = userDefaults.bool(forKey: Self.loopingUserDefaultsKey)
+
+        // TODOWDB: inject from outside!
+        let items: [QueueTrack] = tracks.compactMap { track in
+            guard let url = Bundle.main.url(forResource: track.name, withExtension: track.fileExtension) else {
+                return nil
+            }
+            return QueueTrack(url: url, title: track.name, author: "")
+        }
+        queueViewModel = QueueViewModel(tracks: items)
     }
 
     deinit {
@@ -57,21 +67,30 @@ final class PlayerViewModel {
     }
 
     func loadInitial() async {
-        await load(at: 0)
+        guard let track = queueViewModel.tracks.first else { return }
+        queueViewModel.currentTrack = track
+        await load(track: track)
     }
 
     func next() async {
-        trackIndex = (trackIndex + 1) % tracks.count
-        await load(at: trackIndex)
+        guard let track = queueViewModel.nextTrack() else { return }
+        queueViewModel.currentTrack = track
+        await load(track: track)
     }
 
     func previous() async {
-        trackIndex = (trackIndex - 1 + tracks.count) % tracks.count
-        await load(at: trackIndex)
+        guard let track = queueViewModel.previousTrack() else { return }
+        queueViewModel.currentTrack = track
+        await load(track: track)
+    }
+
+    func selectTrack(_ track: QueueTrack) async {
+        queueViewModel.currentTrack = track
+        await load(track: track)
     }
 
 
-    private func load(at index: Int) async {
+    private func load(track: QueueTrack) async {
         hasLoadError = false
         error = nil
         activeLoadTask?.cancel()
@@ -81,12 +100,7 @@ final class PlayerViewModel {
         frequencyTask?.cancel()
         player = nil
 
-        let track = tracks[index]
-        guard let url = Bundle.main.url(forResource: track.name, withExtension: track.fileExtension) else {
-            hasLoadError = true
-            error = "Bundled audio file \(track.name).\(track.fileExtension) not found"
-            return
-        }
+        let url = track.url
         guard let format = SystemTypeResolver.resolve(byPath: url.path) else {
             hasLoadError = true
             error = "Unsupported file format"
@@ -94,7 +108,7 @@ final class PlayerViewModel {
         }
 
         error = nil
-        trackName = "\(track.name).\(track.fileExtension)"
+        trackName = track.title
 
         activeLoadTask = Task { [weak self] in
             guard let self else { return }

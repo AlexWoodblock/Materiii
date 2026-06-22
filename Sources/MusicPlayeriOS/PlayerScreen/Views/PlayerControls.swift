@@ -27,6 +27,7 @@ struct PlayerControls: View {
     let onTogglePlayPause: () async -> Void
     let onNext: () async -> Void
     let onToggleLooping: () async -> Void
+    let onShowQueue: () -> Void
 
     var body: some View {
         VStack(spacing: PlayerStyles.interSectionSpacing) {
@@ -74,7 +75,7 @@ struct PlayerControls: View {
 
                     HStack(spacing: PlayerStyles.pillHorizontalSpacing) {
                         Button {
-
+                            onShowQueue()
                         } label: {
                             Image(systemName: "list.bullet")
                                 .font(.system(size: PlayerStyles.smallerIconSize))

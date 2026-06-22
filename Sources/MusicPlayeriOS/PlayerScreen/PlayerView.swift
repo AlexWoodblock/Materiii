@@ -4,6 +4,8 @@ import SwiftUI
 struct PlayerView: View {
     let viewModel: PlayerViewModel
 
+    @State private var showingQueue = false
+
     var body: some View {
         VStack(spacing: PlayerStyles.interSectionSpacing) {
             Spacer()
@@ -45,7 +47,8 @@ struct PlayerView: View {
                 onPrevious: { await viewModel.previous() },
                 onTogglePlayPause: { await viewModel.togglePlayPause() },
                 onNext: { await viewModel.next() },
-                onToggleLooping: { await viewModel.toggleLooping() }
+                onToggleLooping: { await viewModel.toggleLooping() },
+                onShowQueue: { showingQueue = true }
             )
         }
         .task {
@@ -61,6 +64,18 @@ struct PlayerView: View {
             Button("OK") { viewModel.dismissError() }
         } message: {
             Text(viewModel.error ?? "")
+        }
+        .sheet(isPresented: $showingQueue) {
+            QueueView(
+                viewModel: viewModel.queueViewModel,
+                currentTitle: viewModel.metadata?.title,
+                currentAuthor: viewModel.metadata?.author,
+                onSelectTrack: { track in
+                    Task { await viewModel.selectTrack(track) }
+                },
+                onDismiss: { showingQueue = false }
+            )
+            .presentationDetents([.fraction(0.65)])
         }
     }
 
