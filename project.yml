@@ -11,6 +11,8 @@ packages:
     path: Packages/MusicPlayer
   MetadataDB:
     path: Packages/MetadataDB
+  Importing:
+    path: Packages/Importing
 
 targets:
   MusicPlayeriOS:
@@ -40,6 +42,7 @@ targets:
       - package: Core
       - package: MusicPlayer
       - package: MetadataDB
+      - package: Importing
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.woodblockwithoutco.RetroPlayer
       INFOPLIST_FILE: Supporting/Info-iOS.plist
