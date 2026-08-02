@@ -19,17 +19,30 @@ public enum SystemTypeResolver {
     public static func resolve(byPath path: String) -> MusicFormat? {
         let ext = (path as NSString).pathExtension.lowercased()
         switch ext {
-        case Self.ayExtension:  return .zxSpectrum
-        case Self.gbsExtension: return .gameBoy
-        case Self.gymExtension: return .segaGenesis
-        case Self.hesExtension: return .turbografx
-        case Self.kssExtension: return .msx
-        case Self.nsfExtension: return .nes
-        case Self.sapExtension: return .atari
-        case Self.spcExtension: return .superNintendo
-        case Self.vgmExtension: return .masterSystem
-        case Self.psfExtension, Self.minipsfExtension, Self.psf2Extension: return .playStation
-        default:                return nil
+        case Self.ayExtension:
+            return .zxSpectrum
+        case Self.gbsExtension:
+            return .gameBoy
+        case Self.gymExtension:
+            return .segaGenesis
+        case Self.hesExtension:
+            return .turbografx
+        case Self.kssExtension:
+            return .msx
+        case Self.nsfExtension:
+            return .nes
+        case Self.sapExtension:
+            return .atari
+        case Self.spcExtension:
+            return .superNintendo
+        case Self.vgmExtension:
+            return .masterSystem
+        case Self.psfExtension,
+             Self.minipsfExtension,
+             Self.psf2Extension:
+            return .playStation
+        default:
+            return nil
         }
     }
 }

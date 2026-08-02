@@ -10,7 +10,7 @@ final class QueueViewModel {
     var currentTrack: QueueTrack?
 
     var tracks: [QueueTrack] {
-        guard let currentTrack = currentTrack else {
+        guard let currentTrack else {
             return originalTracks
         }
 
@@ -18,7 +18,7 @@ final class QueueViewModel {
     }
 
     private var currentIndex: Int? {
-        guard let currentTrack = currentTrack else {
+        guard let currentTrack else {
             return nil
         }
 
@@ -30,9 +30,9 @@ final class QueueViewModel {
     }
 
     init(tracks: [QueueTrack]) {
-        self.originalTracks = tracks
-        self.currentTrack = tracks.first
-        self.shuffledTracks = tracks
+        originalTracks = tracks
+        currentTrack = tracks.first
+        shuffledTracks = tracks
     }
 
     func toggleShuffle() {
@@ -43,7 +43,7 @@ final class QueueViewModel {
     }
 
     func move(from source: IndexSet, to destination: Int) {
-        guard let currentTrack = currentTrack else {
+        guard let currentTrack else {
             if isShuffled {
                 moveElements(from: source, to: destination, in: &shuffledTracks)
             } else {
@@ -75,7 +75,7 @@ final class QueueViewModel {
     }
 
     func nextTrack() -> QueueTrack? {
-        guard let currentIndex = currentIndex else {
+        guard let currentIndex else {
             return nil
         }
 
@@ -84,10 +84,9 @@ final class QueueViewModel {
     }
 
     func previousTrack() -> QueueTrack? {
-        guard let currentIndex = currentIndex else {
+        guard let currentIndex else {
             return nil
         }
-
 
         let prevIndex = (currentIndex - 1 + tracks.count) % tracks.count
         return tracks[prevIndex]

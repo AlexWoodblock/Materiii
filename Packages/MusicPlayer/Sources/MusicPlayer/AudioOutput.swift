@@ -8,13 +8,13 @@ extension AudioOutputError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidAudioFormat:
-            return "Invalid audio format"
+            "Invalid audio format"
         }
     }
 }
 
 final class AudioOutput: @unchecked Sendable {
-    private static let maximumFramesToRender: AVAudioFrameCount = 4_096
+    private static let maximumFramesToRender: AVAudioFrameCount = 4096
 
     private let decoder: any AudioDecoder
     private let engine = AVAudioEngine()
@@ -37,9 +37,9 @@ final class AudioOutput: @unchecked Sendable {
         }
         self.format = format
 
-        let renderBuffer = self.renderBuffer
+        let renderBuffer = renderBuffer
         let accumulator = self.accumulator
-        self.sourceNode = AVAudioSourceNode { _, _, frameCount, audioBufferList in
+        sourceNode = AVAudioSourceNode { _, _, frameCount, audioBufferList in
             guard renderBuffer.hasCapacity(forFrameCount: Int(frameCount)) else {
                 renderBuffer.clearFloat32Buffers(audioBufferList, frameCount: Int(frameCount))
                 return noErr
@@ -62,7 +62,7 @@ final class AudioOutput: @unchecked Sendable {
 
             return noErr
         }
-        self.sourceNode.auAudioUnit.maximumFramesToRender = Self.maximumFramesToRender
+        sourceNode.auAudioUnit.maximumFramesToRender = Self.maximumFramesToRender
 
         engine.attach(sourceNode)
         engine.connect(sourceNode, to: engine.mainMixerNode, format: format)

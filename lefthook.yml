@@ -1,0 +1,9 @@
+pre-commit:
+  parallel: false
+  commands:
+    swiftformat:
+      glob: "*.swift"
+      run: swiftformat --quiet {staged_files} && git add {staged_files}
+    swiftlint:
+      glob: "*.swift"
+      run: swiftlint --quiet --strict {staged_files}

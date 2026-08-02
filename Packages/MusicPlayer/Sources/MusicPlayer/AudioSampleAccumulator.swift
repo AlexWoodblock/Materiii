@@ -9,13 +9,13 @@ final class AudioSampleAccumulator: @unchecked Sendable {
 
     init(capacity: Int) {
         self.capacity = capacity
-        self.buffer = UnsafeMutablePointer<Float>.allocate(capacity: capacity)
+        buffer = UnsafeMutablePointer<Float>.allocate(capacity: capacity)
         buffer.initialize(repeating: 0, count: capacity)
     }
 
     func write(samples: UnsafePointer<Float>, count: Int) {
         var wc = writeCount.load(ordering: .relaxed)
-        for i in 0..<count {
+        for i in 0 ..< count {
             buffer[wc % capacity] = samples[i]
             wc &+= 1
         }
@@ -28,7 +28,7 @@ final class AudioSampleAccumulator: @unchecked Sendable {
         let available = wc &- rc
         let count = min(maxCount, available)
         var rci = rc
-        for i in 0..<count {
+        for i in 0 ..< count {
             destination[i] = buffer[rci % capacity]
             rci &+= 1
         }

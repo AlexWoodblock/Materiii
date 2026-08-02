@@ -1,7 +1,7 @@
-import Foundation
 import Core
-import MusicPlayer
+import Foundation
 import MetadataDB
+import MusicPlayer
 
 struct MusicPlayerMetadataResolver: MetadataResolver {
     func resolveMetadata(at url: URL) async throws -> MusicMetadata {
@@ -21,7 +21,7 @@ extension ResolverError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedFormat:
-            return "Unsupported music file format"
+            "Unsupported music file format"
         }
     }
 }

@@ -43,6 +43,13 @@ targets:
       - package: MusicPlayer
       - package: MetadataDB
       - package: Importing
+    preBuildScripts:
+      - name: SwiftLint
+        script: |
+          export PATH="$PATH:/opt/homebrew/bin"
+          if which swiftlint >/dev/null; then
+            swiftlint --config "$SRCROOT/.swiftlint.yml"
+          fi
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.woodblockwithoutco.RetroPlayer
       INFOPLIST_FILE: Supporting/Info-iOS.plist

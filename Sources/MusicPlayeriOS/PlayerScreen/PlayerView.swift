@@ -20,19 +20,17 @@ struct PlayerView: View {
                 Color.clear
                     .contentShape(Rectangle())
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .gesture(
-                        DragGesture(minimumDistance: PlayerStyles.swipeTranslationThreshold)
-                            .onEnded { value in
-                                let velocity = abs(value.velocity.width)
-                                let translation = value.translation.width
-                                guard velocity >= PlayerStyles.swipeVelocityThreshold else { return }
-                                if translation < 0 {
-                                    Task { await viewModel.next() }
-                                } else {
-                                    Task { await viewModel.previous() }
-                                }
+                    .gesture(DragGesture(minimumDistance: PlayerStyles.swipeTranslationThreshold)
+                        .onEnded { value in
+                            let velocity = abs(value.velocity.width)
+                            let translation = value.translation.width
+                            guard velocity >= PlayerStyles.swipeVelocityThreshold else { return }
+                            if translation < 0 {
+                                Task { await viewModel.next() }
+                            } else {
+                                Task { await viewModel.previous() }
                             }
-                    )
+                        })
             }
             .frame(maxWidth: .infinity)
 
@@ -60,7 +58,11 @@ struct PlayerView: View {
             "Error",
             isPresented: Binding(
                 get: { viewModel.error != nil },
-                set: { if !$0 { viewModel.dismissError() } }
+                set: {
+                    if !$0 {
+                        viewModel.dismissError()
+                    }
+                }
             )
         ) {
             Button("OK") { viewModel.dismissError() }
@@ -83,5 +85,4 @@ struct PlayerView: View {
             .presentationCornerRadius(PlayerStyles.sheetCornerRadius)
         }
     }
-
 }

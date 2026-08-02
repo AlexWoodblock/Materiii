@@ -1,5 +1,5 @@
-import Foundation
 import Core
+import Foundation
 
 public protocol MusicPlayer: Sendable {
     var playbackStates: AsyncStream<MusicPlaybackState> { get }
@@ -8,11 +8,11 @@ public protocol MusicPlayer: Sendable {
 
     var currentPlaybackState: MusicPlaybackState { get async }
     var currentDuration: Duration { get async }
-    
+
     var metadata: MusicMetadata { get async throws }
-    
+
     var currentOptions: MusicPlayerOptions { get async }
-    
+
     var currentFrequencyBuckets: [Float32] { get async }
 
     func play() async throws
@@ -23,7 +23,7 @@ public protocol MusicPlayer: Sendable {
 
 public struct MusicPlayerOptions: OptionSet, Sendable {
     public let rawValue: Int
-    
+
     public init(rawValue: Int) {
         self.rawValue = rawValue
     }

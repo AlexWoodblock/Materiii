@@ -6,25 +6,25 @@ let package = Package(
     name: "Importing",
     platforms: [
         .macOS(.v15),
-        .iOS(.v17)
+        .iOS(.v17),
     ],
     products: [
         .library(
             name: "Importing",
             targets: ["Importing"]
-        )
+        ),
     ],
     dependencies: [
         .package(path: "../Core"),
-        .package(path: "../MetadataDB")
+        .package(path: "../MetadataDB"),
     ],
     targets: [
         .target(
             name: "Importing",
             dependencies: [
                 .product(name: "Core", package: "Core"),
-                .product(name: "MetadataDB", package: "MetadataDB")
+                .product(name: "MetadataDB", package: "MetadataDB"),
             ]
-        )
+        ),
     ]
 )

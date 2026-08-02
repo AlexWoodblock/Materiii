@@ -1,12 +1,12 @@
-import Foundation
 import Core
+import Foundation
 
 // TODOWDB: fix remote metadata not appearing
 public final class MusicPlayerFactory {
     public init() {}
 
     public func createMusicPlayer(path: URL, format: MusicFormat) async throws -> any MusicPlayer {
-        let sampleRate: Int32 = 44_100
+        let sampleRate: Int32 = 44100
         switch format {
         case .zxSpectrum:
             fallthrough
@@ -25,9 +25,9 @@ public final class MusicPlayerFactory {
         case .superNintendo:
             fallthrough
         case .masterSystem:
-            return DecoderMusicPlayer(decoder: try LibgmeDecoder(path: path, sampleRate: sampleRate))
+            return try DecoderMusicPlayer(decoder: LibgmeDecoder(path: path, sampleRate: sampleRate))
         case .playStation:
-            return DecoderMusicPlayer(decoder: try LibpsfDecoder(path: path))
+            return try DecoderMusicPlayer(decoder: LibpsfDecoder(path: path))
         }
     }
 }

@@ -1,17 +1,18 @@
-import Foundation
 import Core
+import Foundation
 
 final class DecoderMusicPlayer: MusicPlayer, Sendable {
-
     private let playbackController: PlaybackController
     private let decoder: any AudioDecoder
 
     init(decoder: any AudioDecoder) {
         self.decoder = decoder
         let accumulator = AudioSampleAccumulator(capacity: 8192)
-        let audioOutput = try! AudioOutput(decoder: decoder, accumulator: accumulator)
+        guard let audioOutput = try? AudioOutput(decoder: decoder, accumulator: accumulator) else {
+            fatalError("Failed to create AudioOutput")
+        }
         let analyzer = AudioAnalyzer()
-        self.playbackController = PlaybackController(
+        playbackController = PlaybackController(
             decoder: decoder,
             audioOutput: audioOutput,
             analyzer: analyzer,

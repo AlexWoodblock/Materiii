@@ -10,7 +10,11 @@ extension CachedMetadata {
         let title = makeAttribute(CachedMetadata.Key.title, type: .stringAttributeType, optional: true)
         let author = makeAttribute(CachedMetadata.Key.author, type: .stringAttributeType, optional: true)
         let game = makeAttribute(CachedMetadata.Key.game, type: .stringAttributeType, optional: true)
-        let durationSeconds = makeAttribute(CachedMetadata.Key.durationSeconds, type: .doubleAttributeType, optional: true)
+        let durationSeconds = makeAttribute(
+            CachedMetadata.Key.durationSeconds,
+            type: .doubleAttributeType,
+            optional: true
+        )
 
         entity.properties = [urlPath, title, author, game, durationSeconds]
         entity.uniquenessConstraints = [[CachedMetadata.Key.urlPath]]

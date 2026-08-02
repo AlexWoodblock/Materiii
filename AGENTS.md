@@ -23,7 +23,12 @@
 
 ## Testing
 - **No tests exist** anywhere in the repo (no `.xctestplan`, no test targets, no test source files).
-- No CI, no linting/formatting tools (`swiftlint`, `periphery`, etc.) are configured.
+
+## Linting & formatting
+- SwiftLint and SwiftFormat are installed via Homebrew (`brew install swiftlint swiftformat`).
+- `lefthook` manages pre-commit hooks (`brew install lefthook`; run `lefthook install` once after cloning).
+- Pre-commit hook runs SwiftFormat (auto-fix) then SwiftLint (strict lint) on staged `.swift` files.
+- SwiftLint also runs as an Xcode build phase, showing warnings inline during compilation.
 
 ## Swift conventions
 - `swift-tools-version: 6.0` throughout.

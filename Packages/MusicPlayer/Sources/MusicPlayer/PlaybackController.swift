@@ -29,15 +29,15 @@ actor PlaybackController {
         accumulator: AudioSampleAccumulator
     ) {
         let (stateStream, stateContinuation) = AsyncStream<MusicPlaybackState>.makeStream()
-        self.playbackStates = stateStream
-        self.playbackStateContinuation = stateContinuation
+        playbackStates = stateStream
+        playbackStateContinuation = stateContinuation
 
         let (durationStream, durationContinuation) = AsyncStream<Duration>.makeStream()
-        self.playbackDuration = durationStream
-        self.playbackDurationContinuation = durationContinuation
+        playbackDuration = durationStream
+        playbackDurationContinuation = durationContinuation
 
         let (optionsStream, optionsContinuation) = AsyncStream<MusicPlayerOptions>.makeStream()
-        self.optionsUpdates = optionsStream
+        optionsUpdates = optionsStream
         self.optionsContinuation = optionsContinuation
 
         self.decoder = decoder
@@ -116,11 +116,11 @@ actor PlaybackController {
     }
 
     private func updateState(_ state: MusicPlaybackState) {
-        guard self.currentPlaybackState != state else {
+        guard currentPlaybackState != state else {
             return
         }
 
-        self.currentPlaybackState = state
+        currentPlaybackState = state
         playbackStateContinuation.yield(state)
     }
 

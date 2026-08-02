@@ -1,6 +1,6 @@
-import Foundation
-@preconcurrency import CoreData
 import Core
+@preconcurrency import CoreData
+import Foundation
 
 public actor MetadataCache {
     private let resolver: any MetadataResolver
@@ -16,7 +16,7 @@ public actor MetadataCache {
         let cached = try existingURLs(normalizedFiles)
         let uncached = normalizedFiles.filter { !cached.contains($0) }
 
-        let resolver = self.resolver
+        let resolver = resolver
         let results = try await withThrowingTaskGroup(of: (URL, MusicMetadata).self) { group in
             for file in uncached {
                 group.addTask {
@@ -129,8 +129,8 @@ public actor MetadataCache {
     }
 }
 
-extension Duration {
-    fileprivate var secondsValue: Double {
+private extension Duration {
+    var secondsValue: Double {
         let (seconds, attoseconds) = components
         return Double(seconds) + Double(attoseconds) * 1e-18
     }

@@ -6,17 +6,17 @@ let package = Package(
     name: "MusicPlayer",
     platforms: [
         .macOS(.v15),
-        .iOS(.v17)
+        .iOS(.v17),
     ],
     products: [
         .library(
             name: "MusicPlayer",
             targets: ["MusicPlayer"]
-        )
+        ),
     ],
     dependencies: [
         .package(path: "../Core"),
-        .package(url: "https://github.com/apple/swift-atomics.git", from: "1.2.0")
+        .package(url: "https://github.com/apple/swift-atomics.git", from: "1.2.0"),
     ],
     targets: [
         .target(
@@ -25,12 +25,12 @@ let package = Package(
                 .product(name: "Core", package: "Core"),
                 .product(name: "Atomics", package: "swift-atomics"),
                 "CLibgme",
-                "CLibaopsf"
+                "CLibaopsf",
             ],
             linkerSettings: [
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("Accelerate"),
-                .linkedFramework("MediaPlayer", .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS]))
+                .linkedFramework("MediaPlayer", .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS])),
             ]
         ),
         .target(
@@ -38,14 +38,14 @@ let package = Package(
             exclude: [
                 "gme/ext/LICENSE",
                 "gme/ext/CHANGELOG.md",
-                "gme/ext/README.md"
+                "gme/ext/README.md",
             ],
             sources: ["CGME.c", "gme"],
             publicHeadersPath: "include/gme",
             cxxSettings: [
                 .headerSearchPath("gme"),
                 .define("BLARGG_LITTLE_ENDIAN", .when(platforms: [.macOS, .iOS, .tvOS, .visionOS, .watchOS])),
-                .define("VGM_YM2612_NUKED")
+                .define("VGM_YM2612_NUKED"),
             ]
         ),
         .target(
@@ -58,7 +58,7 @@ let package = Package(
                 "psx.c",
                 "r3000dis.c",
                 "spu/spu.c",
-                "spu/spucore.c"
+                "spu/spucore.c",
             ],
             publicHeadersPath: ".",
             cSettings: [
@@ -67,11 +67,11 @@ let package = Package(
                 .define("LSB_FIRST"),
                 .define("EMU_COMPILE"),
                 .define("EMU_LITTLE_ENDIAN"),
-                .define("INLINE", to: "static inline")
+                .define("INLINE", to: "static inline"),
             ],
             linkerSettings: [
-                .linkedLibrary("z")
+                .linkedLibrary("z"),
             ]
-        )
+        ),
     ]
 )

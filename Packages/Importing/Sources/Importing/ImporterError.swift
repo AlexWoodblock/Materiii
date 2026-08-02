@@ -7,8 +7,8 @@ public enum ImporterError: Error {
 extension ImporterError: LocalizedError {
     public var errorDescription: String? {
         switch self {
-        case .sourceFolderNotFound(let url):
-            return "Source folder not found at path: \(url.path)"
+        case let .sourceFolderNotFound(url):
+            "Source folder not found at path: \(url.path)"
         }
     }
 }

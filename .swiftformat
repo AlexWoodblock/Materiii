@@ -1,0 +1,16 @@
+--indent 4
+--tabwidth 4
+--allman false
+--comments ignore
+--commas always
+--ifdef no-indent
+--importgrouping sorted
+--linebreaks lf
+--maxwidth 120
+--semicolons never
+--trailingclosures
+--trimwhitespace always
+--wraparguments before-first
+--wrapcollections before-first
+--exclude ThirdParty,.build,Packages/*/Sources/CLibgme,Packages/*/Sources/CLibaopsf
+--enable wrapCaseBodies,wrapSwitchCases

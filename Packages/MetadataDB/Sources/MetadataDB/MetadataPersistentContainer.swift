@@ -1,5 +1,5 @@
-import Foundation
 import CoreData
+import Foundation
 
 public enum MetadataPersistentContainer {
     private static let storeFileName = "MetadataDB.sqlite"

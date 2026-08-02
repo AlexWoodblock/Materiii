@@ -1,5 +1,5 @@
-import Foundation
 import CoreData
+import Foundation
 
 final class CachedMetadata: NSManagedObject {
     static let entityName = "CachedMetadata"

@@ -9,7 +9,14 @@ struct QueueView: View {
     let onSelectTrack: (QueueTrack) -> Void
     let onDismiss: () -> Void
 
-    init(viewModel: QueueViewModel, isPlaying: Bool, currentTitle: String?, currentAuthor: String?, onSelectTrack: @escaping (QueueTrack) -> Void, onDismiss: @escaping () -> Void) {
+    init(
+        viewModel: QueueViewModel,
+        isPlaying: Bool,
+        currentTitle: String?,
+        currentAuthor: String?,
+        onSelectTrack: @escaping (QueueTrack) -> Void,
+        onDismiss: @escaping () -> Void
+    ) {
         self.viewModel = viewModel
         self.isPlaying = isPlaying
         self.currentTitle = currentTitle
@@ -36,11 +43,14 @@ struct QueueView: View {
     private func glassPillBackground() -> some View {
         RoundedRectangle(cornerRadius: PlayerStyles.sheetCornerRadius)
             .fill(.ultraThinMaterial)
-            .shadow(color: .black.opacity(PlayerStyles.shadowOpacity), radius: 4 * PlayerStyles.baseUnit, x: 0, y: PlayerStyles.baseUnit / 2)
-            .overlay(
-                RoundedRectangle(cornerRadius: PlayerStyles.sheetCornerRadius)
-                    .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth)
+            .shadow(
+                color: .black.opacity(PlayerStyles.shadowOpacity),
+                radius: 4 * PlayerStyles.baseUnit,
+                x: 0,
+                y: PlayerStyles.baseUnit / 2
             )
+            .overlay(RoundedRectangle(cornerRadius: PlayerStyles.sheetCornerRadius)
+                .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth))
     }
 
     private var header: some View {
@@ -103,5 +113,3 @@ struct QueueView: View {
         .listStyle(.plain)
     }
 }
-
-

@@ -1,6 +1,6 @@
+import Core
 import Foundation
 import MusicPlayer
-import Core
 import Observation
 
 private struct BundledTrack {
@@ -18,7 +18,6 @@ private let tracks: [BundledTrack] = [
 
 @Observable
 final class PlayerViewModel {
-
     private static let secondsInAttosecond = 1e-18
     private static let loopingUserDefaultsKey = "isLooping"
     private static let frequencyPollingInterval: Duration = .milliseconds(16)
@@ -89,7 +88,6 @@ final class PlayerViewModel {
         await load(track: track)
     }
 
-
     private func load(track: QueueTrack) async {
         hasLoadError = false
         error = nil
@@ -118,7 +116,8 @@ final class PlayerViewModel {
 
                 metadata = try await player.metadata
                 if let duration = metadata?.duration {
-                    totalSeconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * Self.secondsInAttosecond
+                    totalSeconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * Self
+                        .secondsInAttosecond
                 }
                 elapsedSeconds = 0
 
@@ -130,7 +129,8 @@ final class PlayerViewModel {
 
                 durationTask = Task { [weak self] in
                     for await duration in player.playbackDuration {
-                        let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * Self.secondsInAttosecond
+                        let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) *
+                            Self.secondsInAttosecond
                         self?.elapsedSeconds = seconds
                     }
                 }

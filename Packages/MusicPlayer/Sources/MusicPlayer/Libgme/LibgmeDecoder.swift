@@ -1,6 +1,6 @@
-import Foundation
 import CLibgme
 import Core
+import Foundation
 
 enum LibgmeError: Error {
     case fileDoesNotExist(URL)
@@ -14,25 +14,25 @@ enum LibgmeError: Error {
 extension LibgmeError: LocalizedError {
     var errorDescription: String? {
         switch self {
-        case .fileDoesNotExist(let url):
-            return "File does not exist at path: \(url.path)"
-        case .unsupportedFormat(let format):
-            return "Unsupported music format: \(format)"
-        case .openFailed(let message):
-            return "Failed to open file: \(message)"
-        case .startTrackFailed(let message):
-            return "Failed to start track: \(message)"
-        case .renderFailed(let message):
-            return "Failed to render audio: \(message)"
+        case let .fileDoesNotExist(url):
+            "File does not exist at path: \(url.path)"
+        case let .unsupportedFormat(format):
+            "Unsupported music format: \(format)"
+        case let .openFailed(message):
+            "Failed to open file: \(message)"
+        case let .startTrackFailed(message):
+            "Failed to start track: \(message)"
+        case let .renderFailed(message):
+            "Failed to render audio: \(message)"
         case .decoderNotLinked:
-            return "Decoder is not linked to an emulator"
+            "Decoder is not linked to an emulator"
         }
     }
 }
 
 final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
     private static let defaultOptions: MusicPlayerOptions = [.looping]
-    private static let millisecondsPerSecond = 1_000.0
+    private static let millisecondsPerSecond = 1000.0
     private static let outputChannelCount: Int64 = 2
 
     private struct TrackInfo {
@@ -88,9 +88,9 @@ final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
             sampleRate: sampleRate,
             trackIndex: trackIndex
         )
-        self.metadata = trackInfo.metadata
-        self.trackTotalFrames = trackInfo.totalFrames
-        self.renderedFrames = 0
+        metadata = trackInfo.metadata
+        trackTotalFrames = trackInfo.totalFrames
+        renderedFrames = 0
     }
 
     func render(into buffer: UnsafeMutablePointer<Int16>, sampleCount: Int32) throws {
@@ -110,7 +110,7 @@ final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
 
         let isLooping = options.contains(.looping)
 
-        if let trackTotalFrames, !isLooping && renderedFrames >= trackTotalFrames {
+        if let trackTotalFrames, !isLooping, renderedFrames >= trackTotalFrames {
             buffer.initialize(repeating: 0, count: Int(sampleCount))
             return
         }

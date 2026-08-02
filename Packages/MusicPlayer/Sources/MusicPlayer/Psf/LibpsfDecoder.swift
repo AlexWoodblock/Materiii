@@ -1,6 +1,6 @@
-import Foundation
 import CLibaopsf
 import Core
+import Foundation
 
 enum PsfError: Error {
     case fileDoesNotExist(URL)
@@ -16,31 +16,31 @@ enum PsfError: Error {
 extension PsfError: LocalizedError {
     var errorDescription: String? {
         switch self {
-        case .fileDoesNotExist(let url):
-            return "File does not exist at path: \(url.path)"
+        case let .fileDoesNotExist(url):
+            "File does not exist at path: \(url.path)"
         case .unsupportedFormat:
-            return "Unsupported PSF format"
-        case .invalidPSFFile(let message):
-            return "Invalid PSF file: \(message)"
-        case .startFailed(let message):
-            return "Failed to start PSF track: \(message)"
-        case .renderFailed(let message):
-            return "Failed to render PSF audio: \(message)"
+            "Unsupported PSF format"
+        case let .invalidPSFFile(message):
+            "Invalid PSF file: \(message)"
+        case let .startFailed(message):
+            "Failed to start PSF track: \(message)"
+        case let .renderFailed(message):
+            "Failed to render PSF audio: \(message)"
         case .decompressFailed:
-            return "Failed to decompress PSF data"
+            "Failed to decompress PSF data"
         case .psf2NotSupported:
-            return "PSF2 format is not supported"
-        case .libraryNotFound(let name):
-            return "PSF library not found: \(name)"
+            "PSF2 format is not supported"
+        case let .libraryNotFound(name):
+            "PSF library not found: \(name)"
         }
     }
 }
 
 final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
     static let defaultOptions: MusicPlayerOptions = [.looping]
-    static let millisecondsPerSecond = 1_000.0
+    static let millisecondsPerSecond = 1000.0
     static let outputChannelCount: Int64 = 2
-    static let sampleRate: Int32 = 44_100
+    static let sampleRate: Int32 = 44100
 
     private struct Section {
         let data: Data
@@ -48,7 +48,9 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
 
     let path: URL
     let metadata: MusicMetadata
-    var sampleRate: Int32 { Self.sampleRate }
+    var sampleRate: Int32 {
+        Self.sampleRate
+    }
 
     private let lock = NSLock()
     private var state: UnsafeMutablePointer<psx_state>?
@@ -65,18 +67,18 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
 
         let fileData = try Data(contentsOf: path)
         let tags = Self.parseTags(from: fileData)
-        self.metadata = Self.makeMetadata(from: tags)
+        metadata = Self.makeMetadata(from: tags)
 
-        if fileData.count >= 4 && fileData.prefix(4) == Data([0x50, 0x53, 0x46, 0x02]) {
+        if fileData.count >= 4, fileData.prefix(4) == Data([0x50, 0x53, 0x46, 0x02]) {
             throw PsfError.psf2NotSupported
         }
 
-        if fileData.count >= 8 && fileData.prefix(8) == Data("PS-X EXE".utf8) {
+        if fileData.count >= 8, fileData.prefix(8) == Data("PS-X EXE".utf8) {
             try initializePS1(with: [Section(data: fileData)], first: 1)
             return
         }
 
-        guard fileData.count >= 16 && fileData.prefix(3) == Data("PSF".utf8) else {
+        guard fileData.count >= 16, fileData.prefix(3) == Data("PSF".utf8) else {
             throw PsfError.invalidPSFFile("Unknown file format")
         }
 
@@ -97,7 +99,8 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         let frameCount = sampleCount / 2
 
         if options.contains(.looping) == false,
-           let trackTotalFrames, renderedFrames >= trackTotalFrames {
+           let trackTotalFrames, renderedFrames >= trackTotalFrames
+        {
             buffer.initialize(repeating: 0, count: Int(sampleCount))
             return
         }
@@ -158,7 +161,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         let raw = UnsafeMutableRawPointer.allocate(byteCount: Int(stateSize), alignment: 16)
         raw.initializeMemory(as: UInt8.self, repeating: 0, count: Int(stateSize))
         let statePtr = raw.bindMemory(to: psx_state.self, capacity: 1)
-        self.state = statePtr
+        state = statePtr
 
         psx_set_refresh(statePtr, 60)
 
@@ -187,7 +190,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
 
         if let lengthMs = Self.parseLength(tags["_length"] ?? tags["length"]) {
             let totalFrames = Int64((Double(lengthMs) / Self.millisecondsPerSecond) * Double(Self.sampleRate))
-            self.trackTotalFrames = totalFrames
+            trackTotalFrames = totalFrames
         }
     }
 
@@ -196,11 +199,11 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
             let f: UInt32 = (index == 0 && first != 0) ? 1 : 0
             let result = section.data.withUnsafeBytes { (ptr: UnsafeRawBufferPointer) -> UInt32 in
                 guard let base = ptr.baseAddress?.assumingMemoryBound(to: UInt8.self) else {
-                    return 0xffffffff
+                    return 0xFFFF_FFFF
                 }
                 return psf_load_section(state, base, UInt32(section.data.count), f)
             }
-            if result == 0xffffffff {
+            if result == 0xFFFF_FFFF {
                 let error = psx_get_last_error(state).map { String(cString: $0) } ?? "Section load failed"
                 throw PsfError.invalidPSFFile(error)
             }
@@ -212,7 +215,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         let raw = UnsafeMutableRawPointer.allocate(byteCount: Int(stateSize), alignment: 16)
         raw.initializeMemory(as: UInt8.self, repeating: 0, count: Int(stateSize))
         let statePtr = raw.bindMemory(to: psx_state.self, capacity: 1)
-        self.state = statePtr
+        state = statePtr
 
         psx_set_refresh(statePtr, 60)
 
@@ -247,7 +250,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         let compressedEnd = findCompressedDataEnd(in: data, start: compressedStart)
 
         if numSections == 0 {
-            let rawSectionData = data.subdata(in: compressedStart..<compressedEnd)
+            let rawSectionData = data.subdata(in: compressedStart ..< compressedEnd)
             let decompressed = try decompressZlibAuto(rawSectionData)
             return [Section(data: decompressed)]
         }
@@ -255,7 +258,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         var offset = compressedStart
         var sections: [Section] = []
 
-        for _ in 0..<numSections {
+        for _ in 0 ..< numSections {
             guard offset + 8 <= data.count else {
                 break
             }
@@ -272,7 +275,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
                 throw PsfError.invalidPSFFile("Section data extends past compressed data end")
             }
 
-            let sectionData = data.subdata(in: offset..<offset + Int(compressedSize))
+            let sectionData = data.subdata(in: offset ..< offset + Int(compressedSize))
             offset += Int(compressedSize)
 
             if Int(uncompressedSize) == Int(compressedSize) || Int(compressedSize) == 0 {
@@ -286,7 +289,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         return sections
     }
 
-    private static func findCompressedDataEnd(in data: Data, start: Int) -> Int {
+    private static func findCompressedDataEnd(in data: Data, start _: Int) -> Int {
         guard let tagRange = data.range(of: Data("[TAG]".utf8)) else {
             return data.count
         }
@@ -365,11 +368,10 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         let title = tags["title"] ?? tags["_title"]
         let author = tags["artist"] ?? tags["_artist"] ?? tags["author"] ?? tags["_author"]
         let game = tags["game"] ?? tags["_game"]
-        let duration: Duration?
-        if let ms = Self.parseLength(tags["_length"] ?? tags["length"]) {
-            duration = Duration.milliseconds(Int64(ms))
+        let duration: Duration? = if let ms = Self.parseLength(tags["_length"] ?? tags["length"]) {
+            Duration.milliseconds(Int64(ms))
         } else {
-            duration = nil
+            nil
         }
         return MusicMetadata(title: title, author: author, game: game, duration: duration)
     }
@@ -384,7 +386,8 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         let parts = string.split(separator: ":")
         if parts.count == 2,
            let minutes = Double(parts[0]),
-           let seconds = Double(parts[1]) {
+           let seconds = Double(parts[1])
+        {
             return (minutes * 60 + seconds) * 1000
         }
 

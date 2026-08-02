@@ -10,7 +10,6 @@ struct BounceButtonStyle: ButtonStyle {
 }
 
 struct PlayerControls: View {
-
     private static let errorPlaceholderElapsed: TimeInterval = 0
     private static let errorPlaceholderTotal: TimeInterval = 1
 
@@ -108,11 +107,14 @@ struct PlayerControls: View {
     private func glassPillBackground() -> some View {
         Capsule()
             .fill(.ultraThinMaterial)
-            .shadow(color: .black.opacity(PlayerStyles.shadowOpacity), radius: PlayerStyles.baseUnit, x: 0, y: PlayerStyles.baseUnit / 2)
-            .overlay(
-                Capsule()
-                    .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth)
+            .shadow(
+                color: .black.opacity(PlayerStyles.shadowOpacity),
+                radius: PlayerStyles.baseUnit,
+                x: 0,
+                y: PlayerStyles.baseUnit / 2
             )
+            .overlay(Capsule()
+                .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth))
     }
 
     private var trackNameSection: some View {
@@ -121,16 +123,18 @@ struct PlayerControls: View {
             .foregroundStyle(.secondary)
     }
 
-
     private func glassBackground(size: CGFloat) -> some View {
         Circle()
             .fill(.ultraThinMaterial)
             .frame(width: size, height: size)
-            .shadow(color: .black.opacity(PlayerStyles.shadowOpacity), radius: PlayerStyles.baseUnit, x: 0, y: PlayerStyles.baseUnit / 2)
-            .overlay(
-                Circle()
-                    .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth)
+            .shadow(
+                color: .black.opacity(PlayerStyles.shadowOpacity),
+                radius: PlayerStyles.baseUnit,
+                x: 0,
+                y: PlayerStyles.baseUnit / 2
             )
+            .overlay(Circle()
+                .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth))
     }
 
     private var metadataSection: some View {

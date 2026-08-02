@@ -8,7 +8,7 @@ extension AudioRenderBufferError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingInt16SampleBuffer:
-            return "Sample buffer is not available"
+            "Sample buffer is not available"
         }
     }
 }
@@ -21,7 +21,7 @@ final class AudioRenderBuffer {
     private var int16Samples: [Int16]
 
     init(maximumFrameCount: AVAudioFrameCount) {
-        self.int16Samples = [Int16](
+        int16Samples = [Int16](
             repeating: 0,
             count: Int(maximumFrameCount) * Self.outputChannelCount
         )
@@ -67,7 +67,7 @@ final class AudioRenderBuffer {
             return
         }
 
-        for frame in 0..<frameCount {
+        for frame in 0 ..< frameCount {
             let sampleIndex = frame * Self.outputChannelCount
             left[frame] = Float(int16Samples[sampleIndex + Self.leftChannelIndex]) / Float(Int16.max)
             right[frame] = Float(int16Samples[sampleIndex + Self.rightChannelIndex]) / Float(Int16.max)

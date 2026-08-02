@@ -40,10 +40,13 @@ struct EqualizerView: View {
     private var glassBackground: some View {
         RoundedRectangle(cornerRadius: Self.glassCornerRadius)
             .fill(.ultraThinMaterial)
-            .shadow(color: .black.opacity(PlayerStyles.shadowOpacity), radius: PlayerStyles.baseUnit, x: 0, y: PlayerStyles.baseUnit / 2)
-            .overlay(
-                RoundedRectangle(cornerRadius: Self.glassCornerRadius)
-                    .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth)
+            .shadow(
+                color: .black.opacity(PlayerStyles.shadowOpacity),
+                radius: PlayerStyles.baseUnit,
+                x: 0,
+                y: PlayerStyles.baseUnit / 2
             )
+            .overlay(RoundedRectangle(cornerRadius: Self.glassCornerRadius)
+                .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth))
     }
 }

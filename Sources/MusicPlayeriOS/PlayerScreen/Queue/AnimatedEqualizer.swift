@@ -20,9 +20,12 @@ struct AnimatedEqualizer: View {
 
     var body: some View {
         HStack(spacing: EqualizerStyles.barSpacing) {
-            ForEach(0..<EqualizerStyles.barCount, id: \.self) { index in
+            ForEach(0 ..< EqualizerStyles.barCount, id: \.self) { index in
                 Rectangle()
-                    .frame(width: EqualizerStyles.barWidth, height: EqualizerStyles.barHeightMultiplier * heights[index])
+                    .frame(
+                        width: EqualizerStyles.barWidth,
+                        height: EqualizerStyles.barHeightMultiplier * heights[index]
+                    )
                     .clipShape(.rect(cornerRadius: EqualizerStyles.barCornerRadius))
             }
         }
@@ -41,11 +44,10 @@ struct AnimatedEqualizer: View {
 
     private func startAnimations() {
         for (index, config) in Self.barAnimations.enumerated() {
-            withAnimation(
-                .easeInOut(duration: config.duration)
+            withAnimation(.easeInOut(duration: config.duration)
                 .repeatForever(autoreverses: true)
-                .delay(config.delay)
-            ) {
+                .delay(config.delay))
+            {
                 heights[index] = config.targetHeight
             }
         }

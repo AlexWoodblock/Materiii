@@ -1,13 +1,14 @@
 import CoreGraphics
 
 class PlayerStyles {
-    private init() {
-    }
+    private init() {}
 
     // MARK: - Base
+
     static let baseUnit: CGFloat = 4
 
     // MARK: - Spacing
+
     static let interSectionSpacing: CGFloat = 5 * baseUnit
     static let innerSectionSpacing: CGFloat = baseUnit
     static let glassButtonSpacing: CGFloat = 15 * baseUnit
@@ -18,6 +19,7 @@ class PlayerStyles {
     static let squarePadding: CGFloat = 10 * baseUnit
 
     // MARK: - Icon & Button Sizes
+
     static let smallIconSize: CGFloat = 7 * baseUnit
     static let largeIconSize: CGFloat = 14 * baseUnit
     static let smallerIconSize: CGFloat = 5 * baseUnit
@@ -26,13 +28,16 @@ class PlayerStyles {
     static let sheetCornerRadius: CGFloat = 16
 
     // MARK: - Gesture Thresholds
+
     static let swipeTranslationThreshold: CGFloat = 4 * baseUnit
     static let swipeVelocityThreshold: CGFloat = 300
 
     // MARK: - Line Widths
+
     static let strokeLineWidth: CGFloat = 1
 
     // MARK: - Opacities
+
     static let disabledOpacity: Double = 0.5
     static let shadowOpacity: Double = 0.15
     static let strokeOpacity: Double = 0.3

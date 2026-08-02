@@ -3,9 +3,9 @@ import Foundation
 
 final class AudioAnalyzer: @unchecked Sendable {
     private static let bucketCount = 32
-    private static let sampleRate = 44_100
+    private static let sampleRate = 44100
     private static let freqMin: Float = 20
-    private static let freqMax: Float = 20_000
+    private static let freqMax: Float = 20000
     private static let smoothingDecay: Float = 0.9
     private static let smoothingFactor: Float = 0.1
 
@@ -22,6 +22,7 @@ final class AudioAnalyzer: @unchecked Sendable {
         let start: Int
         let count: Int
     }
+
     private let bucketRanges: [BucketRange]
 
     private let lock = NSLock()
@@ -29,24 +30,24 @@ final class AudioAnalyzer: @unchecked Sendable {
     private var latest: [Float]
 
     init() {
-        self.log2n = vDSP_Length(log2(Float(fftSize)))
+        log2n = vDSP_Length(log2(Float(fftSize)))
         guard let setup = vDSP_create_fftsetup(log2n, FFTRadix(kFFTRadix2)) else {
             fatalError("Failed to create FFT setup")
         }
-        self.fftSetup = setup
+        fftSetup = setup
 
-        self.window = [Float](repeating: 0, count: fftSize)
+        window = [Float](repeating: 0, count: fftSize)
         vDSP_hann_window(&window, vDSP_Length(fftSize), Int32(vDSP_HANN_NORM))
 
-        self.readBuffer = [Float](repeating: 0, count: fftSize)
-        self.realp = [Float](repeating: 0, count: fftSize / 2)
-        self.imagp = [Float](repeating: 0, count: fftSize / 2)
-        self.magnitudes = [Float](repeating: 0, count: fftSize / 2)
+        readBuffer = [Float](repeating: 0, count: fftSize)
+        realp = [Float](repeating: 0, count: fftSize / 2)
+        imagp = [Float](repeating: 0, count: fftSize / 2)
+        magnitudes = [Float](repeating: 0, count: fftSize / 2)
 
-        self.smoothed = [Float](repeating: 0, count: Self.bucketCount)
-        self.latest = [Float](repeating: 0, count: Self.bucketCount)
+        smoothed = [Float](repeating: 0, count: Self.bucketCount)
+        latest = [Float](repeating: 0, count: Self.bucketCount)
 
-        self.bucketRanges = Self.computeBucketRanges(
+        bucketRanges = Self.computeBucketRanges(
             sampleRate: Self.sampleRate,
             fftSize: fftSize,
             bucketCount: Self.bucketCount,
@@ -63,7 +64,9 @@ final class AudioAnalyzer: @unchecked Sendable {
 
         realp.withUnsafeMutableBufferPointer { realBuf in
             imagp.withUnsafeMutableBufferPointer { imagBuf in
-                var splitComplex = DSPSplitComplex(realp: realBuf.baseAddress!, imagp: imagBuf.baseAddress!)
+                guard let realBase = realBuf.baseAddress,
+                      let imagBase = imagBuf.baseAddress else { return }
+                var splitComplex = DSPSplitComplex(realp: realBase, imagp: imagBase)
                 readBuffer.withUnsafeBufferPointer { src in
                     guard let base = src.baseAddress else { return }
                     let complexPtr = UnsafeRawPointer(base).assumingMemoryBound(to: DSPComplex.self)
@@ -79,9 +82,9 @@ final class AudioAnalyzer: @unchecked Sendable {
         var bucketAvgs = [Float](repeating: 0, count: Self.bucketCount)
 
         for (i, range) in bucketRanges.enumerated() {
-            guard range.count > 0 else { continue }
+            guard !range.isEmpty else { continue }
             var sum: Float = 0
-            for j in 0..<range.count {
+            for j in 0 ..< range.count {
                 let binIndex = range.start + j + 1
                 guard binIndex < fftSize / 2 else { continue }
                 sum += magnitudes[binIndex]
@@ -94,7 +97,7 @@ final class AudioAnalyzer: @unchecked Sendable {
 
         vDSP_vsmul(smoothed, 1, [Self.smoothingDecay], &smoothed, 1, vDSP_Length(Self.bucketCount))
 
-        for i in 0..<Self.bucketCount {
+        for i in 0 ..< Self.bucketCount {
             let normalized = bucketAvgs[i] / maxAvg
             smoothed[i] += Self.smoothingFactor * normalized
         }
@@ -129,7 +132,7 @@ final class AudioAnalyzer: @unchecked Sendable {
         let ratio = pow(freqMax / freqMin, 1.0 / Float(bucketCount))
         let halfBins = fftSize / 2
 
-        return (0..<bucketCount).map { i in
+        return (0 ..< bucketCount).map { i in
             let lowFreq = freqMin * pow(ratio, Float(i))
             let highFreq = freqMin * pow(ratio, Float(i + 1))
             let startBin = Int(ceil(lowFreq / binResolution))
