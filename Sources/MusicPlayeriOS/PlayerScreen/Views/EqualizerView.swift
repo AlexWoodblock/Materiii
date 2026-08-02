@@ -8,6 +8,7 @@ struct EqualizerView: View {
     private static let glassCornerRadius: CGFloat = 20
 
     let buckets: [Float32]
+    let isPlaying: Bool
 
     var body: some View {
         GeometryReader { geo in
@@ -15,12 +16,10 @@ struct EqualizerView: View {
                 ForEach(buckets.indices, id: \.self) { i in
                     RoundedRectangle(cornerRadius: Self.barCornerRadius)
                         .fill(Color.accentColor)
-                        .frame(height: max(
-                            Self.minimumBarHeight,
-                            min(geo.size.height, geo.size.height * CGFloat(buckets[i]) * Self.amplitudeGain)
-                        ))
+                        .frame(height: barHeight(for: buckets[i], in: geo.size.height))
                 }
             }
+            .animation(.default, value: isPlaying)
             .frame(maxHeight: .infinity, alignment: .bottom)
             .padding(PlayerStyles.baseUnit)
         }
@@ -28,6 +27,14 @@ struct EqualizerView: View {
         .aspectRatio(1, contentMode: .fit)
         .background(glassBackground)
         .padding(.horizontal, PlayerStyles.squarePadding)
+    }
+
+    private func barHeight(for bucket: Float32, in containerHeight: CGFloat) -> CGFloat {
+        guard isPlaying else { return Self.minimumBarHeight }
+        return max(
+            Self.minimumBarHeight,
+            min(containerHeight, containerHeight * CGFloat(bucket) * Self.amplitudeGain)
+        )
     }
 
     private var glassBackground: some View {

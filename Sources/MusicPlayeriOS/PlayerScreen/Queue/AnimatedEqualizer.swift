@@ -1,20 +1,21 @@
 import SwiftUI
 
 private struct BarAnimation: Sendable {
-    let initialHeight: CGFloat
     let targetHeight: CGFloat
     let duration: Double
     let delay: Double
 }
 
 struct AnimatedEqualizer: View {
+    static let restingHeight: CGFloat = 0.3
+
     let isPlaying: Bool
 
     @State private var heights: [CGFloat]
 
     init(isPlaying: Bool) {
         self.isPlaying = isPlaying
-        _heights = State(initialValue: Self.barAnimations.map(\.initialHeight))
+        _heights = State(initialValue: Array(repeating: Self.restingHeight, count: EqualizerStyles.barCount))
     }
 
     var body: some View {
@@ -51,19 +52,21 @@ struct AnimatedEqualizer: View {
     }
 
     private func resetHeights() {
-        for index in Self.barAnimations.indices {
-            heights[index] = Self.barAnimations[index].initialHeight
+        withAnimation(.easeInOut(duration: 0.2)) {
+            for index in heights.indices {
+                heights[index] = Self.restingHeight
+            }
         }
     }
 }
 
 extension AnimatedEqualizer {
     private static let barAnimations: [BarAnimation] = [
-        BarAnimation(initialHeight: 0.3, targetHeight: 0.8, duration: 0.4, delay: 0.0),
-        BarAnimation(initialHeight: 0.5, targetHeight: 0.3, duration: 0.3, delay: 0.1),
-        BarAnimation(initialHeight: 0.7, targetHeight: 1.0, duration: 0.5, delay: 0.05),
-        BarAnimation(initialHeight: 0.4, targetHeight: 0.5, duration: 0.35, delay: 0.2),
-        BarAnimation(initialHeight: 0.6, targetHeight: 0.9, duration: 0.45, delay: 0.15),
-        BarAnimation(initialHeight: 0.8, targetHeight: 0.4, duration: 0.4, delay: 0.25),
+        BarAnimation(targetHeight: 0.8, duration: 0.4, delay: 0.0),
+        BarAnimation(targetHeight: 0.3, duration: 0.3, delay: 0.1),
+        BarAnimation(targetHeight: 1.0, duration: 0.5, delay: 0.05),
+        BarAnimation(targetHeight: 0.5, duration: 0.35, delay: 0.2),
+        BarAnimation(targetHeight: 0.9, duration: 0.45, delay: 0.15),
+        BarAnimation(targetHeight: 0.4, duration: 0.4, delay: 0.25),
     ]
 }

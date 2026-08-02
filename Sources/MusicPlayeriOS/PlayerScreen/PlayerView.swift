@@ -1,5 +1,7 @@
 import SwiftUI
 
+// TODOWDB: add screens to import the info
+// TODOWDB: add database with the metadata
 // TODOWDB: use proper keys for translation
 struct PlayerView: View {
     let viewModel: PlayerViewModel
@@ -12,7 +14,7 @@ struct PlayerView: View {
 
             ZStack {
                 TimelineView(.animation(minimumInterval: 1 / 60)) { _ in
-                    EqualizerView(buckets: viewModel.frequencyBuckets)
+                    EqualizerView(buckets: viewModel.frequencyBuckets, isPlaying: viewModel.playbackState == .playing)
                 }
 
                 Color.clear
