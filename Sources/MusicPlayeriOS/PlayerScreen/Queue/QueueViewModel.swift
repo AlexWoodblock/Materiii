@@ -1,43 +1,31 @@
 import Foundation
 import Observation
 
-// TODOWDB: add paddings
-// TODOWDB: make them draggable
-// TODOWDB: make separation more clear
-// TODOWDB: make sure we switch to next track once previous one ends
-// TODOWDB: fix grey queue icon
 @Observable
 final class QueueViewModel {
     private(set) var isShuffled: Bool = false
     private(set) var originalTracks: [QueueTrack] = []
     private var shuffledTracks: [QueueTrack] = []
-    
-    private var tracksWithoutCurrent: [QueueTrack] {
-        let tracks = isShuffled ? shuffledTracks : originalTracks
-        
-        return tracks.filter { $0 != currentTrack }
-    }
-    
+
     var currentTrack: QueueTrack?
-    
+
     var tracks: [QueueTrack] {
         guard let currentTrack = currentTrack else {
             return originalTracks
         }
 
-        
-        return [currentTrack] + tracksWithoutCurrent
+        return [currentTrack] + (isShuffled ? shuffledTracks : originalTracks).filter { $0 != currentTrack }
     }
-    
+
     private var currentIndex: Int? {
         guard let currentTrack = currentTrack else {
             return nil
         }
-        
+
         guard let index = tracks.firstIndex(of: currentTrack) else {
             return nil
         }
-        
+
         return index
     }
 
@@ -55,12 +43,34 @@ final class QueueViewModel {
     }
 
     func move(from source: IndexSet, to destination: Int) {
-        let adjustedSource = IndexSet(source.map { $0 - 1 })
-        let adjustedDestination = destination - 1
+        guard let currentTrack = currentTrack else {
+            if isShuffled {
+                moveElements(from: source, to: destination, in: &shuffledTracks)
+            } else {
+                moveElements(from: source, to: destination, in: &originalTracks)
+            }
+            return
+        }
+
+        let underlying = isShuffled ? shuffledTracks : originalTracks
+        var visual = [currentTrack] + underlying.filter { $0 != currentTrack }
+        moveElements(from: source, to: destination, in: &visual)
+
         if isShuffled {
-            shuffledTracks.move(fromOffsets: adjustedSource, toOffset: adjustedDestination)
+            shuffledTracks = Array(visual.dropFirst())
         } else {
-            originalTracks.move(fromOffsets: adjustedSource, toOffset: adjustedDestination)
+            originalTracks = Array(visual.dropFirst())
+        }
+    }
+
+    private func moveElements(from source: IndexSet, to destination: Int, in array: inout [QueueTrack]) {
+        let items = source.sorted().map { array[$0] }
+        for offset in source.sorted().reversed() {
+            array.remove(at: offset)
+        }
+        let adjustedDestination = min(destination, array.count)
+        for (i, item) in items.enumerated() {
+            array.insert(item, at: adjustedDestination + i)
         }
     }
 

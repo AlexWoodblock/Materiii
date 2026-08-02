@@ -92,6 +92,7 @@ struct QueueView: View {
                     }
                     onSelectTrack(track)
                 }
+                .moveDisabled(track.id == viewModel.currentTrack?.id)
             }
             .onMove { source, destination in
                 viewModel.move(from: source, to: destination)
@@ -102,6 +103,7 @@ struct QueueView: View {
 }
 
 // TODOWDB: extract into separate file
+// TODOWDB: make sure it only animates when music is playing
 private struct AnimatedEqualizer: View {
     @State private var heights: [CGFloat] = [0.3, 0.5, 0.7, 0.4, 0.6, 0.8]
 
