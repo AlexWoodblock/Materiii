@@ -37,7 +37,7 @@ struct QueueView: View {
 
             queueList
         }
-        .padding(.top, 8)
+        .padding(.top, PlayerStyles.sheetTopPadding)
     }
 
     private func glassPillBackground() -> some View {
@@ -45,7 +45,7 @@ struct QueueView: View {
             .fill(.ultraThinMaterial)
             .shadow(
                 color: .black.opacity(PlayerStyles.shadowOpacity),
-                radius: 4 * PlayerStyles.baseUnit,
+                radius: PlayerStyles.sheetCornerRadius,
                 x: 0,
                 y: PlayerStyles.baseUnit / 2
             )
@@ -99,7 +99,10 @@ struct QueueView: View {
                 }
                 .contentShape(Rectangle())
                 .onTapGesture {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
+                    withAnimation(.spring(
+                        response: PlayerStyles.queueSpringResponse,
+                        dampingFraction: PlayerStyles.queueSpringDamping
+                    )) {
                         viewModel.currentTrack = track
                     }
                     onSelectTrack(track)

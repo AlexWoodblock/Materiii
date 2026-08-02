@@ -7,15 +7,16 @@ private struct BarAnimation: Sendable {
 }
 
 struct AnimatedEqualizer: View {
-    static let restingHeight: CGFloat = 0.3
-
     let isPlaying: Bool
 
     @State private var heights: [CGFloat]
 
     init(isPlaying: Bool) {
         self.isPlaying = isPlaying
-        _heights = State(initialValue: Array(repeating: Self.restingHeight, count: EqualizerStyles.barCount))
+        _heights = State(initialValue: Array(
+            repeating: EqualizerStyles.restingBarHeight,
+            count: EqualizerStyles.barCount
+        ))
     }
 
     var body: some View {
@@ -54,9 +55,9 @@ struct AnimatedEqualizer: View {
     }
 
     private func resetHeights() {
-        withAnimation(.easeInOut(duration: 0.2)) {
+        withAnimation(.easeInOut(duration: EqualizerStyles.resetAnimationDuration)) {
             for index in heights.indices {
-                heights[index] = Self.restingHeight
+                heights[index] = EqualizerStyles.restingBarHeight
             }
         }
     }

@@ -32,6 +32,23 @@ class PlayerStyles {
     static let swipeTranslationThreshold: CGFloat = 4 * baseUnit
     static let swipeVelocityThreshold: CGFloat = 300
 
+    // MARK: - Animation
+
+    static let buttonPressedScale: CGFloat = 0.9
+    static let buttonSpringResponse: Double = 0.3
+    static let buttonSpringDamping: Double = 0.5
+    static let queueSpringResponse: Double = 0.35
+    static let queueSpringDamping: Double = 0.7
+
+    // MARK: - Sheet
+
+    static let sheetDetentFraction: Double = 0.65
+    static let sheetTopPadding: CGFloat = 2 * baseUnit
+
+    // MARK: - Layout
+
+    static let controlsPadding: CGFloat = 4 * baseUnit
+
     // MARK: - Line Widths
 
     static let strokeLineWidth: CGFloat = 1

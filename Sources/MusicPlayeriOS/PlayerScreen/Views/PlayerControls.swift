@@ -4,8 +4,11 @@ struct BounceButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .tint(Color.accentColor)
-            .scaleEffect(configuration.isPressed ? 0.9 : 1.0)
-            .animation(.spring(response: 0.3, dampingFraction: 0.5), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? PlayerStyles.buttonPressedScale : 1.0)
+            .animation(
+                .spring(response: PlayerStyles.buttonSpringResponse, dampingFraction: PlayerStyles.buttonSpringDamping),
+                value: configuration.isPressed
+            )
     }
 }
 
@@ -101,7 +104,7 @@ struct PlayerControls: View {
                 }
             }
         }
-        .padding()
+        .padding(PlayerStyles.controlsPadding)
     }
 
     private func glassPillBackground() -> some View {

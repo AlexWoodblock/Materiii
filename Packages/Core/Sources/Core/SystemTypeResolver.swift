@@ -1,6 +1,5 @@
 import Foundation
 
-// TODOWDB: add linter and code formatter, and go over all the files
 // TODOWDB: go over all the files and extract the constants
 public enum SystemTypeResolver {
     private static let ayExtension = "ay"
