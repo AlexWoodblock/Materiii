@@ -3,13 +3,15 @@ import SwiftUI
 struct QueueView: View {
     @State private var viewModel: QueueViewModel
 
+    let isPlaying: Bool
     let currentTitle: String?
     let currentAuthor: String?
     let onSelectTrack: (QueueTrack) -> Void
     let onDismiss: () -> Void
 
-    init(viewModel: QueueViewModel, currentTitle: String?, currentAuthor: String?, onSelectTrack: @escaping (QueueTrack) -> Void, onDismiss: @escaping () -> Void) {
+    init(viewModel: QueueViewModel, isPlaying: Bool, currentTitle: String?, currentAuthor: String?, onSelectTrack: @escaping (QueueTrack) -> Void, onDismiss: @escaping () -> Void) {
         self.viewModel = viewModel
+        self.isPlaying = isPlaying
         self.currentTitle = currentTitle
         self.currentAuthor = currentAuthor
         self.onSelectTrack = onSelectTrack
@@ -80,7 +82,7 @@ struct QueueView: View {
                     Spacer()
 
                     if track.id == viewModel.currentTrack?.id {
-                        AnimatedEqualizer()
+                        AnimatedEqualizer(isPlaying: isPlaying)
                             .font(.caption)
                             .foregroundStyle(Color.accentColor)
                     }

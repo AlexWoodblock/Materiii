@@ -15,6 +15,7 @@
   xcodegen generate
   ```
   (This also creates the `Supporting/` directory, which is gitignored.)
+- If a new file is added, or a file is removed, run `xcodegen generate` after the changes.
 - `test_assets/` is gitignored; place test audio files there for them to be bundled at build time. Expected files are listed in `project.yml` (sonic.vgm, ff6.spc, broken2.nsf, ff7.minipsf, Final\ Fantasy\ 7.psflib).
 - Bundle ID: `com.woodblockwithoutco.RetroPlayer`
 - Minimum deployment: iOS 17.0, macOS 15.0

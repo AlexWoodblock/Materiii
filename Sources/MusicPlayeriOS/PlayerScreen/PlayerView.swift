@@ -68,6 +68,7 @@ struct PlayerView: View {
         .sheet(isPresented: $showingQueue) {
             QueueView(
                 viewModel: viewModel.queueViewModel,
+                isPlaying: viewModel.playbackState == .playing,
                 currentTitle: viewModel.metadata?.title,
                 currentAuthor: viewModel.metadata?.author,
                 onSelectTrack: { track in
