@@ -18,15 +18,31 @@ struct QueueView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PlayerStyles.interSectionSpacing) {
+            // have both outer and inner padding
             header
-            Divider()
+                .padding(.horizontal, PlayerStyles.pillEdgePadding)
+                .padding(.vertical, PlayerStyles.pillVerticalPadding)
+                .background(glassPillBackground())
+                .padding(.horizontal, PlayerStyles.pillEdgePadding)
+                .padding(.vertical, PlayerStyles.pillVerticalPadding)
+
             queueList
         }
-        .padding(.top)
+        .padding(.top, 8)
+    }
+
+    private func glassPillBackground() -> some View {
+        RoundedRectangle(cornerRadius: PlayerStyles.sheetCornerRadius)
+            .fill(.ultraThinMaterial)
+            .shadow(color: .black.opacity(PlayerStyles.shadowOpacity), radius: 4 * PlayerStyles.baseUnit, x: 0, y: PlayerStyles.baseUnit / 2)
+            .overlay(
+                RoundedRectangle(cornerRadius: PlayerStyles.sheetCornerRadius)
+                    .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth)
+            )
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: PlayerStyles.innerSectionSpacing) {
                 Text(String(localized: "Now playing"))
                     .font(.caption.bold())
@@ -47,12 +63,11 @@ struct QueueView: View {
                     .foregroundStyle(viewModel.isShuffled ? Color.accentColor : .secondary)
             }
         }
-        .padding(.horizontal)
     }
 
     private var queueList: some View {
         List {
-            ForEach(viewModel.tracks2) { track in
+            ForEach(viewModel.tracks) { track in
                 HStack {
                     VStack(alignment: .leading, spacing: PlayerStyles.innerSectionSpacing) {
                         Text(track.title)
@@ -64,8 +79,8 @@ struct QueueView: View {
 
                     Spacer()
 
-                    if track.id == viewModel.currentTrackID {
-                        Image(systemName: "speaker.wave.2.fill")
+                    if track.id == viewModel.currentTrack?.id {
+                        AnimatedEqualizer()
                             .font(.caption)
                             .foregroundStyle(Color.accentColor)
                     }
@@ -83,5 +98,40 @@ struct QueueView: View {
             }
         }
         .listStyle(.plain)
+    }
+}
+
+// TODOWDB: extract into separate file
+private struct AnimatedEqualizer: View {
+    @State private var heights: [CGFloat] = [0.3, 0.5, 0.7, 0.4, 0.6, 0.8]
+
+    var body: some View {
+        HStack(spacing: 1.5) {
+            ForEach(0..<heights.count, id: \.self) { index in
+                Rectangle()
+                    .frame(width: 2, height: 8 * heights[index])
+                    .clipShape(.rect(cornerRadius: 1))
+            }
+        }
+        .onAppear {
+            withAnimation(.easeInOut(duration: 0.4).repeatForever(autoreverses: true).delay(0)) {
+                heights[0] = 0.8
+            }
+            withAnimation(.easeInOut(duration: 0.3).repeatForever(autoreverses: true).delay(0.1)) {
+                heights[1] = 0.3
+            }
+            withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true).delay(0.05)) {
+                heights[2] = 1.0
+            }
+            withAnimation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true).delay(0.2)) {
+                heights[3] = 0.5
+            }
+            withAnimation(.easeInOut(duration: 0.45).repeatForever(autoreverses: true).delay(0.15)) {
+                heights[4] = 0.9
+            }
+            withAnimation(.easeInOut(duration: 0.4).repeatForever(autoreverses: true).delay(0.25)) {
+                heights[5] = 0.4
+            }
+        }
     }
 }

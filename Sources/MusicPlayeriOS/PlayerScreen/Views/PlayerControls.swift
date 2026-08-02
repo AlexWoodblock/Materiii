@@ -79,7 +79,7 @@ struct PlayerControls: View {
                         } label: {
                             Image(systemName: "list.bullet")
                                 .font(.system(size: PlayerStyles.smallerIconSize))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.accentColor)
                         }
                         .buttonStyle(BounceButtonStyle())
 

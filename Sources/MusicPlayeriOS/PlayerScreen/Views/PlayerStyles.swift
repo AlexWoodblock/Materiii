@@ -23,6 +23,7 @@ class PlayerStyles {
     static let smallerIconSize: CGFloat = 5 * baseUnit
     static let glassRadiusSmall: CGFloat = 12 * baseUnit
     static let glassRadiusLarge: CGFloat = 20 * baseUnit
+    static let sheetCornerRadius: CGFloat = 16
 
     // MARK: - Gesture Thresholds
     static let swipeTranslationThreshold: CGFloat = 4 * baseUnit

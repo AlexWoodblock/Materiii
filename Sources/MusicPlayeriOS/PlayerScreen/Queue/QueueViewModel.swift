@@ -3,8 +3,9 @@ import Observation
 
 // TODOWDB: add paddings
 // TODOWDB: make them draggable
-// TODOWDB: add playing now icon
 // TODOWDB: make separation more clear
+// TODOWDB: make sure we switch to next track once previous one ends
+// TODOWDB: fix grey queue icon
 @Observable
 final class QueueViewModel {
     private(set) var isShuffled: Bool = false
@@ -18,8 +19,6 @@ final class QueueViewModel {
     }
     
     var currentTrack: QueueTrack?
-    
-    var tracks2: [QueueTrack] = []
     
     var tracks: [QueueTrack] {
         guard let currentTrack = currentTrack else {

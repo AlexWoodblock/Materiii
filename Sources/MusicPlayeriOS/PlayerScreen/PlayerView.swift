@@ -75,7 +75,9 @@ struct PlayerView: View {
                 },
                 onDismiss: { showingQueue = false }
             )
+            .padding(.top, 8)
             .presentationDetents([.fraction(0.65)])
+            .presentationCornerRadius(PlayerStyles.sheetCornerRadius)
         }
     }
 
