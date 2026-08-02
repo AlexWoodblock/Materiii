@@ -1,4 +1,5 @@
 import AVFoundation
+import Core
 
 #if os(iOS) || os(tvOS)
 import MediaPlayer

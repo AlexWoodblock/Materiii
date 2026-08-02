@@ -9,6 +9,8 @@ packages:
     path: Packages/Core
   MusicPlayer:
     path: Packages/MusicPlayer
+  MetadataDB:
+    path: Packages/MetadataDB
 
 targets:
   MusicPlayeriOS:
@@ -37,6 +39,7 @@ targets:
     dependencies:
       - package: Core
       - package: MusicPlayer
+      - package: MetadataDB
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.woodblockwithoutco.RetroPlayer
       INFOPLIST_FILE: Supporting/Info-iOS.plist
