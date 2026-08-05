@@ -101,7 +101,7 @@ final class PlayerViewModel {
         let url = track.url
         guard let format = SystemTypeResolver.resolve(byPath: url.path) else {
             hasLoadError = true
-            error = "Unsupported file format"
+            error = String(localized: "error.unsupportedFileFormat")
             return
         }
 

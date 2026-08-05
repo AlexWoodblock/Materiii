@@ -2,7 +2,6 @@ import SwiftUI
 
 // TODOWDB: add screens to import the info
 // TODOWDB: add database with the metadata
-// TODOWDB: use proper keys for translation
 struct PlayerView: View {
     let viewModel: PlayerViewModel
 
@@ -55,7 +54,7 @@ struct PlayerView: View {
             await viewModel.loadInitial()
         }
         .alert(
-            "Error",
+            String(localized: "alert.title.error"),
             isPresented: Binding(
                 get: { viewModel.error != nil },
                 set: {
@@ -65,7 +64,7 @@ struct PlayerView: View {
                 }
             )
         ) {
-            Button("OK") { viewModel.dismissError() }
+            Button(String(localized: "alert.button.ok")) { viewModel.dismissError() }
         } message: {
             Text(viewModel.error ?? "")
         }

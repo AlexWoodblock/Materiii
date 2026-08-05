@@ -1,0 +1,258 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "error.decoderNotLinked" : {
+      "comment" : "Error when the game music emulator is not linked to the decoder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decoder is not linked to an emulator"
+          }
+        }
+      }
+    },
+    "error.decoderNotInitialized" : {
+      "comment" : "Error when the PSF decoder state is nil",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decoder not initialized"
+          }
+        }
+      }
+    },
+    "error.decompressFailed" : {
+      "comment" : "Error when PSF zlib decompression fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to decompress PSF data"
+          }
+        }
+      }
+    },
+    "error.fileDoesNotExist" : {
+      "comment" : "Error when a music file does not exist at the given path. Format: %@ = file path",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File does not exist at path: %@"
+          }
+        }
+      }
+    },
+    "error.fileTooSmallForPSFHeader" : {
+      "comment" : "Error when a PSF file is smaller than the header size",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File too small for PSF header"
+          }
+        }
+      }
+    },
+    "error.invalidAudioFormat" : {
+      "comment" : "Error when the AVAudioFormat cannot be created",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid audio format"
+          }
+        }
+      }
+    },
+    "error.invalidPSFFile" : {
+      "comment" : "Error when a PSF file is invalid. Format: %@ = specific reason",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid PSF file: %@"
+          }
+        }
+      }
+    },
+    "error.libraryNotFound" : {
+      "comment" : "Error when a required PSF library file is missing. Format: %@ = library name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PSF library not found: %@"
+          }
+        }
+      }
+    },
+    "error.openFailed" : {
+      "comment" : "Error when the emulator cannot open a file. Format: %@ = C library error message",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to open file: %@"
+          }
+        }
+      }
+    },
+    "error.psf2NotSupported" : {
+      "comment" : "Error when trying to play a PSF2 file",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PSF2 format is not supported"
+          }
+        }
+      }
+    },
+    "error.renderAudioFailed" : {
+      "comment" : "Error when rendering audio fails. Format: %@ = C library error message",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to render audio: %@"
+          }
+        }
+      }
+    },
+    "error.renderPSFAudioFailed" : {
+      "comment" : "Error when the PSF decoder fails to render audio. Format: %@ = C library error message",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to render PSF audio: %@"
+          }
+        }
+      }
+    },
+    "error.sampleBufferNotAvailable" : {
+      "comment" : "Error when the Int16 sample buffer is nil",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sample buffer is not available"
+          }
+        }
+      }
+    },
+    "error.sectionDataOverrun" : {
+      "comment" : "Error when PSF section data exceeds available data boundary",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section data extends past compressed data end"
+          }
+        }
+      }
+    },
+    "error.sectionLoadFailed" : {
+      "comment" : "Fallback when no C error string is available for section load failure",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section load failed"
+          }
+        }
+      }
+    },
+    "error.startFailed" : {
+      "comment" : "Fallback when no C error string is available for track start failure",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start failed"
+          }
+        }
+      }
+    },
+    "error.startPSFTrackFailed" : {
+      "comment" : "Error when the PSF decoder fails to start. Format: %@ = C library error message",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to start PSF track: %@"
+          }
+        }
+      }
+    },
+    "error.startTrackFailed" : {
+      "comment" : "Error when the emulator fails to start a track. Format: %@ = C library error message",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to start track: %@"
+          }
+        }
+      }
+    },
+    "error.unknownFileFormat" : {
+      "comment" : "Error when a PSF file does not match any known format",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown file format"
+          }
+        }
+      }
+    },
+    "error.unsupportedMusicFormat" : {
+      "comment" : "Error when the music format is not supported. Format: %@ = format name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsupported music format: %@"
+          }
+        }
+      }
+    },
+    "error.unsupportedPSFFormat" : {
+      "comment" : "Error when the PSF format variant is not supported",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsupported PSF format"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

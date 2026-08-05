@@ -56,7 +56,7 @@ struct QueueView: View {
     private var header: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: PlayerStyles.innerSectionSpacing) {
-                Text(String(localized: "Now playing"))
+                Text(String(localized: "queue.header.nowPlaying"))
                     .font(.caption.bold())
                 Text(currentTitle ?? "")
                     .font(.body)

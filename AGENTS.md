@@ -30,6 +30,12 @@
 - Pre-commit hook runs SwiftFormat (auto-fix) then SwiftLint (strict lint) on staged `.swift` files.
 - SwiftLint also runs as an Xcode build phase, showing warnings inline during compilation.
 
+## Localization
+- All user-facing strings (UI text, alerts, human-readable error messages) must use `String(localized:)` — never plain string literals.
+- For format strings, keep the key free of format specifiers and use `String(format: String(localized: "key"), arg)` to substitute values. Never use Swift string interpolation inside `String(localized:)`.
+- All keys are short dot-notation identifiers (e.g. `alert.title.error`, `error.fileDoesNotExist`). The full English text lives only in `Localizable.xcstrings`.
+- Each target (app + packages) has its own `Localizable.xcstrings` with `"extractionState" : "manual"`.
+
 ## Swift conventions
 - `swift-tools-version: 6.0` throughout.
 - View model uses `@Observable` (iOS 17+ Observation framework).

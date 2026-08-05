@@ -27,6 +27,7 @@ let package = Package(
                 "CLibgme",
                 "CLibaopsf",
             ],
+            resources: [.process("Localizable.xcstrings")],
             linkerSettings: [
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("Accelerate"),

@@ -143,9 +143,9 @@ struct PlayerControls: View {
     private var metadataSection: some View {
         VStack(spacing: PlayerStyles.innerSectionSpacing) {
             if hasLoadError {
-                Text("Unknown").font(.title2).bold()
-                Text("Unknown").font(.subheadline).foregroundStyle(.secondary)
-                Text("Unknown").font(.subheadline).foregroundStyle(.secondary)
+                Text(String(localized: "metadata.unknown")).font(.title2).bold()
+                Text(String(localized: "metadata.unknown")).font(.subheadline).foregroundStyle(.secondary)
+                Text(String(localized: "metadata.unknown")).font(.subheadline).foregroundStyle(.secondary)
             } else {
                 if let title {
                     Text(title).font(.title2).bold()

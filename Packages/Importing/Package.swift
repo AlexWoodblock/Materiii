@@ -24,7 +24,8 @@ let package = Package(
             dependencies: [
                 .product(name: "Core", package: "Core"),
                 .product(name: "MetadataDB", package: "MetadataDB"),
-            ]
+            ],
+            resources: [.process("Localizable.xcstrings")]
         ),
     ]
 )
