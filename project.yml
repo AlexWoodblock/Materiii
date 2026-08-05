@@ -45,6 +45,7 @@ targets:
       - package: Importing
     preBuildScripts:
       - name: SwiftLint
+        basedOnDependencyAnalysis: false
         script: |
           export PATH="$PATH:/opt/homebrew/bin"
           if which swiftlint >/dev/null; then

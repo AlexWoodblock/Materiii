@@ -21,6 +21,9 @@ final class AudioAnalyzer: @unchecked Sendable {
     private struct BucketRange {
         let start: Int
         let count: Int
+        var isEmpty: Bool {
+            count == 0 // swiftlint:disable:this empty_count
+        }
     }
 
     private let bucketRanges: [BucketRange]
