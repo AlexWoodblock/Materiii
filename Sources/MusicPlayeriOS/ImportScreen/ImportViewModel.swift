@@ -114,18 +114,7 @@ final class ImportViewModel {
 
     // TODOWDB: remove!
     func startTestImport() {
-        let extensions = SystemTypeResolver.supportedExtensions
-        var urls: [URL] = []
-        for ext in extensions {
-            if let bundleURLs = Bundle.main.urls(forResourcesWithExtension: ext, subdirectory: nil) {
-                urls.append(contentsOf: bundleURLs)
-            }
-        }
-        guard !urls.isEmpty else {
-            hide()
-            return
-        }
-        state = .importing(progress: 0, currentFile: String(localized: "testImport.populating"))
-        confirmFileImport(urls: urls, to: "test_import")
+        guard let resourceUrl = Bundle.main.resourceURL else { return }
+        confirmFolderImport(name: "test_import", folderURL: resourceUrl)
     }
 }

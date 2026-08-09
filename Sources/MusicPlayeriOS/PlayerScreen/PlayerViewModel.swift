@@ -58,8 +58,8 @@ final class PlayerViewModel {
     }
 
     func loadInitial() async {
-        guard queueViewModel.tracks.isEmpty else {
-            guard let track = queueViewModel.tracks.first else { return }
+        guard queueViewModel.originalTracks.isEmpty else {
+            guard let track = queueViewModel.originalTracks.first else { return }
             queueViewModel.currentTrack = track
             await load(track: track)
             return
@@ -78,7 +78,7 @@ final class PlayerViewModel {
 
         guard let firstTrack = tracks.first else { return }
 
-        queueViewModel.tracks = tracks
+        queueViewModel.setInitialTracks(tracks)
         await load(track: firstTrack)
     }
 

@@ -1,6 +1,5 @@
 import Foundation
 
-// TODOWDB: queue is messed up
 struct QueueTrack: Identifiable, Equatable {
     let id: URL
     let url: URL

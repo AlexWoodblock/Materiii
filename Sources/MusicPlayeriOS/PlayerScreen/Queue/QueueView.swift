@@ -28,7 +28,6 @@ struct QueueView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PlayerStyles.interSectionSpacing) {
-            // have both outer and inner padding
             header
                 .padding(.horizontal, PlayerStyles.pillEdgePadding)
                 .padding(.vertical, PlayerStyles.pillVerticalPadding)
@@ -82,41 +81,89 @@ struct QueueView: View {
     }
 
     private var queueList: some View {
-        List {
-            ForEach(viewModel.tracks) { track in
-                HStack {
-                    VStack(alignment: .leading, spacing: PlayerStyles.innerSectionSpacing) {
-                        Text(track.title)
-                            .font(.body)
-                        Text(track.author)
-                            .font(.body)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Spacer()
-
-                    if track.id == viewModel.currentTrack?.id {
-                        AnimatedEqualizer(isPlaying: isPlaying)
-                            .font(.caption)
-                            .foregroundStyle(Color.accentColor)
+        ScrollViewReader { proxy in
+            List {
+                ForEach(viewModel.displayItems) { item in
+                    switch item {
+                    case .separator:
+                        separatorRow
+                            .listRowSeparator(.hidden)
+                    case let .track(track, cycle, _):
+                        trackRow(track, cycle: cycle)
                     }
                 }
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    withAnimation(.spring(
-                        response: PlayerStyles.queueSpringResponse,
-                        dampingFraction: PlayerStyles.queueSpringDamping
-                    )) {
-                        viewModel.currentTrack = track
-                    }
-                    onSelectTrack(track)
-                }
-                .moveDisabled(track.id == viewModel.currentTrack?.id)
             }
-            .onMove { source, destination in
-                viewModel.move(from: source, to: destination)
+            .listStyle(.plain)
+            .scrollIndicators(.hidden)
+            .onAppear {
+                scrollToCurrentTrack(proxy)
+            }
+            .onChange(of: viewModel.currentTrack?.id) { _, _ in
+                withAnimation {
+                    scrollToCurrentTrack(proxy)
+                }
+            }
+            .onChange(of: viewModel.isShuffled) { _, _ in
+                scrollToCurrentTrack(proxy)
             }
         }
-        .listStyle(.plain)
+    }
+
+    private func scrollToCurrentTrack(_ proxy: ScrollViewProxy) {
+        guard let index = viewModel.currentTrackScrollIndex else { return }
+        proxy.scrollTo("track-0-\(index)", anchor: .top)
+    }
+
+    private var separatorRow: some View {
+        HStack(spacing: PlayerStyles.baseUnit) {
+            VStack { Divider() }
+            Image(systemName: SystemImages.repeat)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            VStack { Divider() }
+        }
+        .padding(.vertical, PlayerStyles.baseUnit)
+    }
+
+    private func trackRow(_ track: QueueTrack, cycle: Int) -> some View {
+        Button {
+            withAnimation(.spring(
+                response: PlayerStyles.queueSpringResponse,
+                dampingFraction: PlayerStyles.queueSpringDamping
+            )) {
+                viewModel.currentTrack = track
+            }
+            onSelectTrack(track)
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: PlayerStyles.innerSectionSpacing) {
+                    Text(track.title)
+                        .font(.body)
+                    Text(track.author)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                if cycle == 0, track.id == viewModel.currentTrack?.id {
+                    AnimatedEqualizer(isPlaying: isPlaying)
+                        .font(.caption)
+                        .foregroundStyle(Color.accentColor)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(TrackRowButtonStyle())
+    }
+}
+
+private struct TrackRowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(
+                RoundedRectangle(cornerRadius: PlayerStyles.baseUnit / 2)
+                    .fill(configuration.isPressed ? Color.gray.opacity(0.15) : .clear)
+            )
     }
 }

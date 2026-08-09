@@ -8,30 +8,36 @@ struct ImportFlowView: View {
     @Environment(ImportViewModel.self)
     private var viewModel
 
-    @State private var showingImportChoice = false
-    @State private var showingFolderPicker = false
-    @State private var showingFilePicker = false
+    @State private var showingPicker = false
     @State private var showingFolderNameAlert = false
     @State private var showingDestinationSheet = false
     @State private var folderName = ""
 
-    private static let utTypes: [UTType] = SystemTypeResolver.supportedExtensions.compactMap {
+    @State private var pickedFolderURL: URL?
+
+    private static let utTypes: [UTType] = [.folder] + SystemTypeResolver.supportedExtensions.compactMap {
         UTType(filenameExtension: $0)
+    }
+
+    private var isImportFinished: Bool {
+        if case .completed = viewModel.state {
+            return true
+        }
+        if case .failed = viewModel.state {
+            return true
+        }
+        return false
     }
 
     private var resultAlertBinding: Binding<Bool> {
         Binding(
-            get: {
-                if case .completed = viewModel.state {
-                    return true
-                }
-                if case .failed = viewModel.state {
-                    return true
-                }
-                return false
-            },
+            get: { isImportFinished },
             set: {
                 if !$0 {
+                    if let url = pickedFolderURL {
+                        url.stopAccessingSecurityScopedResource()
+                        pickedFolderURL = nil
+                    }
                     viewModel.hide()
                 }
             }
@@ -40,17 +46,30 @@ struct ImportFlowView: View {
 
     var body: some View {
         ZStack {
+            Color.clear
+
             if case let .importing(progress, _) = viewModel.state {
                 ImportingOverlay(progress: progress)
             }
         }
         .toolbar {
-            ImportToolbarButtons(
-                viewModel: viewModel,
-                showingImportChoice: $showingImportChoice,
-                onPickFolder: { showingFolderPicker = true },
-                onPickFiles: { showingFilePicker = true }
-            )
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button {
+                    switch viewModel.state {
+                    case .importing:
+                        break
+                    default:
+                        showingPicker = true
+                    }
+                } label: {
+                    Image(systemName: SystemImages.plus)
+                }
+
+                // TODOWDB: remove!
+                Button { viewModel.startTestImport() } label: {
+                    Image(systemName: SystemImages.flask)
+                }
+            }
         }
         .alert(
             viewModel.state.isCompleted
@@ -58,7 +77,13 @@ struct ImportFlowView: View {
                 : String(localized: "alert.title.error"),
             isPresented: resultAlertBinding
         ) {
-            Button(String(localized: "alert.button.ok")) { viewModel.hide() }
+            Button(String(localized: "alert.button.ok")) {
+                if let url = pickedFolderURL {
+                    url.stopAccessingSecurityScopedResource()
+                    pickedFolderURL = nil
+                }
+                viewModel.hide()
+            }
         } message: {
             switch viewModel.state {
             case let .completed(result):
@@ -79,28 +104,25 @@ struct ImportFlowView: View {
         }
         .alert(String(localized: "import.folderNamePrompt"), isPresented: $showingFolderNameAlert) {
             TextField(String(localized: "import.folderNamePrompt"), text: $folderName)
-            Button(String(localized: "alert.button.ok")) {
+            Button(String(localized: "import.save")) {
                 if case let .pickingFolderName(_, folderURL) = viewModel.state {
                     viewModel.confirmFolderImport(name: folderName, folderURL: folderURL)
                 }
             }
-            Button(String(localized: "alert.button.ok"), role: .cancel) { viewModel.hide() }
-        } message: {
-            Text(String(localized: "import.folderNamePrompt"))
+            Button(String(localized: "alert.button.cancel"), role: .cancel) {
+                if let url = pickedFolderURL {
+                    url.stopAccessingSecurityScopedResource()
+                    pickedFolderURL = nil
+                }
+                viewModel.hide()
+            }
         }
         .fileImporter(
-            isPresented: $showingFolderPicker,
-            allowedContentTypes: [.folder],
-            allowsMultipleSelection: false
-        ) {
-            handleFolderPicked($0)
-        }
-        .fileImporter(
-            isPresented: $showingFilePicker,
+            isPresented: $showingPicker,
             allowedContentTypes: Self.utTypes,
             allowsMultipleSelection: true
         ) {
-            handleFilesPicked($0)
+            handlePicked($0)
         }
         .sheet(isPresented: $showingDestinationSheet) {
             DestinationPickerView(
@@ -113,70 +135,32 @@ struct ImportFlowView: View {
         }
     }
 
-    private func handleFolderPicked(_ result: Result<[URL], Error>) {
-        switch result {
-        case let .success(urls):
-            guard let url = urls.first else { return }
-            viewModel.startFolderImport(folderURL: url)
-            if case let .pickingFolderName(name, _) = viewModel.state {
-                folderName = name
-                showingFolderNameAlert = true
-            }
-        case .failure:
-            break
-        }
-    }
-
-    private func handleFilesPicked(_ result: Result<[URL], Error>) {
+    private func handlePicked(_ result: Result<[URL], Error>) {
         switch result {
         case let .success(urls):
             guard !urls.isEmpty else { return }
-            viewModel.startFileImport(fileURLs: urls)
-            switch viewModel.state {
-            case let .pickingFolderName(name, _):
-                folderName = name
-                showingFolderNameAlert = true
-            case .pickingDestination:
-                showingDestinationSheet = true
-            default:
-                break
+            if urls.count == 1, let url = urls.first, url.hasDirectoryPath {
+                _ = url.startAccessingSecurityScopedResource()
+                pickedFolderURL = url
+                viewModel.startFolderImport(folderURL: url)
+                if case let .pickingFolderName(name, _) = viewModel.state {
+                    folderName = name
+                    showingFolderNameAlert = true
+                }
+            } else {
+                viewModel.startFileImport(fileURLs: urls)
+                switch viewModel.state {
+                case let .pickingFolderName(name, _):
+                    folderName = name
+                    showingFolderNameAlert = true
+                case .pickingDestination:
+                    showingDestinationSheet = true
+                default:
+                    break
+                }
             }
         case .failure:
             break
-        }
-    }
-}
-
-// MARK: - Toolbar Buttons
-
-private struct ImportToolbarButtons: ToolbarContent {
-    let viewModel: ImportViewModel
-    @Binding var showingImportChoice: Bool
-    let onPickFolder: () -> Void
-    let onPickFiles: () -> Void
-
-    var body: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
-            Button {
-                switch viewModel.state {
-                case .importing:
-                    break
-                default:
-                    showingImportChoice = true
-                }
-            } label: {
-                Image(systemName: SystemImages.plus)
-            }
-            .confirmationDialog(String(localized: "import.title"), isPresented: $showingImportChoice) {
-                Button(String(localized: "import.pickFolder")) { onPickFolder() }
-                Button(String(localized: "import.pickFiles")) { onPickFiles() }
-                Button(String(localized: "alert.button.ok"), role: .cancel) {}
-            }
-
-            // TODOWDB: remove!
-            Button { viewModel.startTestImport() } label: {
-                Image(systemName: SystemImages.flask)
-            }
         }
     }
 }

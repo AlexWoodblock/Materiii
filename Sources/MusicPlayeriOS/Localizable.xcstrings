@@ -4,6 +4,18 @@
     "" : {
 
     },
+    "alert.button.cancel" : {
+      "comment" : "Alert cancel button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
     "alert.button.ok" : {
       "comment" : "Alert dismiss button",
       "extractionState" : "manual",
@@ -196,6 +208,18 @@
         }
       }
     },
+    "import.save" : {
+      "comment" : "Button to save the folder name and start importing",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
     "import.title" : {
       "comment" : "Navigation title for the import screen",
       "extractionState" : "manual",
@@ -228,6 +252,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Now playing"
+          }
+        }
+      }
+    },
+    "queue.looping" : {
+      "comment" : "Label in the queue separator indicating the playlist loops",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looping"
           }
         }
       }
