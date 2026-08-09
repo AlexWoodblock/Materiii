@@ -1,7 +1,6 @@
 import Core
 import Foundation
 import Importing
-import Logging
 import Observation
 
 enum ImportState {
@@ -15,8 +14,6 @@ enum ImportState {
 
 @Observable
 final class ImportViewModel {
-    private static let logger = Logger(label: "ImportViewModel")
-
     private let importer: Importer
 
     private(set) var state: ImportState = .idle

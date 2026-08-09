@@ -33,9 +33,7 @@ public actor MetadataCache {
             return collected
         }
 
-        for (url, metadata) in results {
-            try store(metadata, for: url)
-        }
+        try store(results)
     }
 
     public func getMetadata(at url: URL) async throws -> MusicMetadata {
@@ -46,6 +44,27 @@ public actor MetadataCache {
         let metadata = try await resolver.resolveMetadata(at: normalized)
         try store(metadata, for: normalized)
         return metadata
+    }
+
+    private func store(_ results: [(URL, MusicMetadata)]) throws {
+        guard !results.isEmpty else { return }
+        let context = container.newBackgroundContext()
+        context.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
+        try context.performAndWait {
+            for (url, metadata) in results {
+                let record = CachedMetadata(context: context)
+                record.urlPath = url.path
+                record.title = metadata.title
+                record.author = metadata.author
+                record.game = metadata.game
+                if let duration = metadata.duration {
+                    record.durationSeconds = NSNumber(value: duration.secondsValue)
+                } else {
+                    record.durationSeconds = nil
+                }
+            }
+            try context.save()
+        }
     }
 
     private func existingURLs(_ urls: [URL]) throws -> Set<URL> {
