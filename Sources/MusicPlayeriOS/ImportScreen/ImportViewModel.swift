@@ -10,6 +10,14 @@ enum ImportState {
     case importing(progress: Double, currentFile: String)
     case completed(ImportResult)
     case failed(Error)
+
+    var isCompleted: Bool {
+        if case .completed = self {
+            true
+        } else {
+            false
+        }
+    }
 }
 
 @Observable
@@ -104,6 +112,7 @@ final class ImportViewModel {
         }
     }
 
+    // TODOWDB: remove!
     func startTestImport() {
         let extensions = SystemTypeResolver.supportedExtensions
         var urls: [URL] = []
@@ -117,6 +126,6 @@ final class ImportViewModel {
             return
         }
         state = .importing(progress: 0, currentFile: String(localized: "testImport.populating"))
-        confirmFileImport(urls: urls, to: "\u{1F9EA} Test Import")
+        confirmFileImport(urls: urls, to: "test_import")
     }
 }

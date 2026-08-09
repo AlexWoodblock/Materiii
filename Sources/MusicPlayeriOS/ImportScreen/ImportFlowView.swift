@@ -52,7 +52,12 @@ struct ImportFlowView: View {
                 onPickFiles: { showingFilePicker = true }
             )
         }
-        .alert(String(localized: "alert.title.error"), isPresented: resultAlertBinding) {
+        .alert(
+            viewModel.state.isCompleted
+                ? String(localized: "alert.title.success")
+                : String(localized: "alert.title.error"),
+            isPresented: resultAlertBinding
+        ) {
             Button(String(localized: "alert.button.ok")) { viewModel.hide() }
         } message: {
             switch viewModel.state {
@@ -168,6 +173,7 @@ private struct ImportToolbarButtons: ToolbarContent {
                 Button(String(localized: "alert.button.ok"), role: .cancel) {}
             }
 
+            // TODOWDB: remove!
             Button { viewModel.startTestImport() } label: {
                 Image(systemName: SystemImages.flask)
             }

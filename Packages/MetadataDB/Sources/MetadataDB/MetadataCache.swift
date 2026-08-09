@@ -46,6 +46,45 @@ public actor MetadataCache {
         return metadata
     }
 
+    public func getMetadata(for urls: [URL]) async throws -> [URL: MusicMetadata] {
+        let normalized = urls.map(Self.normalizedURL)
+        let cached = try fetchAll(normalized)
+        let uncached = normalized.filter { cached[$0] == nil }
+
+        guard !uncached.isEmpty else { return cached }
+
+        let resolver = resolver
+        let resolved = try await withThrowingTaskGroup(of: (URL, MusicMetadata).self) { group in
+            for file in uncached {
+                group.addTask {
+                    if let metadata = try? await resolver.resolveMetadata(at: file) {
+                        return (file, metadata)
+                    }
+                    let fallback = MusicMetadata(
+                        title: file.deletingPathExtension().lastPathComponent,
+                        author: String(localized: "metadata.unknown"),
+                        game: nil,
+                        duration: nil
+                    )
+                    return (file, fallback)
+                }
+            }
+            var collected: [(URL, MusicMetadata)] = []
+            collected.reserveCapacity(uncached.count)
+            for try await result in group {
+                collected.append(result)
+            }
+            return collected
+        }
+
+        try store(resolved)
+        var all = cached
+        for (key, value) in resolved {
+            all[key] = value
+        }
+        return all
+    }
+
     private func store(_ results: [(URL, MusicMetadata)]) throws {
         guard !results.isEmpty else { return }
         let context = container.newBackgroundContext()
@@ -102,6 +141,33 @@ public actor MetadataCache {
                     ))
                 }
                 return .success(nil)
+            } catch {
+                return .failure(error)
+            }
+        }
+        return try outcome.get()
+    }
+
+    private func fetchAll(_ urls: [URL]) throws -> [URL: MusicMetadata] {
+        let paths = urls.map(\.path)
+        let request = NSFetchRequest<CachedMetadata>(entityName: CachedMetadata.entityName)
+        request.predicate = NSPredicate(format: "%K IN %@", CachedMetadata.Key.urlPath, paths)
+        let context = container.newBackgroundContext()
+        let outcome: Result<[URL: MusicMetadata], Error> = context.performAndWait {
+            do {
+                let records = try context.fetch(request)
+                var result: [URL: MusicMetadata] = [:]
+                result.reserveCapacity(records.count)
+                for record in records {
+                    let url = URL(fileURLWithPath: record.urlPath).standardizedFileURL
+                    result[url] = MusicMetadata(
+                        title: record.title,
+                        author: record.author,
+                        game: record.game,
+                        duration: record.durationSeconds.map { Duration.seconds($0.doubleValue) }
+                    )
+                }
+                return .success(result)
             } catch {
                 return .failure(error)
             }

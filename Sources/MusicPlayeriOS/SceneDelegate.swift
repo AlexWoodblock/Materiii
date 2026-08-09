@@ -43,9 +43,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             }
 
             let cache = MetadataCache(resolver: MusicPlayerMetadataResolver(), container: container)
+            let trackFactory = QueueTrackFactory(metadataCache: cache, musicDirectory: musicDirectory)
             let importer = Importer(metadataCache: cache, musicDirectory: musicDirectory)
             let importViewModel = ImportViewModel(importer: importer)
-            let playerViewModel = PlayerViewModel()
+            let playerViewModel = PlayerViewModel(trackFactory: trackFactory)
 
             window.rootViewController = UIHostingController(
                 rootView: PlayerView(viewModel: playerViewModel)

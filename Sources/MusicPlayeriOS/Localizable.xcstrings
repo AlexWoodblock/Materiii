@@ -17,13 +17,37 @@
       }
     },
     "alert.title.error" : {
-      "comment" : "Alert title for playback errors",
+      "comment" : "Alert title for errors",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Error"
+          }
+        }
+      }
+    },
+    "alert.title.success" : {
+      "comment" : "Alert title for successful operations",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Success"
+          }
+        }
+      }
+    },
+    "error.databaseInitFailed" : {
+      "comment" : "Error shown when CoreData persistent container fails to initialize, %@ = error description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to initialize database: %@"
           }
         }
       }
@@ -48,18 +72,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unsupported music file format"
-          }
-        }
-      }
-    },
-    "error.databaseInitFailed" : {
-      "comment" : "Error shown when CoreData persistent container fails to initialize, %@ = error description",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Failed to initialize database: %@"
           }
         }
       }
@@ -216,18 +228,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Now playing"
-          }
-        }
-      }
-    },
-    "testImport.button" : {
-      "comment" : "Button to start a test import",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "🧪 Test Import"
           }
         }
       }

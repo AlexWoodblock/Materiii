@@ -1,5 +1,7 @@
 import Core
 import Foundation
+import Logging
+import MetadataDB
 import MusicPlayer
 import Observation
 
@@ -14,8 +16,10 @@ final class PlayerViewModel {
     private static let secondsInAttosecond = 1e-18
     private static let loopingUserDefaultsKey = "isLooping"
     private static let frequencyPollingInterval: Duration = .milliseconds(16)
+    private static let logger = Logger(label: "PlayerViewModel")
 
     private let userDefaults: UserDefaults
+    private let trackFactory: QueueTrackFactory
 
     let queueViewModel: QueueViewModel
 
@@ -37,8 +41,9 @@ final class PlayerViewModel {
     private var frequencyTask: Task<Void, Never>?
     private var activeLoadTask: Task<Void, Never>?
 
-    init(userDefaults: UserDefaults = .standard) {
+    init(userDefaults: UserDefaults = .standard, trackFactory: QueueTrackFactory) {
         self.userDefaults = userDefaults
+        self.trackFactory = trackFactory
         isLooping = userDefaults.bool(forKey: Self.loopingUserDefaultsKey)
 
         queueViewModel = QueueViewModel()
@@ -53,9 +58,28 @@ final class PlayerViewModel {
     }
 
     func loadInitial() async {
-        guard let track = queueViewModel.tracks.first else { return }
-        queueViewModel.currentTrack = track
-        await load(track: track)
+        guard queueViewModel.tracks.isEmpty else {
+            guard let track = queueViewModel.tracks.first else { return }
+            queueViewModel.currentTrack = track
+            await load(track: track)
+            return
+        }
+
+        // TODOWDB: read latest state from disk (track / folder), and try to replay from there, and fall back to not playing state if it fails
+
+        // TODOWDB: remove
+        var tracks: [QueueTrack]
+        do {
+            tracks = try await trackFactory.loadTracks(fromFolderNamed: "test_import")
+        } catch {
+            Self.logger.debug("Failed to load tracks from test_import: \(error)")
+            return
+        }
+
+        guard let firstTrack = tracks.first else { return }
+
+        queueViewModel.tracks = tracks
+        await load(track: firstTrack)
     }
 
     func next() async {

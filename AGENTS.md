@@ -42,4 +42,6 @@
 - `MusicPlayer` protocol uses `AsyncStream` for state/pubsub.
 - Sizes and colors should be taken from \*Styles.swift files that are located inside of screens' directories.
 - Make sure to declare constants in the files and not use hardcoded constants in-place.
-- All SF Symbol names used with `Image(systemName:)` must come from `SystemImages` constants in `Packages/Core/` — never use string literals directly.  
+- All SF Symbol names used with `Image(systemName:)` must come from `SystemImages` constants in `Packages/Core/` — never use string literals directly.
+- Never use force unwrapping (`!`). Use `guard let`, `if let`, or optional chaining instead.
+- Never remove `TODO:` or `TODOWDB:` comments during refactoring unless the item specified there has actually been completed.  
