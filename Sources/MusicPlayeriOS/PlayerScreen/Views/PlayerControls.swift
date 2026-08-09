@@ -1,3 +1,4 @@
+import Core
 import SwiftUI
 
 struct BounceButtonStyle: ButtonStyle {
@@ -42,7 +43,7 @@ struct PlayerControls: View {
                     Button {
                         Task { await onPrevious() }
                     } label: {
-                        Image(systemName: "backward.fill")
+                        Image(systemName: SystemImages.backward)
                             .font(.system(size: PlayerStyles.smallIconSize))
                             .foregroundStyle(Color.accentColor)
                             .background(glassBackground(size: PlayerStyles.glassRadiusSmall))
@@ -52,7 +53,7 @@ struct PlayerControls: View {
                     Button {
                         Task { await onTogglePlayPause() }
                     } label: {
-                        Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                        Image(systemName: isPlaying ? SystemImages.pause : SystemImages.play)
                             .font(.system(size: PlayerStyles.largeIconSize))
                             .foregroundStyle(Color.accentColor)
                             .background(glassBackground(size: PlayerStyles.glassRadiusLarge))
@@ -64,7 +65,7 @@ struct PlayerControls: View {
                     Button {
                         Task { await onNext() }
                     } label: {
-                        Image(systemName: "forward.fill")
+                        Image(systemName: SystemImages.forward)
                             .font(.system(size: PlayerStyles.smallIconSize))
                             .foregroundStyle(Color.accentColor)
                             .background(glassBackground(size: PlayerStyles.glassRadiusSmall))
@@ -79,7 +80,7 @@ struct PlayerControls: View {
                         Button {
                             onShowQueue()
                         } label: {
-                            Image(systemName: "list.bullet")
+                            Image(systemName: SystemImages.listBullet)
                                 .font(.system(size: PlayerStyles.smallerIconSize))
                                 .foregroundStyle(Color.accentColor)
                         }
@@ -88,7 +89,7 @@ struct PlayerControls: View {
                         Button {
                             Task { await onToggleLooping() }
                         } label: {
-                            Image(systemName: "repeat")
+                            Image(systemName: SystemImages.repeat)
                                 .font(.system(size: PlayerStyles.smallerIconSize))
                                 .foregroundStyle(isLooping ? Color.accentColor : .secondary)
                         }

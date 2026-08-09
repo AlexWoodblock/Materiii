@@ -1,3 +1,4 @@
+import Core
 import SwiftUI
 
 struct QueueView: View {
@@ -73,7 +74,7 @@ struct QueueView: View {
             Button {
                 viewModel.toggleShuffle()
             } label: {
-                Image(systemName: "shuffle")
+                Image(systemName: SystemImages.shuffle)
                     .font(.title3)
                     .foregroundStyle(viewModel.isShuffled ? Color.accentColor : .secondary)
             }

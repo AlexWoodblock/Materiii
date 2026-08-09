@@ -3,7 +3,7 @@
 
 ## Project structure
 - `Sources/MusicPlayeriOS/` — iOS app entry point. UIKit (`@main` AppDelegate) hosts SwiftUI `PlayerView` via `UIHostingController`.
-- `Packages/Core/` — shared types (`MusicFormat`, `SystemTypeResolver`). Swift 6, no dependencies.
+- `Packages/Core/` — shared types (`MusicFormat`, `SystemTypeResolver`, `SystemImages`). Swift 6, no dependencies.
 - `Packages/MusicPlayer/` — audio engine. Exposes `MusicPlayer` protocol, `MusicPlayerFactory`, `DecoderMusicPlayer`. Depends on `Core` + `swift-atomics`. Wraps two C libraries:
   - `CLibgme` — game music emulator (SPC, VGM, NSF, etc.)
   - `CLibaopsf` — PSF/PSF2 player
@@ -41,4 +41,5 @@
 - View model uses `@Observable` (iOS 17+ Observation framework).
 - `MusicPlayer` protocol uses `AsyncStream` for state/pubsub.
 - Sizes and colors should be taken from \*Styles.swift files that are located inside of screens' directories.
-- Make sure to declare constants in the files and not use hardcoded constants in-place.  
+- Make sure to declare constants in the files and not use hardcoded constants in-place.
+- All SF Symbol names used with `Image(systemName:)` must come from `SystemImages` constants in `Packages/Core/` — never use string literals directly.  

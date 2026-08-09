@@ -160,7 +160,7 @@ private struct ImportToolbarButtons: ToolbarContent {
                     showingImportChoice = true
                 }
             } label: {
-                Image(systemName: "plus")
+                Image(systemName: SystemImages.plus)
             }
             .confirmationDialog(String(localized: "import.title"), isPresented: $showingImportChoice) {
                 Button(String(localized: "import.pickFolder")) { onPickFolder() }
@@ -169,7 +169,7 @@ private struct ImportToolbarButtons: ToolbarContent {
             }
 
             Button { viewModel.startTestImport() } label: {
-                Image(systemName: "flask")
+                Image(systemName: SystemImages.flask)
             }
         }
     }

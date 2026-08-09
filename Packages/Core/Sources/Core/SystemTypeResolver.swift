@@ -1,6 +1,5 @@
 import Foundation
 
-// TODOWDB: go over all the files and extract the constants
 public enum SystemTypeResolver {
     private static let ayExtension = "ay"
     private static let gbsExtension = "gbs"

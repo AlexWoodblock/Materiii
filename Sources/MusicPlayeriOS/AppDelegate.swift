@@ -10,8 +10,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     ) -> Bool {
         LoggingSystem.bootstrap { label in
             var handler = StreamLogHandler.standardOutput(label: label)
-            // TODOWDB: make it build-dependent
-            handler.logLevel = .debug
+            handler.logLevel = #if DEBUG
+                .debug
+            #else
+            .info
+            #endif
             return handler
         }
         return true
