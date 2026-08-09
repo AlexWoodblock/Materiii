@@ -8,14 +8,6 @@ private struct BundledTrack {
     let fileExtension: String
 }
 
-// TODOWDB: add actual queue
-private let tracks: [BundledTrack] = [
-    .init(name: "ff6", fileExtension: "spc"),
-    .init(name: "sonic", fileExtension: "vgm"),
-    .init(name: "ff7", fileExtension: "minipsf"),
-    .init(name: "broken2", fileExtension: "nsf"),
-]
-
 // TODOWDB: fix the time track for looping tracks going into infinity
 @Observable
 final class PlayerViewModel {
@@ -36,6 +28,7 @@ final class PlayerViewModel {
     private(set) var isLooping: Bool
     private(set) var hasLoadError: Bool = false
     private(set) var frequencyBuckets: [Float32] = .init(repeating: 0, count: 0)
+    private(set) var canPlay: Bool = false
 
     private var player: (any MusicPlayer)?
     private var stateTask: Task<Void, Never>?
@@ -48,14 +41,7 @@ final class PlayerViewModel {
         self.userDefaults = userDefaults
         isLooping = userDefaults.bool(forKey: Self.loopingUserDefaultsKey)
 
-        // TODOWDB: inject from outside!
-        let items: [QueueTrack] = tracks.compactMap { track in
-            guard let url = Bundle.main.url(forResource: track.name, withExtension: track.fileExtension) else {
-                return nil
-            }
-            return QueueTrack(url: url, title: track.name, author: "")
-        }
-        queueViewModel = QueueViewModel(tracks: items)
+        queueViewModel = QueueViewModel()
     }
 
     deinit {
@@ -90,6 +76,7 @@ final class PlayerViewModel {
     }
 
     private func load(track: QueueTrack) async {
+        canPlay = true
         hasLoadError = false
         error = nil
         activeLoadTask?.cancel()

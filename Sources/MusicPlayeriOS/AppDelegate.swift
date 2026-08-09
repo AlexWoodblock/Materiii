@@ -4,17 +4,19 @@ import UIKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
+    #if DEBUG
+    private static let logLevel = Logger.Level.debug
+    #else
+    private static let logLevel = Logger.Level.info
+    #endif
+
     func application(
         _: UIApplication,
         didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         LoggingSystem.bootstrap { label in
             var handler = StreamLogHandler.standardOutput(label: label)
-            handler.logLevel = #if DEBUG
-                .debug
-            #else
-            .info
-            #endif
+            handler.logLevel = Self.logLevel
             return handler
         }
         return true

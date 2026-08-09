@@ -26,6 +26,7 @@ struct PlayerControls: View {
     let isLooping: Bool
     let elapsedSeconds: TimeInterval
     let totalSeconds: TimeInterval
+    let disabled: Bool
     let onPrevious: () async -> Void
     let onTogglePlayPause: () async -> Void
     let onNext: () async -> Void
@@ -49,6 +50,8 @@ struct PlayerControls: View {
                             .background(glassBackground(size: PlayerStyles.glassRadiusSmall))
                     }
                     .buttonStyle(BounceButtonStyle())
+                    .disabled(disabled)
+                    .opacity(disabled ? PlayerStyles.disabledOpacity : 1)
 
                     Button {
                         Task { await onTogglePlayPause() }
@@ -59,8 +62,8 @@ struct PlayerControls: View {
                             .background(glassBackground(size: PlayerStyles.glassRadiusLarge))
                     }
                     .buttonStyle(BounceButtonStyle())
-                    .disabled(hasLoadError)
-                    .opacity(hasLoadError ? PlayerStyles.disabledOpacity : 1)
+                    .disabled(disabled || hasLoadError)
+                    .opacity(disabled || hasLoadError ? PlayerStyles.disabledOpacity : 1)
 
                     Button {
                         Task { await onNext() }
@@ -71,6 +74,8 @@ struct PlayerControls: View {
                             .background(glassBackground(size: PlayerStyles.glassRadiusSmall))
                     }
                     .buttonStyle(BounceButtonStyle())
+                    .disabled(disabled)
+                    .opacity(disabled ? PlayerStyles.disabledOpacity : 1)
                 }
 
                 HStack {
@@ -85,6 +90,8 @@ struct PlayerControls: View {
                                 .foregroundStyle(Color.accentColor)
                         }
                         .buttonStyle(BounceButtonStyle())
+                        .disabled(disabled)
+                        .opacity(disabled ? PlayerStyles.disabledOpacity : 1)
 
                         Button {
                             Task { await onToggleLooping() }
@@ -94,8 +101,8 @@ struct PlayerControls: View {
                                 .foregroundStyle(isLooping ? Color.accentColor : .secondary)
                         }
                         .buttonStyle(BounceButtonStyle())
-                        .disabled(hasLoadError)
-                        .opacity(hasLoadError ? PlayerStyles.disabledOpacity : 1)
+                        .disabled(disabled || hasLoadError)
+                        .opacity(disabled || hasLoadError ? PlayerStyles.disabledOpacity : 1)
                     }
                     .padding(.horizontal, PlayerStyles.pillEdgePadding)
                     .padding(.vertical, PlayerStyles.pillVerticalPadding)

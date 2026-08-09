@@ -10,11 +10,19 @@ final class QueueViewModel {
     var currentTrack: QueueTrack?
 
     var tracks: [QueueTrack] {
-        guard let currentTrack else {
-            return originalTracks
-        }
+        get {
+            guard let currentTrack else {
+                return originalTracks
+            }
 
-        return [currentTrack] + (isShuffled ? shuffledTracks : originalTracks).filter { $0 != currentTrack }
+            return [currentTrack] + (isShuffled ? shuffledTracks : originalTracks).filter { $0 != currentTrack }
+        }
+        set {
+            originalTracks = newValue
+            shuffledTracks = newValue
+            isShuffled = false
+            currentTrack = newValue.first
+        }
     }
 
     private var currentIndex: Int? {
@@ -29,11 +37,7 @@ final class QueueViewModel {
         return index
     }
 
-    init(tracks: [QueueTrack]) {
-        originalTracks = tracks
-        currentTrack = tracks.first
-        shuffledTracks = tracks
-    }
+    init() {}
 
     func toggleShuffle() {
         isShuffled.toggle()

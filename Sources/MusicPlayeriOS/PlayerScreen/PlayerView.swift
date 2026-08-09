@@ -46,6 +46,7 @@ struct PlayerView: View {
                         isLooping: viewModel.isLooping,
                         elapsedSeconds: viewModel.elapsedSeconds,
                         totalSeconds: viewModel.totalSeconds,
+                        disabled: !viewModel.canPlay,
                         onPrevious: { await viewModel.previous() },
                         onTogglePlayPause: { await viewModel.togglePlayPause() },
                         onNext: { await viewModel.next() },
