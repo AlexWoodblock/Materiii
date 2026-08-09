@@ -109,7 +109,7 @@ struct PlayerControls: View {
 
     private func glassPillBackground() -> some View {
         Capsule()
-            .fill(.ultraThinMaterial)
+            .fill(PlayerStyles.glassMaterial)
             .shadow(
                 color: .black.opacity(PlayerStyles.shadowOpacity),
                 radius: PlayerStyles.baseUnit,
@@ -117,7 +117,10 @@ struct PlayerControls: View {
                 y: PlayerStyles.baseUnit / 2
             )
             .overlay(Capsule()
-                .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth))
+                .stroke(
+                    PlayerStyles.glassStrokeColor.opacity(PlayerStyles.strokeOpacity),
+                    lineWidth: PlayerStyles.strokeLineWidth
+                ))
     }
 
     private var trackNameSection: some View {
@@ -128,7 +131,7 @@ struct PlayerControls: View {
 
     private func glassBackground(size: CGFloat) -> some View {
         Circle()
-            .fill(.ultraThinMaterial)
+            .fill(PlayerStyles.glassMaterial)
             .frame(width: size, height: size)
             .shadow(
                 color: .black.opacity(PlayerStyles.shadowOpacity),
@@ -137,7 +140,10 @@ struct PlayerControls: View {
                 y: PlayerStyles.baseUnit / 2
             )
             .overlay(Circle()
-                .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth))
+                .stroke(
+                    PlayerStyles.glassStrokeColor.opacity(PlayerStyles.strokeOpacity),
+                    lineWidth: PlayerStyles.strokeLineWidth
+                ))
     }
 
     private var metadataSection: some View {

@@ -33,7 +33,7 @@ struct EqualizerView: View {
 
     private var glassBackground: some View {
         RoundedRectangle(cornerRadius: EqualizerViewStyles.glassCornerRadius)
-            .fill(.ultraThinMaterial)
+            .fill(PlayerStyles.glassMaterial)
             .shadow(
                 color: .black.opacity(PlayerStyles.shadowOpacity),
                 radius: PlayerStyles.baseUnit,
@@ -41,6 +41,9 @@ struct EqualizerView: View {
                 y: PlayerStyles.baseUnit / 2
             )
             .overlay(RoundedRectangle(cornerRadius: EqualizerViewStyles.glassCornerRadius)
-                .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth))
+                .stroke(
+                    PlayerStyles.glassStrokeColor.opacity(PlayerStyles.strokeOpacity),
+                    lineWidth: PlayerStyles.strokeLineWidth
+                ))
     }
 }

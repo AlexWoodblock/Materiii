@@ -1,11 +1,5 @@
 import SwiftUI
 
-private struct BarAnimation: Sendable {
-    let targetHeight: CGFloat
-    let duration: Double
-    let delay: Double
-}
-
 struct AnimatedEqualizer: View {
     let isPlaying: Bool
 
@@ -44,7 +38,7 @@ struct AnimatedEqualizer: View {
     }
 
     private func startAnimations() {
-        for (index, config) in Self.barAnimations.enumerated() {
+        for (index, config) in EqualizerStyles.barAnimations.enumerated() {
             withAnimation(.easeInOut(duration: config.duration)
                 .repeatForever(autoreverses: true)
                 .delay(config.delay))
@@ -61,15 +55,4 @@ struct AnimatedEqualizer: View {
             }
         }
     }
-}
-
-extension AnimatedEqualizer {
-    private static let barAnimations: [BarAnimation] = [
-        BarAnimation(targetHeight: 0.8, duration: 0.4, delay: 0.0),
-        BarAnimation(targetHeight: 0.3, duration: 0.3, delay: 0.1),
-        BarAnimation(targetHeight: 1.0, duration: 0.5, delay: 0.05),
-        BarAnimation(targetHeight: 0.5, duration: 0.35, delay: 0.2),
-        BarAnimation(targetHeight: 0.9, duration: 0.45, delay: 0.15),
-        BarAnimation(targetHeight: 0.4, duration: 0.4, delay: 0.25),
-    ]
 }

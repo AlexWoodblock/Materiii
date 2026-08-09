@@ -2,13 +2,25 @@
   "sourceLanguage" : "en",
   "strings" : {
     "error.sourceFolderNotFound" : {
-      "comment" : "Error when the source import folder does not exist. Format: %@ = folder path",
+      "comment" : "Error when the source import folder does not exist. %@ = folder path",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Source folder not found at path: %@"
+          }
+        }
+      }
+    },
+    "error.noSupportedFiles" : {
+      "comment" : "Error when no supported music files are found in the selection",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No supported music files in selection"
           }
         }
       }

@@ -14,7 +14,15 @@ let package = Package(
             targets: ["Core"]
         ),
     ],
+    dependencies: [
+        .package(url: "https://github.com/apple/swift-log.git", from: "1.5.4"),
+    ],
     targets: [
-        .target(name: "Core"),
+        .target(
+            name: "Core",
+            dependencies: [
+                .product(name: "Logging", package: "swift-log"),
+            ]
+        ),
     ]
 )

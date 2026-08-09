@@ -54,20 +54,16 @@ public actor MetadataCache {
         request.predicate = NSPredicate(format: "%K IN %@", CachedMetadata.Key.urlPath, paths)
         request.includesPropertyValues = false
         let context = container.newBackgroundContext()
-        var fetchError: Error?
-        var found = Set<URL>()
-        context.performAndWait {
+        let outcome: Result<Set<URL>, Error> = context.performAndWait {
             do {
                 let records = try context.fetch(request)
-                found = Set(records.compactMap { URL(fileURLWithPath: $0.urlPath).standardizedFileURL })
+                let found = Set(records.compactMap { URL(fileURLWithPath: $0.urlPath).standardizedFileURL })
+                return .success(found)
             } catch {
-                fetchError = error
+                return .failure(error)
             }
         }
-        if let fetchError {
-            throw fetchError
-        }
-        return found
+        return try outcome.get()
     }
 
     private func fetch(_ url: URL) throws -> MusicMetadata? {
@@ -75,34 +71,29 @@ public actor MetadataCache {
         request.predicate = NSPredicate(format: "%K == %@", CachedMetadata.Key.urlPath, url.path)
         request.fetchLimit = 1
         let context = container.newBackgroundContext()
-        var fetchError: Error?
-        var result: MusicMetadata?
-        context.performAndWait {
+        let outcome: Result<MusicMetadata?, Error> = context.performAndWait {
             do {
                 let records = try context.fetch(request)
                 if let record = records.first {
-                    result = MusicMetadata(
+                    return .success(MusicMetadata(
                         title: record.title,
                         author: record.author,
                         game: record.game,
                         duration: record.durationSeconds.map { Duration.seconds($0.doubleValue) }
-                    )
+                    ))
                 }
+                return .success(nil)
             } catch {
-                fetchError = error
+                return .failure(error)
             }
         }
-        if let fetchError {
-            throw fetchError
-        }
-        return result
+        return try outcome.get()
     }
 
     private func store(_ metadata: MusicMetadata, for url: URL) throws {
         let context = container.newBackgroundContext()
         context.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
-        var storeError: Error?
-        context.performAndWait {
+        let outcome: Result<Void, Error> = context.performAndWait {
             do {
                 let record = CachedMetadata(context: context)
                 record.urlPath = url.path
@@ -115,13 +106,12 @@ public actor MetadataCache {
                     record.durationSeconds = nil
                 }
                 try context.save()
+                return .success(())
             } catch {
-                storeError = error
+                return .failure(error)
             }
         }
-        if let storeError {
-            throw storeError
-        }
+        try outcome.get()
     }
 
     private static func normalizedURL(_ url: URL) -> URL {

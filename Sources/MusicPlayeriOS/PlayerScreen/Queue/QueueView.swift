@@ -42,7 +42,7 @@ struct QueueView: View {
 
     private func glassPillBackground() -> some View {
         RoundedRectangle(cornerRadius: PlayerStyles.sheetCornerRadius)
-            .fill(.ultraThinMaterial)
+            .fill(PlayerStyles.glassMaterial)
             .shadow(
                 color: .black.opacity(PlayerStyles.shadowOpacity),
                 radius: PlayerStyles.sheetCornerRadius,
@@ -50,7 +50,10 @@ struct QueueView: View {
                 y: PlayerStyles.baseUnit / 2
             )
             .overlay(RoundedRectangle(cornerRadius: PlayerStyles.sheetCornerRadius)
-                .stroke(.white.opacity(PlayerStyles.strokeOpacity), lineWidth: PlayerStyles.strokeLineWidth))
+                .stroke(
+                    PlayerStyles.glassStrokeColor.opacity(PlayerStyles.strokeOpacity),
+                    lineWidth: PlayerStyles.strokeLineWidth
+                ))
     }
 
     private var header: some View {

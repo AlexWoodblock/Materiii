@@ -1,3 +1,7 @@
+import Core
+import CoreData
+import Importing
+import MetadataDB
 import SwiftUI
 import UIKit
 
@@ -13,11 +17,41 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let window = UIWindow(windowScene: windowScene)
 
-        let viewModel = PlayerViewModel()
+        let musicDirectory = (try? FileManager.default.url(
+            for: .documentDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        )
+        .appendingPathComponent(ImportStyles.musicDirectoryName, isDirectory: true)) ?? FileManager.default
+                .temporaryDirectory
 
-        window.rootViewController = UIHostingController(rootView: PlayerView(viewModel: viewModel))
+        Task {
+            let container: NSPersistentContainer
+            do {
+                container = try await MetadataPersistentContainer.make()
+            } catch {
+                window.rootViewController = UIHostingController(
+                    rootView: Text(String(
+                        format: String(localized: "error.databaseInitFailed"),
+                        error.localizedDescription
+                    ))
+                )
+                self.window = window
+                window.makeKeyAndVisible()
+                return
+            }
 
-        self.window = window
-        window.makeKeyAndVisible()
+            let cache = MetadataCache(resolver: MusicPlayerMetadataResolver(), container: container)
+            let importer = Importer(metadataCache: cache, musicDirectory: musicDirectory)
+            let importViewModel = ImportViewModel(importer: importer)
+            let playerViewModel = PlayerViewModel()
+
+            window.rootViewController = UIHostingController(
+                rootView: PlayerView(viewModel: playerViewModel, importViewModel: importViewModel)
+            )
+            self.window = window
+            window.makeKeyAndVisible()
+        }
     }
 }

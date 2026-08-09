@@ -2,6 +2,7 @@ import Foundation
 
 public enum ImporterError: Error {
     case sourceFolderNotFound(URL)
+    case noSupportedFiles
 }
 
 extension ImporterError: LocalizedError {
@@ -9,6 +10,8 @@ extension ImporterError: LocalizedError {
         switch self {
         case let .sourceFolderNotFound(url):
             String(format: String(localized: "error.sourceFolderNotFound"), url.path)
+        case .noSupportedFiles:
+            String(localized: "error.noSupportedFiles")
         }
     }
 }

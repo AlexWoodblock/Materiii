@@ -13,6 +13,9 @@ packages:
     path: Packages/MetadataDB
   Importing:
     path: Packages/Importing
+  swift-log:
+    url: https://github.com/apple/swift-log
+    from: 1.5.4
 
 targets:
   MusicPlayeriOS:

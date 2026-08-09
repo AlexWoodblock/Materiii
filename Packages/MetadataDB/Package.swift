@@ -16,12 +16,14 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../Core"),
+        .package(url: "https://github.com/apple/swift-log.git", from: "1.5.4"),
     ],
     targets: [
         .target(
             name: "MetadataDB",
             dependencies: [
                 .product(name: "Core", package: "Core"),
+                .product(name: "Logging", package: "swift-log"),
             ]
         ),
     ]

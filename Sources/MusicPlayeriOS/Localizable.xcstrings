@@ -1,17 +1,8 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "alert.title.error" : {
-      "comment" : "Alert title for playback errors",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Error"
-          }
-        }
-      }
+    "" : {
+
     },
     "alert.button.ok" : {
       "comment" : "Alert dismiss button",
@@ -25,26 +16,14 @@
         }
       }
     },
-    "queue.header.nowPlaying" : {
-      "comment" : "Header text in the queue sheet indicating the currently playing track",
+    "alert.title.error" : {
+      "comment" : "Alert title for playback errors",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now playing"
-          }
-        }
-      }
-    },
-    "metadata.unknown" : {
-      "comment" : "Placeholder for metadata fields when a load error occurs",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown"
+            "value" : "Error"
           }
         }
       }
@@ -69,6 +48,198 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unsupported music file format"
+          }
+        }
+      }
+    },
+    "error.databaseInitFailed" : {
+      "comment" : "Error shown when CoreData persistent container fails to initialize, %@ = error description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to initialize database: %@"
+          }
+        }
+      }
+    },
+    "import.completed" : {
+      "comment" : "Message when import completes with no skipped files, %lld = imported count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imported %lld files"
+          }
+        }
+      }
+    },
+    "import.completedWithSkipped" : {
+      "comment" : "Message when import completes with skipped files, %1$lld = imported, %2$lld = skipped",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imported %1$lld, skipped %2$lld"
+          }
+        }
+      }
+    },
+    "import.defaultFolderName" : {
+      "comment" : "Default folder name for importing multiple files",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imported Tracks"
+          }
+        }
+      }
+    },
+    "import.failed" : {
+      "comment" : "Error message when import fails, %@ = error description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import failed: %@"
+          }
+        }
+      }
+    },
+    "import.folderNamePrompt" : {
+      "comment" : "Prompt for naming the import folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name this import"
+          }
+        }
+      }
+    },
+    "import.newFolder" : {
+      "comment" : "Button to create a new folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Folder..."
+          }
+        }
+      }
+    },
+    "import.newFolderPrompt" : {
+      "comment" : "Prompt for naming a new folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name the new folder"
+          }
+        }
+      }
+    },
+    "import.pickFiles" : {
+      "comment" : "Button to pick files to import",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Files"
+          }
+        }
+      }
+    },
+    "import.pickFolder" : {
+      "comment" : "Button to pick a folder to import",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Folder"
+          }
+        }
+      }
+    },
+    "import.progress" : {
+      "comment" : "Progress text showing current file and count, %1$@ = filename, %2$lld = current number, %3$lld = total",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importing %1$@ (%2$lld of %3$lld)"
+          }
+        }
+      }
+    },
+    "import.title" : {
+      "comment" : "Navigation title for the import screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music Import"
+          }
+        }
+      }
+    },
+    "metadata.unknown" : {
+      "comment" : "Placeholder for metadata fields when a load error occurs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        }
+      }
+    },
+    "queue.header.nowPlaying" : {
+      "comment" : "Header text in the queue sheet indicating the currently playing track",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now playing"
+          }
+        }
+      }
+    },
+    "testImport.button" : {
+      "comment" : "Button to start a test import",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🧪 Test Import"
+          }
+        }
+      }
+    },
+    "testImport.populating" : {
+      "comment" : "Status while populating test tracks",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Populating queue with test tracks..."
           }
         }
       }

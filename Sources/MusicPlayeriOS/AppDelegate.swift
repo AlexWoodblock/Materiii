@@ -1,3 +1,4 @@
+import Logging
 import MusicPlayer
 import UIKit
 
@@ -7,7 +8,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _: UIApplication,
         didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        true
+        LoggingSystem.bootstrap { label in
+            var handler = StreamLogHandler.standardOutput(label: label)
+            // TODOWDB: make it build-dependent
+            handler.logLevel = .debug
+            return handler
+        }
+        return true
     }
 
     func application(

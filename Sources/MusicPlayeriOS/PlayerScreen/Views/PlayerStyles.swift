@@ -1,4 +1,5 @@
 import CoreGraphics
+import SwiftUI
 
 class PlayerStyles {
     private init() {}
@@ -58,4 +59,14 @@ class PlayerStyles {
     static let disabledOpacity: Double = 0.5
     static let shadowOpacity: Double = 0.15
     static let strokeOpacity: Double = 0.3
+
+    // MARK: - Materials
+
+    static let glassMaterial: Material = .ultraThinMaterial
+
+    // MARK: - Colors
+
+    static let glassStrokeColor: Color = .white
+    static let overlayColor: Color = .black
+    static let overlayContentColor: Color = .white
 }
