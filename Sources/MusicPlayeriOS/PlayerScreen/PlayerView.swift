@@ -1,8 +1,10 @@
 import Core
+import MetadataDB
 import SwiftUI
 
 struct PlayerView: View {
     let viewModel: PlayerViewModel
+    let metadataCache: MetadataCache
 
     @State private var showingQueue = false
     @State private var showingFileBrowser = false
@@ -85,12 +87,13 @@ struct PlayerView: View {
                         showingFileBrowser = true
                     } label: {
                         Image(systemName: SystemImages.musicNoteList)
+                            .foregroundStyle(Color.accentColor)
                     }
                 }
             }
         }
         .sheet(isPresented: $showingFileBrowser) {
-            FileBrowserView(playerViewModel: viewModel)
+            FileBrowserView(playerViewModel: viewModel, metadataCache: metadataCache)
                 .presentationDetents([.fraction(PlayerStyles.fileBrowserDetentFraction)])
                 .presentationCornerRadius(PlayerStyles.sheetCornerRadius)
         }

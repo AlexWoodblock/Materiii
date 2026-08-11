@@ -100,6 +100,54 @@
         }
       }
     },
+    "filebrowser.emptyFolder" : {
+      "comment" : "Message shown when a folder has no supported audio files",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty folder"
+          }
+        }
+      }
+    },
+    "filebrowser.emptyFolderDescription" : {
+      "comment" : "Description shown when a folder has no supported audio files",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No supported audio files found in this folder."
+          }
+        }
+      }
+    },
+    "filebrowser.playAll" : {
+      "comment" : "Button to play all tracks in a folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play All"
+          }
+        }
+      }
+    },
+    "filebrowser.shuffleAll" : {
+      "comment" : "Button to shuffle all tracks in a folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shuffle All"
+          }
+        }
+      }
+    },
     "filebrowser.title" : {
       "comment" : "Navigation title for the file browser screen",
       "extractionState" : "manual",

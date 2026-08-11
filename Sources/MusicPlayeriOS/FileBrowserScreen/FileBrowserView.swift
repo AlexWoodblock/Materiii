@@ -1,4 +1,5 @@
 import Core
+import MetadataDB
 import SwiftUI
 
 struct FileBrowserView: View {
@@ -7,8 +8,11 @@ struct FileBrowserView: View {
     @Environment(\.dismiss)
     private var dismiss
 
-    init(playerViewModel: PlayerViewModel) {
-        _viewModel = State(initialValue: FileBrowserViewModel(playerViewModel: playerViewModel))
+    init(playerViewModel: PlayerViewModel, metadataCache: MetadataCache) {
+        _viewModel = State(initialValue: FileBrowserViewModel(
+            playerViewModel: playerViewModel,
+            metadataCache: metadataCache
+        ))
     }
 
     var body: some View {
@@ -34,6 +38,7 @@ struct FileBrowserView: View {
                             HStack {
                                 Image(systemName: SystemImages.musicNoteList)
                                     .frame(width: FileBrowserStyles.folderIconSize)
+                                    .foregroundStyle(Color.accentColor)
                                 Text(folder)
                                     .padding(.vertical, FileBrowserStyles.rowVerticalPadding)
                             }
@@ -57,6 +62,7 @@ struct FileBrowserView: View {
                     } label: {
                         Image(systemName: SystemImages.xmark)
                             .font(.body.weight(.semibold))
+                            .foregroundStyle(Color.accentColor)
                     }
                 }
             }

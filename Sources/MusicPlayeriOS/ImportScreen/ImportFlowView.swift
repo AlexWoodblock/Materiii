@@ -63,11 +63,13 @@ struct ImportFlowView: View {
                     }
                 } label: {
                     Image(systemName: SystemImages.plus)
+                        .foregroundStyle(Color.accentColor)
                 }
 
                 // TODOWDB: remove!
                 Button { viewModel.startTestImport() } label: {
                     Image(systemName: SystemImages.flask)
+                        .foregroundStyle(Color.accentColor)
                 }
             }
         }

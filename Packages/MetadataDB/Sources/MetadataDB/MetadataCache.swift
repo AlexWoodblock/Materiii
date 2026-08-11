@@ -51,36 +51,22 @@ public actor MetadataCache {
         let cached = try fetchAll(normalized)
         let uncached = normalized.filter { cached[$0] == nil }
 
-        guard !uncached.isEmpty else { return cached }
-
-        let resolver = resolver
-        let resolved = try await withThrowingTaskGroup(of: (URL, MusicMetadata).self) { group in
-            for file in uncached {
-                group.addTask {
-                    if let metadata = try? await resolver.resolveMetadata(at: file) {
-                        return (file, metadata)
-                    }
-                    let fallback = MusicMetadata(
-                        title: file.deletingPathExtension().lastPathComponent,
-                        author: String(localized: "metadata.unknown", bundle: .module),
-                        game: nil,
-                        duration: nil
-                    )
-                    return (file, fallback)
-                }
+        if !uncached.isEmpty {
+            let cache = self
+            Task {
+                try? await cache.performIndexing(files: uncached)
             }
-            var collected: [(URL, MusicMetadata)] = []
-            collected.reserveCapacity(uncached.count)
-            for try await result in group {
-                collected.append(result)
-            }
-            return collected
         }
 
-        try store(resolved)
         var all = cached
-        for (key, value) in resolved {
-            all[key] = value
+        for url in uncached {
+            let fallback = MusicMetadata(
+                title: url.deletingPathExtension().lastPathComponent,
+                author: String(localized: "metadata.unknown", bundle: .module),
+                game: nil,
+                duration: nil
+            )
+            all[url] = fallback
         }
         return all
     }

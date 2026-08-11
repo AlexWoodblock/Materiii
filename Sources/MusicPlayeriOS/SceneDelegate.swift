@@ -48,7 +48,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             let playerViewModel = PlayerViewModel(trackFactory: trackFactory)
 
             window.rootViewController = UIHostingController(
-                rootView: PlayerView(viewModel: playerViewModel)
+                rootView: PlayerView(viewModel: playerViewModel, metadataCache: cache)
                     .environment(importViewModel)
             )
             self.window = window
