@@ -88,6 +88,30 @@
         }
       }
     },
+    "filebrowser.done" : {
+      "comment" : "Done button in the file browser toolbar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "filebrowser.title" : {
+      "comment" : "Navigation title for the file browser screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your music"
+          }
+        }
+      }
+    },
     "import.completed" : {
       "comment" : "Message when import completes with no skipped files, %lld = imported count",
       "extractionState" : "manual",

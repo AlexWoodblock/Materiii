@@ -44,6 +44,7 @@ class PlayerStyles {
     // MARK: - Sheet
 
     static let sheetDetentFraction: Double = 0.65
+    static let fileBrowserDetentFraction: Double = 0.9
     static let sheetTopPadding: CGFloat = 2 * baseUnit
 
     // MARK: - Layout

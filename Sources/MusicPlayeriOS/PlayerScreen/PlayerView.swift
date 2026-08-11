@@ -1,9 +1,11 @@
+import Core
 import SwiftUI
 
 struct PlayerView: View {
     let viewModel: PlayerViewModel
 
     @State private var showingQueue = false
+    @State private var showingFileBrowser = false
 
     var body: some View {
         NavigationStack {
@@ -77,6 +79,20 @@ struct PlayerView: View {
             }
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showingFileBrowser = true
+                    } label: {
+                        Image(systemName: SystemImages.musicNoteList)
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $showingFileBrowser) {
+            FileBrowserView(playerViewModel: viewModel)
+                .presentationDetents([.fraction(PlayerStyles.fileBrowserDetentFraction)])
+                .presentationCornerRadius(PlayerStyles.sheetCornerRadius)
         }
         .sheet(isPresented: $showingQueue) {
             QueueView(

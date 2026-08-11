@@ -8,4 +8,8 @@ public enum SystemImages {
     public static let shuffle = "shuffle"
     public static let plus = "plus"
     public static let flask = "flask"
+    public static let musicNoteList = "music.note.list"
+    public static let musicNote = "music.note"
+    public static let playCircle = "play.circle"
+    public static let xmark = "xmark"
 }

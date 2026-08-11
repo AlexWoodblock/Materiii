@@ -19,7 +19,7 @@ final class PlayerViewModel {
     private static let logger = Logger(label: "PlayerViewModel")
 
     private let userDefaults: UserDefaults
-    private let trackFactory: QueueTrackFactory
+    let trackFactory: QueueTrackFactory
 
     let queueViewModel: QueueViewModel
 
