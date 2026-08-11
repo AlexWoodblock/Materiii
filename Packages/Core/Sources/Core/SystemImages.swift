@@ -12,4 +12,5 @@ public enum SystemImages {
     public static let musicNote = "music.note"
     public static let playCircle = "play.circle"
     public static let xmark = "xmark"
+    public static let exclamationmarkCircle = "exclamationmark.circle"
 }

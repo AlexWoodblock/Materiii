@@ -13,8 +13,39 @@ struct FileBrowserView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                // TODOWDB: GENERATED: folder list
+            Group {
+                if viewModel.isLoading {
+                    ProgressView()
+                } else if let error = viewModel.errorMessage {
+                    ContentUnavailableView(
+                        String(localized: "filebrowser.error"),
+                        systemImage: SystemImages.exclamationmarkCircle,
+                        description: Text(error)
+                    )
+                } else if viewModel.folders.isEmpty {
+                    ContentUnavailableView(
+                        String(localized: "filebrowser.empty"),
+                        systemImage: SystemImages.musicNoteList,
+                        description: Text(String(localized: "filebrowser.emptyDescription"))
+                    )
+                } else {
+                    List(viewModel.folders, id: \.self) { folder in
+                        NavigationLink(value: folder) {
+                            HStack {
+                                Image(systemName: SystemImages.musicNoteList)
+                                    .frame(width: FileBrowserStyles.folderIconSize)
+                                Text(folder)
+                                    .padding(.vertical, FileBrowserStyles.rowVerticalPadding)
+                            }
+                        }
+                    }
+                    .navigationDestination(for: String.self) { folder in
+                        FolderContentsView(
+                            viewModel: viewModel,
+                            folderName: folder
+                        )
+                    }
+                }
             }
             .listStyle(.plain)
             .navigationTitle(String(localized: "filebrowser.title"))
@@ -28,6 +59,9 @@ struct FileBrowserView: View {
                             .font(.body.weight(.semibold))
                     }
                 }
+            }
+            .task {
+                await viewModel.loadFolders()
             }
         }
     }
