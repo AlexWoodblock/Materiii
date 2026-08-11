@@ -232,6 +232,18 @@
         }
       }
     },
+    "metadata.unknown" : {
+      "comment" : "Fallback value when metadata is not available (artist, game, etc.)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        }
+      }
+    },
     "queue.header.nowPlaying" : {
       "comment" : "Header text in the queue sheet indicating the currently playing track",
       "extractionState" : "manual",

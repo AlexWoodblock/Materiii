@@ -114,6 +114,12 @@ final class PlayerViewModel {
         guard let format = SystemTypeResolver.resolve(byPath: url.path) else {
             hasLoadError = true
             error = String(localized: "error.unsupportedFileFormat")
+            metadata = MusicMetadata(
+                title: track.title,
+                author: String(localized: "metadata.unknown"),
+                game: String(localized: "metadata.unknown"),
+                duration: nil
+            )
             return
         }
 
@@ -170,6 +176,12 @@ final class PlayerViewModel {
             } catch {
                 hasLoadError = true
                 frequencyBuckets = .init(repeating: 0, count: 0)
+                metadata = MusicMetadata(
+                    title: track.title,
+                    author: String(localized: "metadata.unknown"),
+                    game: String(localized: "metadata.unknown"),
+                    duration: nil
+                )
                 self.error = error.localizedDescription
             }
         }

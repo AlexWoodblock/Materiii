@@ -56,38 +56,6 @@ final class QueueViewModel {
         }
     }
 
-    func move(from source: IndexSet, to destination: Int) {
-        guard let currentTrack else {
-            if isShuffled {
-                moveElements(from: source, to: destination, in: &shuffledTracks)
-            } else {
-                moveElements(from: source, to: destination, in: &originalTracks)
-            }
-            return
-        }
-
-        let underlying = isShuffled ? shuffledTracks : originalTracks
-        var visual = [currentTrack] + underlying.filter { $0 != currentTrack }
-        moveElements(from: source, to: destination, in: &visual)
-
-        if isShuffled {
-            shuffledTracks = Array(visual.dropFirst())
-        } else {
-            originalTracks = Array(visual.dropFirst())
-        }
-    }
-
-    private func moveElements(from source: IndexSet, to destination: Int, in array: inout [QueueTrack]) {
-        let items = source.sorted().map { array[$0] }
-        for offset in source.sorted().reversed() {
-            array.remove(at: offset)
-        }
-        let adjustedDestination = min(destination, array.count)
-        for (i, item) in items.enumerated() {
-            array.insert(item, at: adjustedDestination + i)
-        }
-    }
-
     func nextTrack() -> QueueTrack? {
         guard let currentIndex else {
             return nil
