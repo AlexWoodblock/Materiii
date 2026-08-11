@@ -8,7 +8,7 @@ extension AudioOutputError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidAudioFormat:
-            String(localized: "error.invalidAudioFormat")
+            String(localized: "error.invalidAudioFormat", bundle: .module)
         }
     }
 }

@@ -17,21 +17,21 @@ extension PsfError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case let .fileDoesNotExist(url):
-            String(format: String(localized: "error.fileDoesNotExist"), url.path)
+            String(format: String(localized: "error.fileDoesNotExist", bundle: .module), url.path)
         case .unsupportedFormat:
-            String(localized: "error.unsupportedPSFFormat")
+            String(localized: "error.unsupportedPSFFormat", bundle: .module)
         case let .invalidPSFFile(message):
-            String(format: String(localized: "error.invalidPSFFile"), message)
+            String(format: String(localized: "error.invalidPSFFile", bundle: .module), message)
         case let .startFailed(message):
-            String(format: String(localized: "error.startPSFTrackFailed"), message)
+            String(format: String(localized: "error.startPSFTrackFailed", bundle: .module), message)
         case let .renderFailed(message):
-            String(format: String(localized: "error.renderPSFAudioFailed"), message)
+            String(format: String(localized: "error.renderPSFAudioFailed", bundle: .module), message)
         case .decompressFailed:
-            String(localized: "error.decompressFailed")
+            String(localized: "error.decompressFailed", bundle: .module)
         case .psf2NotSupported:
-            String(localized: "error.psf2NotSupported")
+            String(localized: "error.psf2NotSupported", bundle: .module)
         case let .libraryNotFound(name):
-            String(format: String(localized: "error.libraryNotFound"), name)
+            String(format: String(localized: "error.libraryNotFound", bundle: .module), name)
         }
     }
 }
@@ -79,7 +79,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         }
 
         guard fileData.count >= 16, fileData.prefix(3) == Data("PSF".utf8) else {
-            throw PsfError.invalidPSFFile(String(localized: "error.unknownFileFormat"))
+            throw PsfError.invalidPSFFile(String(localized: "error.unknownFileFormat", bundle: .module))
         }
 
         let ownSections = try Self.parsePSF1Sections(from: fileData)
@@ -93,7 +93,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
 
         guard let state else {
             buffer.initialize(repeating: 0, count: Int(sampleCount))
-            throw PsfError.startFailed(String(localized: "error.decoderNotInitialized"))
+            throw PsfError.startFailed(String(localized: "error.decoderNotInitialized", bundle: .module))
         }
 
         let frameCount = sampleCount / 2
@@ -128,7 +128,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         defer { lock.unlock() }
 
         guard let state else {
-            throw PsfError.startFailed(String(localized: "error.decoderNotInitialized"))
+            throw PsfError.startFailed(String(localized: "error.decoderNotInitialized", bundle: .module))
         }
 
         psf_command(state, Int32(COMMAND_RESTART), 0)
@@ -185,7 +185,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         let startResult = psf_start(statePtr)
         if startResult == AO_FAIL {
             let error = psx_get_last_error(statePtr)
-                .map { String(cString: $0) } ?? String(localized: "error.startFailed")
+                .map { String(cString: $0) } ?? String(localized: "error.startFailed", bundle: .module)
             throw PsfError.startFailed(error)
         }
 
@@ -206,7 +206,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
             }
             if result == 0xFFFF_FFFF {
                 let error = psx_get_last_error(state)
-                    .map { String(cString: $0) } ?? String(localized: "error.sectionLoadFailed")
+                    .map { String(cString: $0) } ?? String(localized: "error.sectionLoadFailed", bundle: .module)
                 throw PsfError.invalidPSFFile(error)
             }
         }
@@ -226,14 +226,14 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         let startResult = psf_start(statePtr)
         if startResult == AO_FAIL {
             let error = psx_get_last_error(statePtr)
-                .map { String(cString: $0) } ?? String(localized: "error.startFailed")
+                .map { String(cString: $0) } ?? String(localized: "error.startFailed", bundle: .module)
             throw PsfError.startFailed(error)
         }
     }
 
     private func restartTrack() throws {
         guard let state else {
-            throw PsfError.startFailed(String(localized: "error.decoderNotInitialized"))
+            throw PsfError.startFailed(String(localized: "error.decoderNotInitialized", bundle: .module))
         }
         psf_command(state, Int32(COMMAND_RESTART), 0)
         renderedFrames = 0
@@ -241,7 +241,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
 
     private static func parsePSF1Sections(from data: Data) throws -> [Section] {
         guard data.count > 16 else {
-            throw PsfError.invalidPSFFile(String(localized: "error.fileTooSmallForPSFHeader"))
+            throw PsfError.invalidPSFFile(String(localized: "error.fileTooSmallForPSFHeader", bundle: .module))
         }
 
         let reservedSize = Int(data[4])
@@ -275,7 +275,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
             offset += 8
 
             guard offset + Int(compressedSize) <= compressedEnd else {
-                throw PsfError.invalidPSFFile(String(localized: "error.sectionDataOverrun"))
+                throw PsfError.invalidPSFFile(String(localized: "error.sectionDataOverrun", bundle: .module))
             }
 
             let sectionData = data.subdata(in: offset ..< offset + Int(compressedSize))

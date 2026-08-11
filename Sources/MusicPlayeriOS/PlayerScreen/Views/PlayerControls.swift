@@ -156,22 +156,15 @@ struct PlayerControls: View {
 
     private var metadataSection: some View {
         VStack(spacing: PlayerStyles.innerSectionSpacing) {
-            if hasLoadError {
-                Text(String(localized: "metadata.unknown")).font(.title2).bold()
-                Text(String(localized: "metadata.unknown")).font(.subheadline).foregroundStyle(.secondary)
-                Text(String(localized: "metadata.unknown")).font(.subheadline).foregroundStyle(.secondary)
-            } else {
-                if let title {
-                    Text(title).font(.title2).bold()
-                }
-                if let author {
-                    Text(author).font(.subheadline).foregroundStyle(.secondary)
-                }
-                if let game {
-                    Text(game).font(.subheadline).foregroundStyle(.secondary)
-                }
-            }
+            Text(displayText(title)).font(.title2).bold()
+            Text(displayText(author)).font(.subheadline).foregroundStyle(.secondary)
+            Text(displayText(game)).font(.subheadline).foregroundStyle(.secondary)
         }
+    }
+
+    private func displayText(_ value: String?) -> String {
+        guard let value, !value.isEmpty else { return "-" }
+        return value
     }
 
     private var progressSection: some View {

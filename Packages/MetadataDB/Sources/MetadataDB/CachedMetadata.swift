@@ -1,20 +1,31 @@
-import CoreData
 import Foundation
+import SwiftData
 
-final class CachedMetadata: NSManagedObject {
-    static let entityName = "CachedMetadata"
+@Model
+final class CachedMetadata {
+    #Index<CachedMetadata>([\.creationTime])
 
-    enum Key {
-        static let urlPath = "urlPath"
-        static let title = "title"
-        static let author = "author"
-        static let game = "game"
-        static let durationSeconds = "durationSeconds"
+    @Attribute(.unique)
+    var urlPath: String
+    var title: String?
+    var author: String?
+    var game: String?
+    var durationSeconds: Double?
+    var creationTime: Date
+
+    init(
+        urlPath: String,
+        title: String? = nil,
+        author: String? = nil,
+        game: String? = nil,
+        durationSeconds: Double? = nil,
+        creationTime: Date = Date()
+    ) {
+        self.urlPath = urlPath
+        self.title = title
+        self.author = author
+        self.game = game
+        self.durationSeconds = durationSeconds
+        self.creationTime = creationTime
     }
-
-    @NSManaged var urlPath: String
-    @NSManaged var title: String?
-    @NSManaged var author: String?
-    @NSManaged var game: String?
-    @NSManaged var durationSeconds: NSNumber?
 }

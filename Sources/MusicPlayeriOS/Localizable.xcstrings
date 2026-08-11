@@ -232,18 +232,6 @@
         }
       }
     },
-    "metadata.unknown" : {
-      "comment" : "Placeholder for metadata fields when a load error occurs",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown"
-          }
-        }
-      }
-    },
     "queue.header.nowPlaying" : {
       "comment" : "Header text in the queue sheet indicating the currently playing track",
       "extractionState" : "manual",

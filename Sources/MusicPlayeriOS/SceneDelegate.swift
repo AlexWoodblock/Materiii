@@ -1,11 +1,14 @@
 import Core
-import CoreData
 import Importing
+import Logging
 import MetadataDB
+import SwiftData
 import SwiftUI
 import UIKit
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    private static let logger = Logger(label: "SceneDelegate")
+
     var window: UIWindow?
 
     func scene(
@@ -27,22 +30,18 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 .temporaryDirectory
 
         Task {
-            let container: NSPersistentContainer
+            let container: ModelContainer
             do {
-                container = try await MetadataPersistentContainer.make()
-            } catch {
-                window.rootViewController = UIHostingController(
-                    rootView: Text(String(
-                        format: String(localized: "error.databaseInitFailed"),
-                        error.localizedDescription
-                    ))
-                )
-                self.window = window
-                window.makeKeyAndVisible()
-                return
+                container = try MetadataModelContainer.make()
+            } catch let persistentContainerError {
+                Self.logger.error("Failed to create persistent container", metadata: [
+                    "error": .string(persistentContainerError.localizedDescription),
+                ])
+
+                fatalError("Failed to create persistent container")
             }
 
-            let cache = MetadataCache(resolver: MusicPlayerMetadataResolver(), container: container)
+            let cache = MetadataCache(resolver: MusicPlayerMetadataResolver(), modelContainer: container)
             let trackFactory = QueueTrackFactory(metadataCache: cache, musicDirectory: musicDirectory)
             let importer = Importer(metadataCache: cache, musicDirectory: musicDirectory)
             let importViewModel = ImportViewModel(importer: importer)

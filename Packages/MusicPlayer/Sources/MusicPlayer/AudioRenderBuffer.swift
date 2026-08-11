@@ -8,7 +8,7 @@ extension AudioRenderBufferError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingInt16SampleBuffer:
-            String(localized: "error.sampleBufferNotAvailable")
+            String(localized: "error.sampleBufferNotAvailable", bundle: .module)
         }
     }
 }

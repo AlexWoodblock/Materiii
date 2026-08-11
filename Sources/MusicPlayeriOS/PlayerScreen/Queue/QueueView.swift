@@ -3,6 +3,7 @@ import SwiftUI
 
 struct QueueView: View {
     @State private var viewModel: QueueViewModel
+    @State private var activeIndicatorCycle = 0
 
     let isPlaying: Bool
     let currentTitle: String?
@@ -98,13 +99,11 @@ struct QueueView: View {
             .onAppear {
                 scrollToCurrentTrack(proxy)
             }
-            .onChange(of: viewModel.currentTrack?.id) { _, _ in
+            .onChange(of: viewModel.isShuffled) { _, _ in
+                activeIndicatorCycle = 0
                 withAnimation {
                     scrollToCurrentTrack(proxy)
                 }
-            }
-            .onChange(of: viewModel.isShuffled) { _, _ in
-                scrollToCurrentTrack(proxy)
             }
         }
     }
@@ -127,12 +126,8 @@ struct QueueView: View {
 
     private func trackRow(_ track: QueueTrack, cycle: Int) -> some View {
         Button {
-            withAnimation(.spring(
-                response: PlayerStyles.queueSpringResponse,
-                dampingFraction: PlayerStyles.queueSpringDamping
-            )) {
-                viewModel.currentTrack = track
-            }
+            activeIndicatorCycle = cycle
+            viewModel.currentTrack = track
             onSelectTrack(track)
         } label: {
             HStack {
@@ -146,7 +141,7 @@ struct QueueView: View {
 
                 Spacer()
 
-                if cycle == 0, track.id == viewModel.currentTrack?.id {
+                if cycle == activeIndicatorCycle, track.id == viewModel.currentTrack?.id {
                     AnimatedEqualizer(isPlaying: isPlaying)
                         .font(.caption)
                         .foregroundStyle(Color.accentColor)

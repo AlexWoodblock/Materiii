@@ -2,7 +2,7 @@ import Logging
 import MusicPlayer
 import UIKit
 
-// TODOWDB: add periodic reindexing
+// TODOWDB: add periodic reindexing using BGProcessingTask
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG

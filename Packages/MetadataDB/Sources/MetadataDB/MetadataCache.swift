@@ -1,14 +1,14 @@
 import Core
-@preconcurrency import CoreData
 import Foundation
+import SwiftData
 
 public actor MetadataCache {
     private let resolver: any MetadataResolver
-    private let container: NSPersistentContainer
+    private let modelContainer: ModelContainer
 
-    public init(resolver: any MetadataResolver, container: NSPersistentContainer) {
+    public init(resolver: any MetadataResolver, modelContainer: ModelContainer) {
         self.resolver = resolver
-        self.container = container
+        self.modelContainer = modelContainer
     }
 
     public func performIndexing(files: [URL]) async throws {
@@ -62,7 +62,7 @@ public actor MetadataCache {
                     }
                     let fallback = MusicMetadata(
                         title: file.deletingPathExtension().lastPathComponent,
-                        author: String(localized: "metadata.unknown"),
+                        author: String(localized: "metadata.unknown", bundle: .module),
                         game: nil,
                         duration: nil
                     )
@@ -85,118 +85,83 @@ public actor MetadataCache {
         return all
     }
 
+    private func makeContext() -> ModelContext {
+        ModelContext(modelContainer)
+    }
+
     private func store(_ results: [(URL, MusicMetadata)]) throws {
         guard !results.isEmpty else { return }
-        let context = container.newBackgroundContext()
-        context.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
-        try context.performAndWait {
-            for (url, metadata) in results {
-                let record = CachedMetadata(context: context)
-                record.urlPath = url.path
-                record.title = metadata.title
-                record.author = metadata.author
-                record.game = metadata.game
-                if let duration = metadata.duration {
-                    record.durationSeconds = NSNumber(value: duration.secondsValue)
-                } else {
-                    record.durationSeconds = nil
-                }
-            }
-            try context.save()
+        let context = makeContext()
+        for (url, metadata) in results {
+            let record = CachedMetadata(urlPath: url.path)
+            record.title = metadata.title
+            record.author = metadata.author
+            record.game = metadata.game
+            record.creationTime = Date()
+            record.durationSeconds = metadata.duration?.secondsValue
+            context.insert(record)
         }
+        try context.save()
     }
 
     private func existingURLs(_ urls: [URL]) throws -> Set<URL> {
         let paths = urls.map(\.path)
-        let request = NSFetchRequest<CachedMetadata>(entityName: CachedMetadata.entityName)
-        request.predicate = NSPredicate(format: "%K IN %@", CachedMetadata.Key.urlPath, paths)
-        request.includesPropertyValues = false
-        let context = container.newBackgroundContext()
-        let outcome: Result<Set<URL>, Error> = context.performAndWait {
-            do {
-                let records = try context.fetch(request)
-                let found = Set(records.compactMap { URL(fileURLWithPath: $0.urlPath).standardizedFileURL })
-                return .success(found)
-            } catch {
-                return .failure(error)
-            }
-        }
-        return try outcome.get()
+        var descriptor = FetchDescriptor<CachedMetadata>(
+            predicate: #Predicate { paths.contains($0.urlPath) }
+        )
+        descriptor.propertiesToFetch = [\.urlPath]
+        let context = makeContext()
+        let records = try context.fetch(descriptor)
+        return Set(records.compactMap { URL(fileURLWithPath: $0.urlPath).standardizedFileURL })
     }
 
     private func fetch(_ url: URL) throws -> MusicMetadata? {
-        let request = NSFetchRequest<CachedMetadata>(entityName: CachedMetadata.entityName)
-        request.predicate = NSPredicate(format: "%K == %@", CachedMetadata.Key.urlPath, url.path)
-        request.fetchLimit = 1
-        let context = container.newBackgroundContext()
-        let outcome: Result<MusicMetadata?, Error> = context.performAndWait {
-            do {
-                let records = try context.fetch(request)
-                if let record = records.first {
-                    return .success(MusicMetadata(
-                        title: record.title,
-                        author: record.author,
-                        game: record.game,
-                        duration: record.durationSeconds.map { Duration.seconds($0.doubleValue) }
-                    ))
-                }
-                return .success(nil)
-            } catch {
-                return .failure(error)
-            }
-        }
-        return try outcome.get()
+        var descriptor = FetchDescriptor<CachedMetadata>(
+            predicate: #Predicate { $0.urlPath == url.path }
+        )
+        descriptor.fetchLimit = 1
+        let context = makeContext()
+        let records = try context.fetch(descriptor)
+        guard let record = records.first else { return nil }
+        return MusicMetadata(
+            title: record.title,
+            author: record.author,
+            game: record.game,
+            duration: record.durationSeconds.map { Duration.seconds($0) }
+        )
     }
 
     private func fetchAll(_ urls: [URL]) throws -> [URL: MusicMetadata] {
         let paths = urls.map(\.path)
-        let request = NSFetchRequest<CachedMetadata>(entityName: CachedMetadata.entityName)
-        request.predicate = NSPredicate(format: "%K IN %@", CachedMetadata.Key.urlPath, paths)
-        let context = container.newBackgroundContext()
-        let outcome: Result<[URL: MusicMetadata], Error> = context.performAndWait {
-            do {
-                let records = try context.fetch(request)
-                var result: [URL: MusicMetadata] = [:]
-                result.reserveCapacity(records.count)
-                for record in records {
-                    let url = URL(fileURLWithPath: record.urlPath).standardizedFileURL
-                    result[url] = MusicMetadata(
-                        title: record.title,
-                        author: record.author,
-                        game: record.game,
-                        duration: record.durationSeconds.map { Duration.seconds($0.doubleValue) }
-                    )
-                }
-                return .success(result)
-            } catch {
-                return .failure(error)
-            }
+        let descriptor = FetchDescriptor<CachedMetadata>(
+            predicate: #Predicate { paths.contains($0.urlPath) }
+        )
+        let context = makeContext()
+        let records = try context.fetch(descriptor)
+        var result: [URL: MusicMetadata] = [:]
+        result.reserveCapacity(records.count)
+        for record in records {
+            let url = URL(fileURLWithPath: record.urlPath).standardizedFileURL
+            result[url] = MusicMetadata(
+                title: record.title,
+                author: record.author,
+                game: record.game,
+                duration: record.durationSeconds.map { Duration.seconds($0) }
+            )
         }
-        return try outcome.get()
+        return result
     }
 
     private func store(_ metadata: MusicMetadata, for url: URL) throws {
-        let context = container.newBackgroundContext()
-        context.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
-        let outcome: Result<Void, Error> = context.performAndWait {
-            do {
-                let record = CachedMetadata(context: context)
-                record.urlPath = url.path
-                record.title = metadata.title
-                record.author = metadata.author
-                record.game = metadata.game
-                if let duration = metadata.duration {
-                    record.durationSeconds = NSNumber(value: duration.secondsValue)
-                } else {
-                    record.durationSeconds = nil
-                }
-                try context.save()
-                return .success(())
-            } catch {
-                return .failure(error)
-            }
-        }
-        try outcome.get()
+        let context = makeContext()
+        let record = CachedMetadata(urlPath: url.path)
+        record.title = metadata.title
+        record.author = metadata.author
+        record.game = metadata.game
+        record.creationTime = Date()
+        record.durationSeconds = metadata.duration?.secondsValue
+        context.insert(record)
+        try context.save()
     }
 
     private static func normalizedURL(_ url: URL) -> URL {

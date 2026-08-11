@@ -15,17 +15,20 @@ extension LibgmeError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case let .fileDoesNotExist(url):
-            String(format: String(localized: "error.fileDoesNotExist"), url.path)
+            String(format: String(localized: "error.fileDoesNotExist", bundle: .module), url.path)
         case let .unsupportedFormat(format):
-            String(format: String(localized: "error.unsupportedMusicFormat"), String(describing: format))
+            String(
+                format: String(localized: "error.unsupportedMusicFormat", bundle: .module),
+                String(describing: format)
+            )
         case let .openFailed(message):
-            String(format: String(localized: "error.openFailed"), message)
+            String(format: String(localized: "error.openFailed", bundle: .module), message)
         case let .startTrackFailed(message):
-            String(format: String(localized: "error.startTrackFailed"), message)
+            String(format: String(localized: "error.startTrackFailed", bundle: .module), message)
         case let .renderFailed(message):
-            String(format: String(localized: "error.renderAudioFailed"), message)
+            String(format: String(localized: "error.renderAudioFailed", bundle: .module), message)
         case .decoderNotLinked:
-            String(localized: "error.decoderNotLinked")
+            String(localized: "error.decoderNotLinked", bundle: .module)
         }
     }
 }
