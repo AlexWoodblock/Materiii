@@ -41,7 +41,7 @@ struct FolderContentsView: View {
                     ForEach(trackURLs, id: \.self) { url in
                         let meta = viewModel.metadata(for: folderName)[url]
                         Button {
-                            Task { await viewModel.play(trackAt: url)
+                            Task { await viewModel.play(trackAt: url, in: folderName)
                                 onDismiss()
                             }
                         } label: {

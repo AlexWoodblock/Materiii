@@ -4,7 +4,6 @@ import MetadataDB
 import Observation
 
 // TODOWDB: add search
-// TODOWDB: when clicking on a file, whole folder should play starting from that file
 @Observable
 final class FileBrowserViewModel {
     private let metadataCache: MetadataCache
@@ -15,7 +14,7 @@ final class FileBrowserViewModel {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
 
-    var onStartPlayback: (([QueueTrack], Bool) async -> Void)?
+    var onStartPlayback: (([QueueTrack], Bool, Int) async -> Void)?
 
     init(metadataCache: MetadataCache, trackFactory: QueueTrackFactory) {
         self.metadataCache = metadataCache
@@ -123,27 +122,32 @@ final class FileBrowserViewModel {
     func playAll(in folder: String) async {
         let urls = tracks(for: folder)
         guard !urls.isEmpty else { return }
-        await startPlayback(with: urls, shuffle: false)
+        await startPlayback(with: urls, shuffle: false, startIndex: 0)
     }
 
     // TODOWDB: GENERATED: shuffleAll
     func shuffleAll(in folder: String) async {
         let urls = tracks(for: folder)
         guard !urls.isEmpty else { return }
-        await startPlayback(with: urls, shuffle: true)
+        await startPlayback(with: urls, shuffle: true, startIndex: 0)
     }
 
     // TODOWDB: GENERATED: play single track
-    func play(trackAt url: URL) async {
-        await startPlayback(with: [url], shuffle: false)
+    func play(trackAt url: URL, in folder: String) async {
+        let folderURLs = tracks(for: folder)
+        guard let startIndex = folderURLs.firstIndex(of: url) else {
+            await startPlayback(with: [url], shuffle: false, startIndex: 0)
+            return
+        }
+        await startPlayback(with: folderURLs, shuffle: false, startIndex: startIndex)
     }
 
     // TODOWDB: GENERATED: startPlayback
-    private func startPlayback(with urls: [URL], shuffle: Bool) async {
+    private func startPlayback(with urls: [URL], shuffle: Bool, startIndex: Int) async {
         let tracks = await trackFactory.loadTracks(from: urls)
         let orderedTracks = shuffle ? tracks.shuffled() : tracks
         guard !orderedTracks.isEmpty else { return }
 
-        await onStartPlayback?(orderedTracks, shuffle)
+        await onStartPlayback?(orderedTracks, shuffle, startIndex)
     }
 }

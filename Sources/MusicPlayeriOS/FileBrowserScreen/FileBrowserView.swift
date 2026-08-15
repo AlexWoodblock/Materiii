@@ -10,7 +10,7 @@ struct FileBrowserView: View {
         trackFactory: QueueTrackFactory,
         metadataCache: MetadataCache,
         onDismiss: @escaping () -> Void,
-        onStartPlayback: @escaping ([QueueTrack], Bool) async -> Void
+        onStartPlayback: @escaping ([QueueTrack], Bool, Int) async -> Void
     ) {
         let vm = FileBrowserViewModel(metadataCache: metadataCache, trackFactory: trackFactory)
         vm.onStartPlayback = onStartPlayback

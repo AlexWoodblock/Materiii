@@ -98,12 +98,13 @@ struct PlayerView: View {
                 trackFactory: viewModel.trackFactory,
                 metadataCache: metadataCache,
                 onDismiss: { showingFileBrowser = false },
-                onStartPlayback: { tracks, shuffle in
+                onStartPlayback: { tracks, shuffle, startIndex in
                     viewModel.queueViewModel.setInitialTracks(tracks)
                     if shuffle {
                         viewModel.queueViewModel.setShuffleEnabled(true)
                     }
-                    Task { await viewModel.selectTrack(tracks[0]) }
+                    let index = min(startIndex, tracks.count - 1)
+                    Task { await viewModel.selectTrack(tracks[index]) }
                 }
             )
             .presentationDetents([.fraction(PlayerStyles.fileBrowserDetentFraction)])
