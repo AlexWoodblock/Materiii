@@ -45,4 +45,6 @@
 - All SF Symbol names used with `Image(systemName:)` must come from `SystemImages` constants in `Packages/Core/` — never use string literals directly.
 - Never use force unwrapping (`!`). Use `guard let`, `if let`, or optional chaining instead.
 - Never remove `TODO:` or `TODOWDB:` comments during refactoring unless the item specified there has actually been completed.
-- **NEVER roll back or undo a user's change.** If the user explicitly sets a line, a filter, or any code to a specific value, keep it exactly as they set it. Do not "fix" or "correct" it. Do not supplement it with additional conditions. If you think a change is wrong, ask before touching it. If you already rolled something back, revert your rollback immediately.  
+- **NEVER roll back or undo a user's change.** If the user explicitly sets a line, a filter, or any code to a specific value, keep it exactly as they set it. Do not "fix" or "correct" it. Do not supplement it with additional conditions. If you think a change is wrong, ask before touching it. If you already rolled something back, revert your rollback immediately.
+- **Do not stack multiple statements on one line separated by `;`.** Each statement gets its own line.
+- **Do not inject view models into each other.** Use closures or callbacks to communicate between view models instead.  

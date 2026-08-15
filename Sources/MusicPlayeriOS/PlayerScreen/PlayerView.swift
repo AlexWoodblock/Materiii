@@ -93,9 +93,20 @@ struct PlayerView: View {
             }
         }
         .sheet(isPresented: $showingFileBrowser) {
-            FileBrowserView(playerViewModel: viewModel, metadataCache: metadataCache)
-                .presentationDetents([.fraction(PlayerStyles.fileBrowserDetentFraction)])
-                .presentationCornerRadius(PlayerStyles.sheetCornerRadius)
+            FileBrowserView(
+                trackFactory: viewModel.trackFactory,
+                metadataCache: metadataCache,
+                onDismiss: { showingFileBrowser = false },
+                onStartPlayback: { tracks, shuffle in
+                    viewModel.queueViewModel.setInitialTracks(tracks)
+                    if shuffle {
+                        viewModel.queueViewModel.setShuffleEnabled(true)
+                    }
+                    Task { await viewModel.selectTrack(tracks[0]) }
+                }
+            )
+            .presentationDetents([.fraction(PlayerStyles.fileBrowserDetentFraction)])
+            .presentationCornerRadius(PlayerStyles.sheetCornerRadius)
         }
         .sheet(isPresented: $showingQueue) {
             QueueView(

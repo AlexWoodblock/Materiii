@@ -4,15 +4,18 @@ import SwiftUI
 
 struct FileBrowserView: View {
     @State private var viewModel: FileBrowserViewModel
+    let onDismiss: () -> Void
 
-    @Environment(\.dismiss)
-    private var dismiss
-
-    init(playerViewModel: PlayerViewModel, metadataCache: MetadataCache) {
-        _viewModel = State(initialValue: FileBrowserViewModel(
-            playerViewModel: playerViewModel,
-            metadataCache: metadataCache
-        ))
+    init(
+        trackFactory: QueueTrackFactory,
+        metadataCache: MetadataCache,
+        onDismiss: @escaping () -> Void,
+        onStartPlayback: @escaping ([QueueTrack], Bool) async -> Void
+    ) {
+        let vm = FileBrowserViewModel(metadataCache: metadataCache, trackFactory: trackFactory)
+        vm.onStartPlayback = onStartPlayback
+        _viewModel = State(initialValue: vm)
+        self.onDismiss = onDismiss
     }
 
     var body: some View {
@@ -47,7 +50,8 @@ struct FileBrowserView: View {
                     .navigationDestination(for: String.self) { folder in
                         FolderContentsView(
                             viewModel: viewModel,
-                            folderName: folder
+                            folderName: folder,
+                            onDismiss: onDismiss
                         )
                     }
                 }
@@ -58,7 +62,7 @@ struct FileBrowserView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        dismiss()
+                        onDismiss()
                     } label: {
                         Image(systemName: SystemImages.xmark)
                             .font(.body.weight(.semibold))

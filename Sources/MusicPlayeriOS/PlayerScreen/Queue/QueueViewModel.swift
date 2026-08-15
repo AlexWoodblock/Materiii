@@ -56,6 +56,10 @@ final class QueueViewModel {
         }
     }
 
+    func setShuffleEnabled(_ enabled: Bool) {
+        isShuffled = enabled
+    }
+
     func nextTrack() -> QueueTrack? {
         guard let currentIndex else {
             return nil

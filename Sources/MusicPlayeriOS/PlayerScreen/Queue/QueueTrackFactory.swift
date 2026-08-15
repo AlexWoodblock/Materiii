@@ -57,4 +57,17 @@ class QueueTrackFactory {
             )
         }
     }
+
+    func loadTracks(from urls: [URL]) async -> [QueueTrack] {
+        guard !urls.isEmpty else { return [] }
+        let metadataByURL = await (try? metadataCache.getMetadata(for: urls)) ?? [:]
+        return urls.map { url in
+            let metadata = metadataByURL[url] ?? MusicMetadata(title: nil, author: nil, game: nil, duration: nil)
+            return QueueTrack(
+                url: url,
+                title: metadata.title ?? url.deletingPathExtension().lastPathComponent,
+                author: metadata.author ?? ""
+            )
+        }
+    }
 }

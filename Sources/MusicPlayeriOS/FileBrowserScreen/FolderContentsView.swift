@@ -1,16 +1,17 @@
 import Core
 import SwiftUI
 
+// TODOWDB: remove dumbass one-liners
 struct FolderContentsView: View {
     let viewModel: FileBrowserViewModel
     let folderName: String
+    let onDismiss: () -> Void
 
     var body: some View {
         let trackURLs = viewModel.tracks(for: folderName)
-        let subfolderNames = viewModel.subfolders(for: folderName)
 
         return VStack {
-            if trackURLs.isEmpty, subfolderNames.isEmpty {
+            if trackURLs.isEmpty {
                 ContentUnavailableView(
                     String(localized: "filebrowser.emptyFolder"),
                     systemImage: SystemImages.musicNote,
@@ -18,22 +19,10 @@ struct FolderContentsView: View {
                 )
             } else {
                 List {
-                    Section {
-                        ForEach(subfolderNames, id: \.self) { subfolder in
-                            NavigationLink(value: "\(folderName)/\(subfolder)") {
-                                HStack {
-                                    Image(systemName: SystemImages.musicNoteList)
-                                        .frame(width: FileBrowserStyles.folderIconSize)
-                                        .foregroundStyle(Color.accentColor)
-                                    Text(subfolder)
-                                        .padding(.vertical, FileBrowserStyles.rowVerticalPadding)
-                                }
-                            }
-                        }
-                    }
-
                     Button {
-                        // TODOWDB: GENERATED: playAll
+                        Task { await viewModel.playAll(in: folderName)
+                            onDismiss()
+                        }
                     } label: {
                         Label(String(localized: "filebrowser.playAll"), systemImage: SystemImages.playCircle)
                             .foregroundStyle(Color.accentColor)
@@ -41,7 +30,9 @@ struct FolderContentsView: View {
                     .buttonStyle(.plain)
 
                     Button {
-                        // TODOWDB: GENERATED: shuffleAll
+                        Task { await viewModel.shuffleAll(in: folderName)
+                            onDismiss()
+                        }
                     } label: {
                         Label(String(localized: "filebrowser.shuffleAll"), systemImage: SystemImages.shuffle)
                             .foregroundStyle(Color.accentColor)
@@ -51,7 +42,9 @@ struct FolderContentsView: View {
                     ForEach(trackURLs, id: \.self) { url in
                         let meta = viewModel.metadata(for: folderName)[url]
                         Button {
-                            // TODOWDB: GENERATED: play single track
+                            Task { await viewModel.play(trackAt: url)
+                                onDismiss()
+                            }
                         } label: {
                             HStack {
                                 Image(systemName: SystemImages.musicNote)
@@ -76,7 +69,6 @@ struct FolderContentsView: View {
         .navigationTitle(folderName)
         .task {
             await viewModel.loadTracks(in: folderName)
-            await viewModel.loadSubfolders(in: folderName)
         }
     }
 }

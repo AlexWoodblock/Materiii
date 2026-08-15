@@ -4,20 +4,23 @@ import MetadataDB
 import Observation
 
 // TODOWDB: add search
+// TODOWDB: when clicking on a file, whole folder should play starting from that file
+// TODOWDB: remove extra name from player screen in gray font
 @Observable
 final class FileBrowserViewModel {
-    let playerViewModel: PlayerViewModel
     private let metadataCache: MetadataCache
+    private let trackFactory: QueueTrackFactory
     private(set) var folders: [String] = []
     private(set) var tracks: [String: [URL]] = [:]
     private(set) var trackMetadata: [String: [URL: MusicMetadata]] = [:]
-    private(set) var subfolders: [String: [String]] = [:]
     private(set) var isLoading = false
     private(set) var errorMessage: String?
 
-    init(playerViewModel: PlayerViewModel, metadataCache: MetadataCache) {
-        self.playerViewModel = playerViewModel
+    var onStartPlayback: (([QueueTrack], Bool) async -> Void)?
+
+    init(metadataCache: MetadataCache, trackFactory: QueueTrackFactory) {
         self.metadataCache = metadataCache
+        self.trackFactory = trackFactory
     }
 
     func loadFolders() async {
@@ -115,36 +118,33 @@ final class FileBrowserViewModel {
         trackMetadata[folder] ?? [:]
     }
 
-    func loadSubfolders(in folder: String) async {
-        do {
-            let folderURL = try FileManager.default.url(
-                for: .documentDirectory,
-                in: .userDomainMask,
-                appropriateFor: nil,
-                create: false
-            )
-            .appendingPathComponent("Music/\(folder)", isDirectory: true)
+    // MARK: - Playback
 
-            let contents = try FileManager.default.contentsOfDirectory(
-                at: folderURL,
-                includingPropertiesForKeys: [.isDirectoryKey],
-                options: [.skipsHiddenFiles]
-            )
-
-            let subfolderNames = contents
-                .filter { url in
-                    (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
-                }
-                .map(\.lastPathComponent)
-                .sorted()
-
-            subfolders[folder] = subfolderNames
-        } catch {
-            subfolders[folder] = []
-        }
+    // TODOWDB: GENERATED: playAll
+    func playAll(in folder: String) async {
+        let urls = tracks(for: folder)
+        guard !urls.isEmpty else { return }
+        await startPlayback(with: urls, shuffle: false)
     }
 
-    func subfolders(for folder: String) -> [String] {
-        subfolders[folder] ?? []
+    // TODOWDB: GENERATED: shuffleAll
+    func shuffleAll(in folder: String) async {
+        let urls = tracks(for: folder)
+        guard !urls.isEmpty else { return }
+        await startPlayback(with: urls, shuffle: true)
+    }
+
+    // TODOWDB: GENERATED: play single track
+    func play(trackAt url: URL) async {
+        await startPlayback(with: [url], shuffle: false)
+    }
+
+    // TODOWDB: GENERATED: startPlayback
+    private func startPlayback(with urls: [URL], shuffle: Bool) async {
+        let tracks = await trackFactory.loadTracks(from: urls)
+        let orderedTracks = shuffle ? tracks.shuffled() : tracks
+        guard !orderedTracks.isEmpty else { return }
+
+        await onStartPlayback?(orderedTracks, shuffle)
     }
 }
