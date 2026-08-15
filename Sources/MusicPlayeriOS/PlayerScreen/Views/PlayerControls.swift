@@ -18,6 +18,7 @@ struct PlayerControls: View {
     private static let errorPlaceholderTotal: TimeInterval = 1
 
     let trackName: String
+    let fileName: String
     let title: String?
     let author: String?
     let game: String?
@@ -35,7 +36,7 @@ struct PlayerControls: View {
 
     var body: some View {
         VStack(spacing: PlayerStyles.interSectionSpacing) {
-            trackNameSection
+            trackFileNameSection
             metadataSection
             progressSection
 
@@ -131,8 +132,8 @@ struct PlayerControls: View {
                 ))
     }
 
-    private var trackNameSection: some View {
-        Text(trackName)
+    private var trackFileNameSection: some View {
+        Text(fileName)
             .font(.caption.monospaced())
             .foregroundStyle(.secondary)
     }

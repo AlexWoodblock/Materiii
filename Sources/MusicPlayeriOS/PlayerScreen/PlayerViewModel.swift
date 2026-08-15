@@ -29,6 +29,7 @@ final class PlayerViewModel {
     private(set) var totalSeconds: TimeInterval = 0
     private(set) var error: String?
     private(set) var trackName: String = ""
+    private(set) var fileName: String = ""
     private(set) var isLooping: Bool
     private(set) var hasLoadError: Bool = false
     private(set) var frequencyBuckets: [Float32] = .init(repeating: 0, count: 0)
@@ -125,6 +126,7 @@ final class PlayerViewModel {
 
         error = nil
         trackName = track.title
+        fileName = track.url.lastPathComponent
 
         activeLoadTask = Task { [weak self] in
             guard let self else { return }

@@ -42,6 +42,7 @@ struct PlayerView: View {
 
                     PlayerControls(
                         trackName: viewModel.trackName,
+                        fileName: viewModel.fileName,
                         title: viewModel.metadata?.title,
                         author: viewModel.metadata?.author,
                         game: viewModel.metadata?.game,

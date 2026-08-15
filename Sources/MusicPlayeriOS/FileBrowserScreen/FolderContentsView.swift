@@ -1,7 +1,6 @@
 import Core
 import SwiftUI
 
-// TODOWDB: remove dumbass one-liners
 struct FolderContentsView: View {
     let viewModel: FileBrowserViewModel
     let folderName: String

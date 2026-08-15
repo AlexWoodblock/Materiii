@@ -5,7 +5,6 @@ import Observation
 
 // TODOWDB: add search
 // TODOWDB: when clicking on a file, whole folder should play starting from that file
-// TODOWDB: remove extra name from player screen in gray font
 @Observable
 final class FileBrowserViewModel {
     private let metadataCache: MetadataCache
