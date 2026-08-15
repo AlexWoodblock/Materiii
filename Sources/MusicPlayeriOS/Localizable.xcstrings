@@ -136,6 +136,30 @@
         }
       }
     },
+    "filebrowser.search.noResults" : {
+      "comment" : "Message shown when search yields no results in file browser",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results"
+          }
+        }
+      }
+    },
+    "filebrowser.search.noResultsDescription" : {
+      "comment" : "Description shown when search yields no results in file browser",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try a different search term."
+          }
+        }
+      }
+    },
     "filebrowser.shuffleAll" : {
       "comment" : "Button to shuffle all tracks in a folder",
       "extractionState" : "manual",

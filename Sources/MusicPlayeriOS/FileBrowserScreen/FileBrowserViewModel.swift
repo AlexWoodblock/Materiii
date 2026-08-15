@@ -3,7 +3,6 @@ import Foundation
 import MetadataDB
 import Observation
 
-// TODOWDB: add search
 @Observable
 final class FileBrowserViewModel {
     private let metadataCache: MetadataCache
@@ -22,8 +21,10 @@ final class FileBrowserViewModel {
     }
 
     func loadFolders() async {
-        isLoading = true
-        errorMessage = nil
+        await MainActor.run {
+            isLoading = true
+            errorMessage = nil
+        }
 
         do {
             let musicDir = try FileManager.default.url(
@@ -40,18 +41,26 @@ final class FileBrowserViewModel {
                 options: [.skipsHiddenFiles]
             )
 
-            folders = contents
+            let loadedFolders = contents
                 .filter { url in
                     (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
                 }
                 .map(\.lastPathComponent)
                 .sorted()
+
+            await MainActor.run {
+                folders = loadedFolders
+            }
         } catch {
-            errorMessage = error.localizedDescription
-            folders = []
+            await MainActor.run {
+                errorMessage = error.localizedDescription
+                folders = []
+            }
         }
 
-        isLoading = false
+        await MainActor.run {
+            isLoading = false
+        }
     }
 
     func loadTracks(in folder: String) async {
@@ -77,7 +86,9 @@ final class FileBrowserViewModel {
                 .filter { SystemTypeResolver.isSupportFile(byPath: $0.path) }
                 .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
-            tracks[folder] = fileURLs
+            await MainActor.run {
+                tracks[folder] = fileURLs
+            }
 
             if !fileURLs.isEmpty {
                 var metadata: [URL: MusicMetadata] = [:]
@@ -98,13 +109,19 @@ final class FileBrowserViewModel {
                         metadata[url] = meta
                     }
                 }
-                trackMetadata[folder] = metadata
+                await MainActor.run {
+                    trackMetadata[folder] = metadata
+                }
             } else {
-                trackMetadata[folder] = [:]
+                await MainActor.run {
+                    trackMetadata[folder] = [:]
+                }
             }
         } catch {
-            tracks[folder] = []
-            trackMetadata[folder] = [:]
+            await MainActor.run {
+                tracks[folder] = []
+                trackMetadata[folder] = [:]
+            }
         }
     }
 

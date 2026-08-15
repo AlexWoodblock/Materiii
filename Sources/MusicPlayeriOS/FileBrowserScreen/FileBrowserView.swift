@@ -2,8 +2,10 @@ import Core
 import MetadataDB
 import SwiftUI
 
+// TODODWB: fix it hanging first time after launch
 struct FileBrowserView: View {
     @State private var viewModel: FileBrowserViewModel
+    @State private var searchText = ""
     let onDismiss: () -> Void
 
     init(
@@ -16,6 +18,12 @@ struct FileBrowserView: View {
         vm.onStartPlayback = onStartPlayback
         _viewModel = State(initialValue: vm)
         self.onDismiss = onDismiss
+    }
+
+    private var filteredFolders: [String] {
+        let folders = viewModel.folders
+        guard !searchText.isEmpty else { return folders }
+        return folders.filter { $0.localizedCaseInsensitiveContains(searchText) }
     }
 
     var body: some View {
@@ -35,8 +43,14 @@ struct FileBrowserView: View {
                         systemImage: SystemImages.musicNoteList,
                         description: Text(String(localized: "filebrowser.emptyDescription"))
                     )
+                } else if filteredFolders.isEmpty {
+                    ContentUnavailableView(
+                        String(localized: "filebrowser.search.noResults"),
+                        systemImage: SystemImages.magnifyingglass,
+                        description: Text(String(localized: "filebrowser.search.noResultsDescription"))
+                    )
                 } else {
-                    List(viewModel.folders, id: \.self) { folder in
+                    List(filteredFolders, id: \.self) { folder in
                         NavigationLink(value: folder) {
                             HStack {
                                 Image(systemName: SystemImages.musicNoteList)
@@ -59,6 +73,7 @@ struct FileBrowserView: View {
             .listStyle(.plain)
             .navigationTitle(String(localized: "filebrowser.title"))
             .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

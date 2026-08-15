@@ -6,6 +6,28 @@ struct FolderContentsView: View {
     let folderName: String
     let onDismiss: () -> Void
 
+    @State private var searchText = ""
+
+    private var filteredTrackURLs: [URL] {
+        let trackURLs = viewModel.tracks(for: folderName)
+        guard !searchText.isEmpty else { return trackURLs }
+        let metadata = viewModel.metadata(for: folderName)
+        return trackURLs.filter { url in
+            if url.lastPathComponent.localizedCaseInsensitiveContains(searchText) {
+                return true
+            }
+            if let meta = metadata[url] {
+                if let title = meta.title, title.localizedCaseInsensitiveContains(searchText) {
+                    return true
+                }
+                if let author = meta.author, author.localizedCaseInsensitiveContains(searchText) {
+                    return true
+                }
+            }
+            return false
+        }
+    }
+
     var body: some View {
         let trackURLs = viewModel.tracks(for: folderName)
 
@@ -15,6 +37,12 @@ struct FolderContentsView: View {
                     String(localized: "filebrowser.emptyFolder"),
                     systemImage: SystemImages.musicNote,
                     description: Text(String(localized: "filebrowser.emptyFolderDescription"))
+                )
+            } else if filteredTrackURLs.isEmpty {
+                ContentUnavailableView(
+                    String(localized: "filebrowser.search.noResults"),
+                    systemImage: SystemImages.magnifyingglass,
+                    description: Text(String(localized: "filebrowser.search.noResultsDescription"))
                 )
             } else {
                 List {
@@ -38,7 +66,7 @@ struct FolderContentsView: View {
                     }
                     .buttonStyle(.plain)
 
-                    ForEach(trackURLs, id: \.self) { url in
+                    ForEach(filteredTrackURLs, id: \.self) { url in
                         let meta = viewModel.metadata(for: folderName)[url]
                         Button {
                             Task { await viewModel.play(trackAt: url, in: folderName)
@@ -66,6 +94,7 @@ struct FolderContentsView: View {
             }
         }
         .navigationTitle(folderName)
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
         .task {
             await viewModel.loadTracks(in: folderName)
         }
