@@ -67,20 +67,6 @@ final class PlayerViewModel {
         }
 
         // TODOWDB: read latest state from disk (track / folder), and try to replay from there, and fall back to not playing state if it fails
-
-        // TODOWDB: remove
-        var tracks: [QueueTrack]
-        do {
-            tracks = try await trackFactory.loadTracks(fromFolderNamed: "test_import")
-        } catch {
-            Self.logger.debug("Failed to load tracks from test_import: \(error)")
-            return
-        }
-
-        guard let firstTrack = tracks.first else { return }
-
-        queueViewModel.setInitialTracks(tracks)
-        await load(track: firstTrack)
     }
 
     func next() async {

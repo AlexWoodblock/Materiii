@@ -135,21 +135,18 @@ final class FileBrowserViewModel {
 
     // MARK: - Playback
 
-    // TODOWDB: GENERATED: playAll
     func playAll(in folder: String) async {
         let urls = tracks(for: folder)
         guard !urls.isEmpty else { return }
         await startPlayback(with: urls, shuffle: false, startIndex: 0)
     }
 
-    // TODOWDB: GENERATED: shuffleAll
     func shuffleAll(in folder: String) async {
         let urls = tracks(for: folder)
         guard !urls.isEmpty else { return }
         await startPlayback(with: urls, shuffle: true, startIndex: 0)
     }
 
-    // TODOWDB: GENERATED: play single track
     func play(trackAt url: URL, in folder: String) async {
         let folderURLs = tracks(for: folder)
         guard let startIndex = folderURLs.firstIndex(of: url) else {
@@ -159,7 +156,6 @@ final class FileBrowserViewModel {
         await startPlayback(with: folderURLs, shuffle: false, startIndex: startIndex)
     }
 
-    // TODOWDB: GENERATED: startPlayback
     private func startPlayback(with urls: [URL], shuffle: Bool, startIndex: Int) async {
         let tracks = await trackFactory.loadTracks(from: urls)
         let orderedTracks = shuffle ? tracks.shuffled() : tracks
