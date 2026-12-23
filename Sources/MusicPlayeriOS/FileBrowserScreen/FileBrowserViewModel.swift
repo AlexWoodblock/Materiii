@@ -72,7 +72,7 @@ final class FileBrowserViewModel {
                 .filter { url in
                     (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
                 }
-                .filter { SystemTypeResolver.isSupportFile(byPath: $0.path) }
+                .filter { SystemTypeResolver.resolve(byPath: $0.path) != nil }
                 .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
             await MainActor.run {

@@ -23,7 +23,8 @@ public enum SystemTypeResolver {
     public static let supportExtensions: Set<String> = ["psflib"]
 
     public static func isSupportFile(byPath path: String) -> Bool {
-        resolve(byPath: path) != nil
+        let ext = (path as NSString).pathExtension.lowercased()
+        return supportExtensions.contains(ext)
     }
 
     public static func resolve(byPath path: String) -> MusicFormat? {
