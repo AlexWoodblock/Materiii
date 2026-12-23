@@ -98,8 +98,9 @@ final class FileBrowserViewModel {
                         metadata[url] = meta
                     }
                 }
+                let loadedMetadata = metadata
                 await MainActor.run {
-                    trackMetadata[folder] = metadata
+                    trackMetadata[folder] = loadedMetadata
                 }
             } else {
                 await MainActor.run {

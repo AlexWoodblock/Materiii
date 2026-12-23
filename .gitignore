@@ -40,7 +40,8 @@ Packages/*/.swiftpm/
 # XcodeGen generated files
 *.xcodeproj
 *.xcworkspace
-Supporting/
+Supporting/*
+!Supporting/Signing.xcconfig.example
 
 .build/
 

@@ -57,10 +57,14 @@ targets:
           if which swiftlint >/dev/null; then
             swiftlint --config "$SRCROOT/.swiftlint.yml"
           fi
+    configFiles:
+      Debug: Supporting/Signing.xcconfig
+      Release: Supporting/Signing.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.woodblockwithoutco.RetroPlayer
         INFOPLIST_FILE: Supporting/Info-iOS.plist
+        CODE_SIGN_STYLE: Automatic
       configs:
         Release:
           EXCLUDED_SOURCE_FILE_NAMES: "*.vgm *.spc *.nsf *.minipsf *.psflib"
