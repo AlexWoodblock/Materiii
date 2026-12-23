@@ -98,7 +98,8 @@ struct PlayerView: View {
                 trackFactory: viewModel.trackFactory,
                 metadataCache: metadataCache,
                 onDismiss: { showingFileBrowser = false },
-                onStartPlayback: { tracks, shuffle, startIndex in
+                onStartPlayback: { tracks, shuffle, startIndex, folderName in
+                    viewModel.setCurrentFolder(folderName)
                     viewModel.queueViewModel.setInitialTracks(tracks)
                     if shuffle {
                         viewModel.queueViewModel.setShuffleEnabled(true)

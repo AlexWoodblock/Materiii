@@ -9,8 +9,8 @@ enum QueueTrackFactoryError: Error {
 }
 
 class QueueTrackFactory {
-    private let metadataCache: MetadataCache
-    private let musicDirectory: URL
+    let metadataCache: MetadataCache
+    let musicDirectory: URL
 
     init(metadataCache: MetadataCache, musicDirectory: URL) {
         self.metadataCache = metadataCache

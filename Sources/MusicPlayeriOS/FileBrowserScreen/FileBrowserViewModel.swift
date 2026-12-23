@@ -13,7 +13,7 @@ final class FileBrowserViewModel {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
 
-    var onStartPlayback: (([QueueTrack], Bool, Int) async -> Void)?
+    var onStartPlayback: (([QueueTrack], Bool, Int, String) async -> Void)?
 
     init(metadataCache: MetadataCache, trackFactory: QueueTrackFactory) {
         self.metadataCache = metadataCache
@@ -138,29 +138,29 @@ final class FileBrowserViewModel {
     func playAll(in folder: String) async {
         let urls = tracks(for: folder)
         guard !urls.isEmpty else { return }
-        await startPlayback(with: urls, shuffle: false, startIndex: 0)
+        await startPlayback(with: urls, shuffle: false, startIndex: 0, folderName: folder)
     }
 
     func shuffleAll(in folder: String) async {
         let urls = tracks(for: folder)
         guard !urls.isEmpty else { return }
-        await startPlayback(with: urls, shuffle: true, startIndex: 0)
+        await startPlayback(with: urls, shuffle: true, startIndex: 0, folderName: folder)
     }
 
     func play(trackAt url: URL, in folder: String) async {
         let folderURLs = tracks(for: folder)
         guard let startIndex = folderURLs.firstIndex(of: url) else {
-            await startPlayback(with: [url], shuffle: false, startIndex: 0)
+            await startPlayback(with: [url], shuffle: false, startIndex: 0, folderName: folder)
             return
         }
-        await startPlayback(with: folderURLs, shuffle: false, startIndex: startIndex)
+        await startPlayback(with: folderURLs, shuffle: false, startIndex: startIndex, folderName: folder)
     }
 
-    private func startPlayback(with urls: [URL], shuffle: Bool, startIndex: Int) async {
+    private func startPlayback(with urls: [URL], shuffle: Bool, startIndex: Int, folderName: String) async {
         let tracks = await trackFactory.loadTracks(from: urls)
         let orderedTracks = shuffle ? tracks.shuffled() : tracks
         guard !orderedTracks.isEmpty else { return }
 
-        await onStartPlayback?(orderedTracks, shuffle, startIndex)
+        await onStartPlayback?(orderedTracks, shuffle, startIndex, folderName)
     }
 }

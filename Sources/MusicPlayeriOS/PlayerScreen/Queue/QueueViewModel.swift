@@ -9,6 +9,8 @@ final class QueueViewModel {
 
     var currentTrack: QueueTrack?
 
+    var onStateChange: (() -> Void)?
+
     var displayItems: [QueueDisplayItem] {
         let base = isShuffled ? shuffledTracks : originalTracks
         guard !base.isEmpty else { return [] }
@@ -54,10 +56,26 @@ final class QueueViewModel {
         if isShuffled {
             shuffledTracks.shuffle()
         }
+        onStateChange?()
     }
 
     func setShuffleEnabled(_ enabled: Bool) {
         isShuffled = enabled
+    }
+
+    var shuffledURLPaths: [String] {
+        shuffledTracks.map(\.url.path)
+    }
+
+    func restoreShuffledOrder(from paths: [String]) {
+        let pathToTrack = Dictionary(uniqueKeysWithValues: originalTracks.map { ($0.url.path, $0) })
+        shuffledTracks = paths.compactMap { pathToTrack[$0] }
+        if shuffledTracks.count == originalTracks.count {
+            isShuffled = true
+        } else {
+            shuffledTracks = originalTracks
+            isShuffled = false
+        }
     }
 
     func nextTrack() -> QueueTrack? {

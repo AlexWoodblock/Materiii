@@ -14,12 +14,11 @@ private struct BundledTrack {
 @Observable
 final class PlayerViewModel {
     private static let secondsInAttosecond = 1e-18
-    private static let loopingUserDefaultsKey = "isLooping"
     private static let frequencyPollingInterval: Duration = .milliseconds(16)
     private static let logger = Logger(label: "PlayerViewModel")
 
-    private let userDefaults: UserDefaults
     let trackFactory: QueueTrackFactory
+    let stateManager: PlaybackStateManager
 
     let queueViewModel: QueueViewModel
 
@@ -30,10 +29,11 @@ final class PlayerViewModel {
     private(set) var error: String?
     private(set) var trackName: String = ""
     private(set) var fileName: String = ""
-    private(set) var isLooping: Bool
+    private(set) var isLooping: Bool = true
     private(set) var hasLoadError: Bool = false
     private(set) var frequencyBuckets: [Float32] = .init(repeating: 0, count: 0)
     private(set) var canPlay: Bool = false
+    private(set) var currentFolderName: String?
 
     private var player: (any MusicPlayer)?
     private var stateTask: Task<Void, Never>?
@@ -42,12 +42,13 @@ final class PlayerViewModel {
     private var frequencyTask: Task<Void, Never>?
     private var activeLoadTask: Task<Void, Never>?
 
-    init(userDefaults: UserDefaults = .standard, trackFactory: QueueTrackFactory) {
-        self.userDefaults = userDefaults
+    init(trackFactory: QueueTrackFactory, stateManager: PlaybackStateManager) {
         self.trackFactory = trackFactory
-        isLooping = userDefaults.bool(forKey: Self.loopingUserDefaultsKey)
-
+        self.stateManager = stateManager
         queueViewModel = QueueViewModel()
+        queueViewModel.onStateChange = { [weak self] in
+            self?.saveState()
+        }
     }
 
     deinit {
@@ -58,6 +59,10 @@ final class PlayerViewModel {
         activeLoadTask?.cancel()
     }
 
+    func setCurrentFolder(_ folderName: String) {
+        currentFolderName = folderName
+    }
+
     func loadInitial() async {
         guard queueViewModel.originalTracks.isEmpty else {
             guard let track = queueViewModel.originalTracks.first else { return }
@@ -66,7 +71,88 @@ final class PlayerViewModel {
             return
         }
 
-        // TODOWDB: read latest state from disk (track / folder), and try to replay from there, and fall back to not playing state if it fails
+        let savedState = await stateManager.load()
+        guard let savedState else { return }
+
+        let folderURL = trackFactory.musicDirectory.appendingPathComponent(savedState.folderName, isDirectory: true)
+        guard FileManager.default.fileExists(atPath: folderURL.path) else {
+            Self.logger.error("Saved folder no longer exists", metadata: [
+                "folder": .string(savedState.folderName),
+            ])
+            await stateManager.clear()
+            return
+        }
+
+        let fileURL = URL(fileURLWithPath: savedState.fileURLPath)
+        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            Self.logger.error("Saved file no longer exists", metadata: [
+                "file": .string(savedState.fileURLPath),
+            ])
+            await stateManager.clear()
+            return
+        }
+
+        do {
+            let tracks = try await trackFactory.loadTracks(fromFolderNamed: savedState.folderName)
+
+            if savedState.isShuffled {
+                let savedPaths = Set(savedState.shuffledURLPaths)
+                let folderPaths = Set(tracks.map(\.url.path))
+                guard savedPaths == folderPaths else {
+                    Self.logger.error("Shuffle order mismatch: folder files changed since last save")
+                    await stateManager.clear()
+                    return
+                }
+            }
+
+            currentFolderName = savedState.folderName
+            queueViewModel.setInitialTracks(tracks)
+
+            if savedState.isShuffled {
+                queueViewModel.restoreShuffledOrder(from: savedState.shuffledURLPaths)
+            }
+
+            guard let restoredTrack = queueViewModel.originalTracks
+                .first(where: { $0.url.path == savedState.fileURLPath })
+            else {
+                Self.logger.error("Saved track not found in folder tracks")
+                await stateManager.clear()
+                return
+            }
+
+            queueViewModel.currentTrack = restoredTrack
+
+            if savedState.isLooping {
+                isLooping = true
+            }
+
+            await load(track: restoredTrack)
+        } catch {
+            Self.logger.error("Failed to restore playback state", metadata: [
+                "error": .string(error.localizedDescription),
+            ])
+            await stateManager.clear()
+        }
+    }
+
+    private func saveState() {
+        guard let folderName = currentFolderName, let track = queueViewModel.currentTrack else { return }
+
+        let shuffledPaths: [String] = if queueViewModel.isShuffled {
+            queueViewModel.shuffledURLPaths
+        } else {
+            []
+        }
+
+        Task {
+            await stateManager.save(
+                folderName: folderName,
+                fileURLPath: track.url.path,
+                isLooping: isLooping,
+                isShuffled: queueViewModel.isShuffled,
+                shuffledURLPaths: shuffledPaths
+            )
+        }
     }
 
     func next() async {
@@ -147,6 +233,7 @@ final class PlayerViewModel {
                 optionsTask = Task { [weak self] in
                     for await options in player.options {
                         self?.isLooping = options.contains(.looping)
+                        self?.saveState()
                     }
                 }
 
@@ -161,6 +248,8 @@ final class PlayerViewModel {
                 let savedOptions: MusicPlayerOptions = isLooping ? [.looping] : []
                 try await player.set(options: savedOptions)
                 try await player.play()
+
+                saveState()
             } catch {
                 hasLoadError = true
                 frequencyBuckets = .init(repeating: 0, count: 0)
@@ -194,7 +283,7 @@ final class PlayerViewModel {
         let newOptions: MusicPlayerOptions = isLooping ? [] : [.looping]
         do {
             try await player.set(options: newOptions)
-            userDefaults.set(!isLooping, forKey: Self.loopingUserDefaultsKey)
+            // isLooping updates via the options stream; saveState will be called from there
             error = nil
         } catch {
             self.error = error.localizedDescription

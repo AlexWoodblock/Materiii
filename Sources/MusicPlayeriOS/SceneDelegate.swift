@@ -41,11 +41,22 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 fatalError("Failed to create persistent container")
             }
 
+            let playbackStateContainer: ModelContainer
+            do {
+                playbackStateContainer = try ModelContainer(for: PlaybackStateModel.self)
+            } catch {
+                Self.logger.error("Failed to create playback state container", metadata: [
+                    "error": .string(error.localizedDescription),
+                ])
+                fatalError("Failed to create playback state container")
+            }
+
             let cache = MetadataCache(resolver: MusicPlayerMetadataResolver(), modelContainer: container)
             let trackFactory = QueueTrackFactory(metadataCache: cache, musicDirectory: musicDirectory)
             let importer = Importer(metadataCache: cache, musicDirectory: musicDirectory)
             let importViewModel = ImportViewModel(importer: importer)
-            let playerViewModel = PlayerViewModel(trackFactory: trackFactory)
+            let stateManager = PlaybackStateManager(modelContainer: playbackStateContainer)
+            let playerViewModel = PlayerViewModel(trackFactory: trackFactory, stateManager: stateManager)
 
             window.rootViewController = UIHostingController(
                 rootView: PlayerView(viewModel: playerViewModel, metadataCache: cache)
