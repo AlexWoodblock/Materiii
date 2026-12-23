@@ -247,14 +247,14 @@ final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
         var trackInfo: UnsafeMutablePointer<gme_info_t>?
         if gme_track_info(emulator, &trackInfo, Int32(trackIndex)) != nil {
             return TrackInfo(
-                metadata: MusicMetadata(title: nil, author: nil, game: nil, duration: nil),
+                metadata: MusicMetadata(title: nil, author: nil, game: nil, system: nil, duration: nil),
                 totalFrames: nil
             )
         }
 
         guard let trackInfo else {
             return TrackInfo(
-                metadata: MusicMetadata(title: nil, author: nil, game: nil, duration: nil),
+                metadata: MusicMetadata(title: nil, author: nil, game: nil, system: nil, duration: nil),
                 totalFrames: nil
             )
         }
@@ -274,6 +274,7 @@ final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
                 title: Self.metadataString(from: trackInfo.pointee.song),
                 author: Self.metadataString(from: trackInfo.pointee.author),
                 game: Self.metadataString(from: trackInfo.pointee.game),
+                system: Self.metadataString(from: trackInfo.pointee.system),
                 duration: duration
             ),
             totalFrames: totalFrames

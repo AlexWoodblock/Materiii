@@ -48,6 +48,7 @@ struct PlayerView: View {
                         title: viewModel.metadata?.title,
                         author: viewModel.metadata?.author,
                         game: viewModel.metadata?.game,
+                        system: viewModel.metadata?.system,
                         hasLoadError: viewModel.hasLoadError,
                         isPlaying: viewModel.playbackState == .playing,
                         isLooping: viewModel.isLooping,

@@ -49,7 +49,13 @@ class QueueTrackFactory {
             : musicFiles
 
         return sorted.map { url in
-            let metadata = metadataByURL[url] ?? MusicMetadata(title: nil, author: nil, game: nil, duration: nil)
+            let metadata = metadataByURL[url] ?? MusicMetadata(
+                title: nil,
+                author: nil,
+                game: nil,
+                system: nil,
+                duration: nil
+            )
             return QueueTrack(
                 url: url,
                 title: metadata.title ?? url.deletingPathExtension().lastPathComponent,
@@ -62,7 +68,13 @@ class QueueTrackFactory {
         guard !urls.isEmpty else { return [] }
         let metadataByURL = await (try? metadataCache.getMetadata(for: urls)) ?? [:]
         return urls.map { url in
-            let metadata = metadataByURL[url] ?? MusicMetadata(title: nil, author: nil, game: nil, duration: nil)
+            let metadata = metadataByURL[url] ?? MusicMetadata(
+                title: nil,
+                author: nil,
+                game: nil,
+                system: nil,
+                duration: nil
+            )
             return QueueTrack(
                 url: url,
                 title: metadata.title ?? url.deletingPathExtension().lastPathComponent,

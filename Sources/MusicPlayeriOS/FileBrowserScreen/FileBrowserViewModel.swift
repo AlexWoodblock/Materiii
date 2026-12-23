@@ -93,6 +93,7 @@ final class FileBrowserViewModel {
                                 title: url.deletingPathExtension().lastPathComponent,
                                 author: nil,
                                 game: nil,
+                                system: nil,
                                 duration: nil
                             ))
                         }

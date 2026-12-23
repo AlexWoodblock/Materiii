@@ -140,6 +140,7 @@ public actor MetadataCache {
                     title: url.deletingPathExtension().lastPathComponent,
                     author: String(localized: .metadataUnknown),
                     game: nil,
+                    system: nil,
                     duration: nil
                 )
             }
@@ -169,6 +170,7 @@ public actor MetadataCache {
             record.title = metadata.title
             record.author = metadata.author
             record.game = metadata.game
+            record.system = metadata.system
             record.creationTime = Date()
             record.durationSeconds = metadata.duration?.secondsValue
             context.insert(record)
@@ -200,6 +202,7 @@ public actor MetadataCache {
             title: record.title,
             author: record.author,
             game: record.game,
+            system: record.system,
             duration: record.durationSeconds.map { Duration.seconds($0) }
         )
     }
@@ -219,6 +222,7 @@ public actor MetadataCache {
                 title: record.title,
                 author: record.author,
                 game: record.game,
+                system: record.system,
                 duration: record.durationSeconds.map { Duration.seconds($0) }
             )
         }
@@ -231,6 +235,7 @@ public actor MetadataCache {
         record.title = metadata.title
         record.author = metadata.author
         record.game = metadata.game
+        record.system = metadata.system
         record.creationTime = Date()
         record.durationSeconds = metadata.duration?.secondsValue
         context.insert(record)

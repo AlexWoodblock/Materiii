@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 public enum MetadataModelContainer {
-    private static let storeFileName = "MetadataDB.sqlite"
+    private static let storeFileName = "MetadataDB-v2.sqlite"
     private static let storeDirectoryName = "MetadataDB"
 
     public static func make() throws -> ModelContainer {

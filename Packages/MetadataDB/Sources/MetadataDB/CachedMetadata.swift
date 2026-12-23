@@ -10,6 +10,7 @@ final class CachedMetadata {
     var title: String?
     var author: String?
     var game: String?
+    var system: String?
     var durationSeconds: Double?
     var creationTime: Date
 
@@ -18,6 +19,7 @@ final class CachedMetadata {
         title: String? = nil,
         author: String? = nil,
         game: String? = nil,
+        system: String? = nil,
         durationSeconds: Double? = nil,
         creationTime: Date = Date()
     ) {
@@ -25,6 +27,7 @@ final class CachedMetadata {
         self.title = title
         self.author = author
         self.game = game
+        self.system = system
         self.durationSeconds = durationSeconds
         self.creationTime = creationTime
     }

@@ -42,6 +42,12 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
     static let outputChannelCount: Int64 = 2
     static let sampleRate: Int32 = 44100
 
+    private static let psfExtension = "psf"
+    private static let minipsfExtension = "minipsf"
+    private static let psf2Extension = "psf2"
+    private static let playStationSystemName = "PlayStation"
+    private static let playStation2SystemName = "PlayStation 2"
+
     private struct Section {
         let data: Data
     }
@@ -67,7 +73,7 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
 
         let fileData = try Data(contentsOf: path)
         let tags = Self.parseTags(from: fileData)
-        metadata = Self.makeMetadata(from: tags)
+        metadata = Self.makeMetadata(from: tags, path: path)
 
         if fileData.count >= 4, fileData.prefix(4) == Data([0x50, 0x53, 0x46, 0x02]) {
             throw PsfError.psf2NotSupported
@@ -380,16 +386,40 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         return tags
     }
 
-    private static func makeMetadata(from tags: [String: String]) -> MusicMetadata {
+    private static func makeMetadata(from tags: [String: String], path: URL) -> MusicMetadata {
         let title = tags["title"] ?? tags["_title"]
         let author = tags["artist"] ?? tags["_artist"] ?? tags["author"] ?? tags["_author"]
         let game = tags["game"] ?? tags["_game"]
+        let systemTag = tags["system"] ?? tags["_system"]
+        let system: String? = if let systemTag, !systemTag.isEmpty {
+            systemTag
+        } else {
+            Self.fallbackSystemName(for: path)
+        }
         let duration: Duration? = if let ms = Self.parseLength(tags["_length"] ?? tags["length"]) {
             Duration.milliseconds(Int64(ms))
         } else {
             nil
         }
-        return MusicMetadata(title: title, author: author, game: game, duration: duration)
+        return MusicMetadata(
+            title: title,
+            author: author,
+            game: game,
+            system: system,
+            duration: duration
+        )
+    }
+
+    private static func fallbackSystemName(for path: URL) -> String? {
+        switch path.pathExtension.lowercased() {
+        case psfExtension,
+             minipsfExtension:
+            playStationSystemName
+        case psf2Extension:
+            playStation2SystemName
+        default:
+            nil
+        }
     }
 
     private static func parseLength(_ string: String?) -> Double? {

@@ -279,6 +279,7 @@ final class PlayerViewModel {
                 title: track.title,
                 author: String(localized: .metadataUnknown),
                 game: String(localized: .metadataUnknown),
+                system: String(localized: .metadataUnknown),
                 duration: nil
             )
             return
@@ -346,6 +347,7 @@ final class PlayerViewModel {
                     title: track.title,
                     author: String(localized: .metadataUnknown),
                     game: String(localized: .metadataUnknown),
+                    system: String(localized: .metadataUnknown),
                     duration: nil
                 )
                 self.error = error.localizedDescription
