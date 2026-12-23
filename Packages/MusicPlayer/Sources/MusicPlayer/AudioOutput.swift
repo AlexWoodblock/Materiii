@@ -76,7 +76,12 @@ final class AudioOutput: @unchecked Sendable {
 
         try AudioSessionHelper.activatePlaybackSession()
         try engine.start()
-        AudioSessionHelper.publish(metadata: decoder.metadata)
+        Task { @MainActor in
+            await AudioSessionHelper.publish(
+                metadata: decoder.metadata,
+                fileExtension: decoder.path.pathExtension
+            )
+        }
     }
 
     func pause() {

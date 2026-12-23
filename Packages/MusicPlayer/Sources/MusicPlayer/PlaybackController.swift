@@ -178,7 +178,9 @@ actor PlaybackController {
         let rawDuration = decoder.currentPlaybackDuration()
         let duration = normalizedDuration(rawDuration)
         currentDuration = duration
-        AudioSessionHelper.updateElapsedTime(duration)
+        Task { @MainActor in
+            AudioSessionHelper.updateElapsedTime(duration)
+        }
         playbackDurationContinuation.yield(duration)
     }
 

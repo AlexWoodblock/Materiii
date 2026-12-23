@@ -2,6 +2,7 @@ import AVFoundation
 import Core
 
 protocol AudioDecoder: AnyObject, Sendable {
+    var path: URL { get }
     var metadata: MusicMetadata { get }
     var sampleRate: Int32 { get }
 

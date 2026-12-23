@@ -1,6 +1,9 @@
 import AVFoundation
 import Core
 
+#if canImport(UIKit)
+import UIKit
+#endif
 #if os(iOS) || os(tvOS)
 import MediaPlayer
 #endif
@@ -9,7 +12,7 @@ public enum NowPlayingInfo {
     public static func clear() {
         #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
         Task { @MainActor in
-            MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+            AudioSessionHelper.clear()
         }
         #endif
     }
@@ -29,8 +32,9 @@ public enum NowPlayingInfo {
     }
 }
 
+@MainActor
 enum AudioSessionHelper {
-    static func activatePlaybackSession() throws {
+    nonisolated static func activatePlaybackSession() throws {
         #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playback, mode: .default)
@@ -38,44 +42,59 @@ enum AudioSessionHelper {
         #endif
     }
 
-    static func publish(metadata: MusicMetadata) {
+    static func clear() {
         #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
-        Task { @MainActor in
-            var nowPlayingInfo = [String: Any]()
-
-            if let title = metadata.title {
-                nowPlayingInfo[MPMediaItemPropertyTitle] = title
-            }
-            if let author = metadata.author {
-                nowPlayingInfo[MPMediaItemPropertyArtist] = author
-            }
-            if let game = metadata.game {
-                nowPlayingInfo[MPMediaItemPropertyAlbumTitle] = game
-            }
-            if let duration = metadata.duration {
-                let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * 1e-18
-                nowPlayingInfo[MPMediaItemPropertyPlaybackDuration] = seconds
-            }
-
-            nowPlayingInfo[MPNowPlayingInfoPropertyPlaybackRate] = 1.0
-
-            MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
-        }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         #endif
+    }
+
+    static func publish(metadata: MusicMetadata, fileExtension: String) async {
+        #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
+        let artworkData = await NowPlayingArtworkProvider.shared.artworkData(
+            forExtension: fileExtension
+        )
+
+        var nowPlayingInfo = [String: Any]()
+
+        if let title = metadata.title {
+            nowPlayingInfo[MPMediaItemPropertyTitle] = title
+        }
+        if let author = metadata.author {
+            nowPlayingInfo[MPMediaItemPropertyArtist] = author
+        }
+        if let game = metadata.game {
+            nowPlayingInfo[MPMediaItemPropertyAlbumTitle] = game
+        }
+        if let duration = metadata.duration {
+            let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * 1e-18
+            nowPlayingInfo[MPMediaItemPropertyPlaybackDuration] = seconds
+        }
+        if let artworkData, let artworkImage = UIImage(data: artworkData) {
+            nowPlayingInfo[MPMediaItemPropertyArtwork] = makeArtwork(from: artworkImage)
+        }
+
+        nowPlayingInfo[MPNowPlayingInfoPropertyPlaybackRate] = 1.0
+
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
+        #endif
+    }
+
+    private nonisolated static func makeArtwork(from image: UIImage) -> MPMediaItemArtwork {
+        MPMediaItemArtwork(boundsSize: image.size) { _ in
+            image
+        }
     }
 
     static func updateElapsedTime(_ duration: Duration) {
         #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
-        Task { @MainActor in
-            let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * 1e-18
-            var nowPlayingInfo = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
-            nowPlayingInfo[MPNowPlayingInfoPropertyElapsedPlaybackTime] = seconds
-            MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
-        }
+        let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * 1e-18
+        var nowPlayingInfo = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
+        nowPlayingInfo[MPNowPlayingInfoPropertyElapsedPlaybackTime] = seconds
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
         #endif
     }
 
-    static func setupRemoteCommands(
+    nonisolated static func setupRemoteCommands(
         play: (@MainActor @Sendable () -> Void)? = nil,
         pause: (@MainActor @Sendable () -> Void)? = nil,
         nextTrack: (@MainActor @Sendable () -> Void)? = nil,
