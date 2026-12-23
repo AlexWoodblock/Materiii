@@ -85,6 +85,7 @@ targets:
         BGTaskSchedulerPermittedIdentifiers:
           - com.woodblockwithoutco.RetroPlayer.reindex
         UIBackgroundModes:
+          - audio
           - processing
         UIApplicationSupportsMultipleScenes: false
         UIApplicationSceneManifest:

@@ -61,14 +61,6 @@ actor PlaybackController {
         }
 
         try audioOutput.start()
-        AudioSessionHelper.setupRemoteCommands(
-            play: { [weak self] in
-                Task { try? await self?.play() }
-            },
-            pause: { [weak self] in
-                Task { await self?.pause() }
-            }
-        )
         updateState(.playing)
         startEndMonitorIfNeeded()
         startDurationMonitor()

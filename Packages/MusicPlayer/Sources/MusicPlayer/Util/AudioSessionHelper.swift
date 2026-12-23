@@ -13,6 +13,20 @@ public enum NowPlayingInfo {
         }
         #endif
     }
+
+    public static func configureRemoteCommands(
+        play: (@MainActor @Sendable () -> Void)? = nil,
+        pause: (@MainActor @Sendable () -> Void)? = nil,
+        next: (@MainActor @Sendable () -> Void)? = nil,
+        previous: (@MainActor @Sendable () -> Void)? = nil
+    ) {
+        AudioSessionHelper.setupRemoteCommands(
+            play: play,
+            pause: pause,
+            nextTrack: next,
+            previousTrack: previous
+        )
+    }
 }
 
 enum AudioSessionHelper {
@@ -83,6 +97,8 @@ enum AudioSessionHelper {
                 }
                 return .success
             }
+        } else {
+            center.playCommand.isEnabled = false
         }
 
         if let pause {
@@ -93,6 +109,8 @@ enum AudioSessionHelper {
                 }
                 return .success
             }
+        } else {
+            center.pauseCommand.isEnabled = false
         }
 
         if let nextTrack {
@@ -103,6 +121,8 @@ enum AudioSessionHelper {
                 }
                 return .success
             }
+        } else {
+            center.nextTrackCommand.isEnabled = false
         }
 
         if let previousTrack {
@@ -113,6 +133,8 @@ enum AudioSessionHelper {
                 }
                 return .success
             }
+        } else {
+            center.previousTrackCommand.isEnabled = false
         }
         #endif
     }

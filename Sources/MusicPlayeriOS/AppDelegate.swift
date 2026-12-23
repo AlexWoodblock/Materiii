@@ -6,7 +6,6 @@ import UIKit
 // TODOWDB: add schematic system images
 // TODOWDB: generate the icon for the app
 // TODOWDB: add the proper name
-// TODOWDB: fix the bug where remote controls do not work
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG
