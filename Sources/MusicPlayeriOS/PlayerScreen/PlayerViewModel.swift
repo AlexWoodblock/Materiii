@@ -187,6 +187,45 @@ final class PlayerViewModel {
         await load(track: track)
     }
 
+    func removeTracks(_ urls: [URL]) async {
+        let wasCurrentRemoved = queueViewModel.removeTracks(with: urls)
+        guard wasCurrentRemoved else { return }
+
+        await stopPlayback()
+
+        guard let nextTrack = queueViewModel.currentTrack else {
+            currentFolderName = nil
+            await stateManager.clear()
+            return
+        }
+        await load(track: nextTrack, autoPlay: false)
+    }
+
+    private func stopPlayback() async {
+        activeLoadTask?.cancel()
+        stateTask?.cancel()
+        durationTask?.cancel()
+        optionsTask?.cancel()
+        frequencyTask?.cancel()
+
+        if let player {
+            await player.pause()
+        }
+        player = nil
+
+        playbackState = .paused
+        elapsedSeconds = 0
+        totalSeconds = 0
+        frequencyBuckets = .init(repeating: 0, count: 0)
+        metadata = nil
+        trackName = ""
+        fileName = ""
+        error = nil
+        hasLoadError = false
+        canPlay = false
+        NowPlayingInfo.clear()
+    }
+
     private func load(track: QueueTrack, autoPlay: Bool = true) async {
         canPlay = true
         hasLoadError = false

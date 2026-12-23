@@ -12,8 +12,10 @@ final class FileBrowserViewModel {
     private(set) var trackMetadata: [String: [URL: MusicMetadata]] = [:]
     private(set) var isLoading = false
     private(set) var errorMessage: String?
+    private(set) var operationErrorMessage: String?
 
     var onStartPlayback: (([QueueTrack], Bool, Int, String) async -> Void)?
+    var onTracksDeleted: (([URL]) async -> Void)?
 
     init(metadataCache: MetadataCache, trackFactory: QueueTrackFactory) {
         self.metadataCache = metadataCache
@@ -113,6 +115,68 @@ final class FileBrowserViewModel {
                 trackMetadata[folder] = [:]
             }
         }
+    }
+
+    func dismissOperationError() {
+        operationErrorMessage = nil
+    }
+
+    func deleteFolder(_ folder: String) async {
+        let folderURL = trackFactory.musicDirectory.appendingPathComponent(folder, isDirectory: true)
+        do {
+            let deletedURLs = try fileURLs(under: folderURL)
+            try await metadataCache.removeMetadata(for: deletedURLs)
+            try FileManager.default.removeItem(at: folderURL)
+
+            await MainActor.run {
+                folders.removeAll { $0 == folder }
+                tracks.removeValue(forKey: folder)
+                trackMetadata.removeValue(forKey: folder)
+                operationErrorMessage = nil
+            }
+            await onTracksDeleted?(deletedURLs)
+        } catch {
+            await MainActor.run {
+                operationErrorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    func deleteTrack(_ url: URL, in folder: String) async {
+        do {
+            try await metadataCache.removeMetadata(for: [url])
+            try FileManager.default.removeItem(at: url)
+
+            await MainActor.run {
+                tracks[folder]?.removeAll { $0 == url }
+                trackMetadata[folder]?[url] = nil
+                operationErrorMessage = nil
+            }
+            await onTracksDeleted?([url])
+        } catch {
+            await MainActor.run {
+                operationErrorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func fileURLs(under directory: URL) throws -> [URL] {
+        let keys: [URLResourceKey] = [.isRegularFileKey]
+        guard let enumerator = FileManager.default.enumerator(
+            at: directory,
+            includingPropertiesForKeys: keys,
+            options: [.skipsHiddenFiles]
+        ) else {
+            return []
+        }
+
+        var urls: [URL] = []
+        for case let url as URL in enumerator {
+            let isRegularFile = (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+            guard isRegularFile else { continue }
+            urls.append(url)
+        }
+        return urls
     }
 
     func tracks(for folder: String) -> [URL] {

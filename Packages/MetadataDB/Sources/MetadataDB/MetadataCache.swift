@@ -72,6 +72,23 @@ public actor MetadataCache {
         return indexedURLs
     }
 
+    public func removeMetadata(for urls: [URL]) throws {
+        let keys = Array(Set(urls.map { cacheKey(for: Self.normalizedURL($0)) }))
+        guard !keys.isEmpty else { return }
+
+        let context = makeContext()
+        let descriptor = FetchDescriptor<CachedMetadata>(
+            predicate: #Predicate { keys.contains($0.urlPath) }
+        )
+        let records = try context.fetch(descriptor)
+        guard !records.isEmpty else { return }
+
+        for record in records {
+            context.delete(record)
+        }
+        try context.save()
+    }
+
     public func getMetadata(at url: URL) async throws -> MusicMetadata {
         let normalized = Self.normalizedURL(url)
         let key = cacheKey(for: normalized)

@@ -14,4 +14,5 @@ public enum SystemImages {
     public static let xmark = "xmark"
     public static let exclamationmarkCircle = "exclamationmark.circle"
     public static let magnifyingglass = "magnifyingglass"
+    public static let trash = "trash"
 }

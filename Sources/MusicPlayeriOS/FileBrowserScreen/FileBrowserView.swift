@@ -12,10 +12,12 @@ struct FileBrowserView: View {
         trackFactory: QueueTrackFactory,
         metadataCache: MetadataCache,
         onDismiss: @escaping () -> Void,
-        onStartPlayback: @escaping ([QueueTrack], Bool, Int, String) async -> Void
+        onStartPlayback: @escaping ([QueueTrack], Bool, Int, String) async -> Void,
+        onTracksDeleted: @escaping ([URL]) async -> Void
     ) {
         let vm = FileBrowserViewModel(metadataCache: metadataCache, trackFactory: trackFactory)
         vm.onStartPlayback = onStartPlayback
+        vm.onTracksDeleted = onTracksDeleted
         _viewModel = State(initialValue: vm)
         self.onDismiss = onDismiss
     }
@@ -60,6 +62,14 @@ struct FileBrowserView: View {
                                     .padding(.vertical, FileBrowserStyles.rowVerticalPadding)
                             }
                         }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                Task { await viewModel.deleteFolder(folder) }
+                            } label: {
+                                Image(systemName: SystemImages.trash)
+                            }
+                            .accessibilityLabel(String(localized: .filebrowserDelete))
+                        }
                     }
                     .navigationDestination(for: String.self) { folder in
                         FolderContentsView(
@@ -84,6 +94,21 @@ struct FileBrowserView: View {
                             .foregroundStyle(Color.accentColor)
                     }
                 }
+            }
+            .alert(
+                String(localized: .alertTitleError),
+                isPresented: Binding(
+                    get: { viewModel.operationErrorMessage != nil },
+                    set: {
+                        if !$0 {
+                            viewModel.dismissOperationError()
+                        }
+                    }
+                )
+            ) {
+                Button(String(localized: .alertButtonOk)) { viewModel.dismissOperationError() }
+            } message: {
+                Text(viewModel.operationErrorMessage ?? "")
             }
             .task {
                 await viewModel.loadFolders()

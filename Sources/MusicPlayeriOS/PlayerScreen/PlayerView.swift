@@ -108,6 +108,9 @@ struct PlayerView: View {
                     }
                     let index = min(startIndex, tracks.count - 1)
                     Task { await viewModel.selectTrack(tracks[index]) }
+                },
+                onTracksDeleted: { urls in
+                    await viewModel.removeTracks(urls)
                 }
             )
             .presentationDetents([.fraction(PlayerStyles.fileBrowserDetentFraction)])

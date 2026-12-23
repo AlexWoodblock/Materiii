@@ -93,6 +93,14 @@ struct FolderContentsView: View {
                             .padding(.vertical, FileBrowserStyles.rowVerticalPadding)
                         }
                         .buttonStyle(.plain)
+                        .swipeActions(edge: .trailing) {
+                            Button(role: .destructive) {
+                                Task { await viewModel.deleteTrack(url, in: folderName) }
+                            } label: {
+                                Image(systemName: SystemImages.trash)
+                            }
+                            .accessibilityLabel(String(localized: .filebrowserDelete))
+                        }
                     }
                 }
             }

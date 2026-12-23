@@ -60,6 +60,30 @@ final class QueueViewModel {
         }
     }
 
+    @discardableResult
+    func removeTracks(with urls: [URL]) -> Bool {
+        let removedURLs = Set(urls)
+        let activeList = isShuffled ? shuffledTracks : originalTracks
+        let currentIndex = currentTrack.flatMap { activeList.firstIndex(of: $0) }
+        let wasCurrentRemoved = currentTrack.map { removedURLs.contains($0.url) } ?? false
+
+        originalTracks.removeAll { removedURLs.contains($0.url) }
+        shuffledTracks.removeAll { removedURLs.contains($0.url) }
+
+        if wasCurrentRemoved {
+            let remaining = isShuffled ? shuffledTracks : originalTracks
+            if remaining.isEmpty {
+                currentTrack = nil
+            } else {
+                let nextIndex = min(currentIndex ?? 0, remaining.count - 1)
+                currentTrack = remaining[nextIndex]
+            }
+        }
+
+        onStateChange?()
+        return wasCurrentRemoved
+    }
+
     func toggleShuffle() {
         isShuffled.toggle()
         if isShuffled {

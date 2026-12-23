@@ -124,7 +124,7 @@ public actor Importer {
         let cache = metadataCache
         Task {
             Self.logger.debug("Running indexing...")
-            try? await cache.performIndexing(files: files)
+            _ = try? await cache.performIndexing(files: files)
             Self.logger.debug("Indexing complete")
         }
     }

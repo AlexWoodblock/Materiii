@@ -3,6 +3,7 @@ import MusicPlayer
 import UIKit
 
 // TODOWDB: remember last played playlist, when there's none - show an intro screen or something like that
+// TODOWDB: allow sending whole zip files into the app and forming them into playlists
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG
