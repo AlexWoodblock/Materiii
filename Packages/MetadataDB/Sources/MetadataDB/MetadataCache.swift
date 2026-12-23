@@ -26,6 +26,8 @@ public actor MetadataCache {
 
     @discardableResult
     public func performIndexing(files: [URL]) async throws -> [URL] {
+        try Task.checkCancellation()
+
         let normalizedFiles = files.map(Self.normalizedURL)
         let keys = normalizedFiles.map { cacheKey(for: $0) }
         let cached = try existingKeys(keys)
@@ -39,16 +41,21 @@ public actor MetadataCache {
         let results = await withTaskGroup(of: (URL, MusicMetadata)?.self) { group in
             for file in uncached {
                 group.addTask {
+                    guard !Task.isCancelled else { return nil }
                     guard let metadata = try? await resolver.resolveMetadata(at: file) else {
                         return nil
                     }
-                    return (file, metadata)
+                    return Task.isCancelled ? nil : (file, metadata)
                 }
             }
 
             var collected: [(URL, MusicMetadata)] = []
             collected.reserveCapacity(uncached.count)
             for await result in group {
+                if Task.isCancelled {
+                    group.cancelAll()
+                    break
+                }
                 if let result {
                     collected.append(result)
                 }
@@ -56,6 +63,7 @@ public actor MetadataCache {
             return collected
         }
 
+        try Task.checkCancellation()
         guard !results.isEmpty else { return [] }
 
         try store(results)

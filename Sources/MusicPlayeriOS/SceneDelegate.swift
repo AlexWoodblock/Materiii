@@ -1,7 +1,5 @@
-import Core
 import Importing
 import Logging
-import MetadataDB
 import SwiftData
 import SwiftUI
 import UIKit
@@ -17,30 +15,18 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         options _: UIScene.ConnectionOptions
     ) {
         guard let windowScene = scene as? UIWindowScene else { return }
+        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate,
+              let environment = appDelegate.environment
+        else {
+            return
+        }
 
         let window = UIWindow(windowScene: windowScene)
 
-        let musicDirectory = (try? FileManager.default.url(
-            for: .documentDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: true
-        )
-        .appendingPathComponent(ImportStyles.musicDirectoryName, isDirectory: true)) ?? FileManager.default
-                .temporaryDirectory
+        let musicDirectory = environment.musicDirectory
+        let cache = environment.metadataCache
 
         Task {
-            let container: ModelContainer
-            do {
-                container = try MetadataModelContainer.make()
-            } catch let persistentContainerError {
-                Self.logger.error("Failed to create persistent container", metadata: [
-                    "error": .string(persistentContainerError.localizedDescription),
-                ])
-
-                fatalError("Failed to create persistent container")
-            }
-
             let playbackStateContainer: ModelContainer
             do {
                 playbackStateContainer = try ModelContainer(for: PlaybackStateModel.self)
@@ -51,11 +37,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 fatalError("Failed to create playback state container")
             }
 
-            let cache = MetadataCache(
-                resolver: MusicPlayerMetadataResolver(),
-                modelContainer: container,
-                musicDirectory: musicDirectory
-            )
             let trackFactory = QueueTrackFactory(metadataCache: cache, musicDirectory: musicDirectory)
             let importer = Importer(metadataCache: cache, musicDirectory: musicDirectory)
             let importViewModel = ImportViewModel(importer: importer)
@@ -69,5 +50,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             self.window = window
             window.makeKeyAndVisible()
         }
+    }
+
+    func sceneDidEnterBackground(_: UIScene) {
+        (UIApplication.shared.delegate as? AppDelegate)?.scheduleBackgroundReindex()
     }
 }

@@ -72,6 +72,10 @@ targets:
       path: Supporting/Info-iOS.plist
       properties:
         UILaunchStoryboardName: ""
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.woodblockwithoutco.RetroPlayer.reindex
+        UIBackgroundModes:
+          - processing
         UIApplicationSupportsMultipleScenes: false
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

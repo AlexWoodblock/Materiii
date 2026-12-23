@@ -2,7 +2,6 @@ import Logging
 import MusicPlayer
 import UIKit
 
-// TODOWDB: add periodic reindexing using BGProcessingTask
 // TODOWDB: remember last played playlist, when there's none - show an intro screen or something like that
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -11,6 +10,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     #else
     private static let logLevel = Logger.Level.info
     #endif
+
+    private(set) var environment: AppEnvironment?
+    private var reindexScheduler: BackgroundReindexScheduler?
 
     func application(
         _: UIApplication,
@@ -21,7 +23,19 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             handler.logLevel = Self.logLevel
             return handler
         }
+
+        let environment = AppEnvironment()
+        self.environment = environment
+
+        let reindexScheduler = BackgroundReindexScheduler(indexer: environment.libraryIndexer)
+        self.reindexScheduler = reindexScheduler
+        reindexScheduler.register()
+
         return true
+    }
+
+    func scheduleBackgroundReindex() {
+        reindexScheduler?.scheduleNext()
     }
 
     func application(
