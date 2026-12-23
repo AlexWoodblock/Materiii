@@ -51,7 +51,11 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 fatalError("Failed to create playback state container")
             }
 
-            let cache = MetadataCache(resolver: MusicPlayerMetadataResolver(), modelContainer: container)
+            let cache = MetadataCache(
+                resolver: MusicPlayerMetadataResolver(),
+                modelContainer: container,
+                musicDirectory: musicDirectory
+            )
             let trackFactory = QueueTrackFactory(metadataCache: cache, musicDirectory: musicDirectory)
             let importer = Importer(metadataCache: cache, musicDirectory: musicDirectory)
             let importViewModel = ImportViewModel(importer: importer)

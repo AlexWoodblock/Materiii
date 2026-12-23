@@ -51,6 +51,15 @@ final class QueueViewModel {
         currentTrack = tracks.first
     }
 
+    func updateTrackMetadata(_ tracks: [QueueTrack]) {
+        let tracksByURL = Dictionary(uniqueKeysWithValues: tracks.map { ($0.url, $0) })
+        originalTracks = originalTracks.map { tracksByURL[$0.url] ?? $0 }
+        shuffledTracks = shuffledTracks.map { tracksByURL[$0.url] ?? $0 }
+        if let currentTrack {
+            self.currentTrack = tracksByURL[currentTrack.url] ?? currentTrack
+        }
+    }
+
     func toggleShuffle() {
         isShuffled.toggle()
         if isShuffled {

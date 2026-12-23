@@ -5,51 +5,100 @@ import SwiftData
 public actor MetadataCache {
     private let resolver: any MetadataResolver
     private let modelContainer: ModelContainer
+    private let musicDirectory: URL
 
-    public init(resolver: any MetadataResolver, modelContainer: ModelContainer) {
+    public nonisolated let indexingUpdates: AsyncStream<[URL]>
+    private nonisolated let indexingUpdatesContinuation: AsyncStream<[URL]>.Continuation
+
+    public init(
+        resolver: any MetadataResolver,
+        modelContainer: ModelContainer,
+        musicDirectory: URL
+    ) {
         self.resolver = resolver
         self.modelContainer = modelContainer
+        self.musicDirectory = musicDirectory.standardizedFileURL
+
+        let (stream, continuation) = AsyncStream<[URL]>.makeStream(bufferingPolicy: .bufferingNewest(16))
+        indexingUpdates = stream
+        indexingUpdatesContinuation = continuation
     }
 
-    public func performIndexing(files: [URL]) async throws {
+    @discardableResult
+    public func performIndexing(files: [URL]) async throws -> [URL] {
         let normalizedFiles = files.map(Self.normalizedURL)
-        let cached = try existingURLs(normalizedFiles)
-        let uncached = normalizedFiles.filter { !cached.contains($0) }
+        let keys = normalizedFiles.map { cacheKey(for: $0) }
+        let cached = try existingKeys(keys)
+        let uncached = zip(normalizedFiles, keys)
+            .filter { !cached.contains($0.1) }
+            .map(\.0)
+
+        guard !uncached.isEmpty else { return [] }
 
         let resolver = resolver
-        let results = try await withThrowingTaskGroup(of: (URL, MusicMetadata).self) { group in
+        let results = await withTaskGroup(of: (URL, MusicMetadata)?.self) { group in
             for file in uncached {
                 group.addTask {
-                    let metadata = try await resolver.resolveMetadata(at: file)
+                    guard let metadata = try? await resolver.resolveMetadata(at: file) else {
+                        return nil
+                    }
                     return (file, metadata)
                 }
             }
 
             var collected: [(URL, MusicMetadata)] = []
             collected.reserveCapacity(uncached.count)
-            for try await result in group {
-                collected.append(result)
+            for await result in group {
+                if let result {
+                    collected.append(result)
+                }
             }
             return collected
         }
 
+        guard !results.isEmpty else { return [] }
+
         try store(results)
+        let indexedURLs = results.map(\.0)
+        indexingUpdatesContinuation.yield(indexedURLs)
+        return indexedURLs
     }
 
     public func getMetadata(at url: URL) async throws -> MusicMetadata {
         let normalized = Self.normalizedURL(url)
-        if let cached = try fetch(normalized) {
+        let key = cacheKey(for: normalized)
+        if let cached = try fetch(key: key) {
             return cached
         }
         let metadata = try await resolver.resolveMetadata(at: normalized)
-        try store(metadata, for: normalized)
+        try store(metadata, forKey: key)
         return metadata
     }
 
     public func getMetadata(for urls: [URL]) async throws -> [URL: MusicMetadata] {
         let normalized = urls.map(Self.normalizedURL)
-        let cached = try fetchAll(normalized)
-        let uncached = normalized.filter { cached[$0] == nil }
+        let keys = normalized.map { cacheKey(for: $0) }
+        let cached = try fetchAll(keys: keys)
+
+        var all: [URL: MusicMetadata] = [:]
+        var uncached: [URL] = []
+
+        for ((originalURL, url), key) in zip(zip(urls, normalized), keys) {
+            let metadata: MusicMetadata
+            if let cachedMetadata = cached[key] {
+                metadata = cachedMetadata
+            } else {
+                uncached.append(url)
+                metadata = MusicMetadata(
+                    title: url.deletingPathExtension().lastPathComponent,
+                    author: String(localized: .metadataUnknown),
+                    game: nil,
+                    duration: nil
+                )
+            }
+            all[originalURL] = metadata
+            all[url] = metadata
+        }
 
         if !uncached.isEmpty {
             let cache = self
@@ -58,16 +107,6 @@ public actor MetadataCache {
             }
         }
 
-        var all = cached
-        for url in uncached {
-            let fallback = MusicMetadata(
-                title: url.deletingPathExtension().lastPathComponent,
-                author: String(localized: .metadataUnknown),
-                game: nil,
-                duration: nil
-            )
-            all[url] = fallback
-        }
         return all
     }
 
@@ -79,7 +118,7 @@ public actor MetadataCache {
         guard !results.isEmpty else { return }
         let context = makeContext()
         for (url, metadata) in results {
-            let record = CachedMetadata(urlPath: url.path)
+            let record = CachedMetadata(urlPath: cacheKey(for: url))
             record.title = metadata.title
             record.author = metadata.author
             record.game = metadata.game
@@ -90,20 +129,21 @@ public actor MetadataCache {
         try context.save()
     }
 
-    private func existingURLs(_ urls: [URL]) throws -> Set<URL> {
-        let paths = urls.map(\.path)
+    private func existingKeys(_ keys: [String]) throws -> Set<String> {
+        let uniqueKeys = Array(Set(keys))
+        guard !uniqueKeys.isEmpty else { return [] }
         var descriptor = FetchDescriptor<CachedMetadata>(
-            predicate: #Predicate { paths.contains($0.urlPath) }
+            predicate: #Predicate { uniqueKeys.contains($0.urlPath) }
         )
         descriptor.propertiesToFetch = [\.urlPath]
         let context = makeContext()
         let records = try context.fetch(descriptor)
-        return Set(records.compactMap { URL(fileURLWithPath: $0.urlPath).standardizedFileURL })
+        return Set(records.map(\.urlPath))
     }
 
-    private func fetch(_ url: URL) throws -> MusicMetadata? {
+    private func fetch(key: String) throws -> MusicMetadata? {
         var descriptor = FetchDescriptor<CachedMetadata>(
-            predicate: #Predicate { $0.urlPath == url.path }
+            predicate: #Predicate { $0.urlPath == key }
         )
         descriptor.fetchLimit = 1
         let context = makeContext()
@@ -117,18 +157,18 @@ public actor MetadataCache {
         )
     }
 
-    private func fetchAll(_ urls: [URL]) throws -> [URL: MusicMetadata] {
-        let paths = urls.map(\.path)
+    private func fetchAll(keys: [String]) throws -> [String: MusicMetadata] {
+        let uniqueKeys = Array(Set(keys))
+        guard !uniqueKeys.isEmpty else { return [:] }
         let descriptor = FetchDescriptor<CachedMetadata>(
-            predicate: #Predicate { paths.contains($0.urlPath) }
+            predicate: #Predicate { uniqueKeys.contains($0.urlPath) }
         )
         let context = makeContext()
         let records = try context.fetch(descriptor)
-        var result: [URL: MusicMetadata] = [:]
+        var result: [String: MusicMetadata] = [:]
         result.reserveCapacity(records.count)
         for record in records {
-            let url = URL(fileURLWithPath: record.urlPath).standardizedFileURL
-            result[url] = MusicMetadata(
+            result[record.urlPath] = MusicMetadata(
                 title: record.title,
                 author: record.author,
                 game: record.game,
@@ -138,9 +178,9 @@ public actor MetadataCache {
         return result
     }
 
-    private func store(_ metadata: MusicMetadata, for url: URL) throws {
+    private func store(_ metadata: MusicMetadata, forKey key: String) throws {
         let context = makeContext()
-        let record = CachedMetadata(urlPath: url.path)
+        let record = CachedMetadata(urlPath: key)
         record.title = metadata.title
         record.author = metadata.author
         record.game = metadata.game
@@ -148,6 +188,16 @@ public actor MetadataCache {
         record.durationSeconds = metadata.duration?.secondsValue
         context.insert(record)
         try context.save()
+    }
+
+    private func cacheKey(for url: URL) -> String {
+        let rootPath = musicDirectory.path
+        let path = url.standardizedFileURL.path
+        let prefix = rootPath.hasSuffix("/") ? rootPath : rootPath + "/"
+        if path.hasPrefix(prefix) {
+            return String(path.dropFirst(prefix.count))
+        }
+        return path
     }
 
     private static func normalizedURL(_ url: URL) -> URL {

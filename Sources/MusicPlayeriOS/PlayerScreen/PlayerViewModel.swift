@@ -40,6 +40,7 @@ final class PlayerViewModel {
     private var optionsTask: Task<Void, Never>?
     private var frequencyTask: Task<Void, Never>?
     private var activeLoadTask: Task<Void, Never>?
+    private var indexingUpdatesTask: Task<Void, Never>?
 
     init(trackFactory: QueueTrackFactory, stateManager: PlaybackStateManager) {
         self.trackFactory = trackFactory
@@ -47,6 +48,13 @@ final class PlayerViewModel {
         queueViewModel = QueueViewModel()
         queueViewModel.onStateChange = { [weak self] in
             self?.saveState()
+        }
+
+        let indexingUpdates = trackFactory.metadataCache.indexingUpdates
+        indexingUpdatesTask = Task { [weak self] in
+            for await _ in indexingUpdates {
+                await self?.refreshQueueMetadata()
+            }
         }
     }
 
@@ -56,6 +64,14 @@ final class PlayerViewModel {
         optionsTask?.cancel()
         frequencyTask?.cancel()
         activeLoadTask?.cancel()
+        indexingUpdatesTask?.cancel()
+    }
+
+    private func refreshQueueMetadata() async {
+        let urls = queueViewModel.originalTracks.map(\.url)
+        guard !urls.isEmpty else { return }
+        let tracks = await trackFactory.loadTracks(from: urls)
+        queueViewModel.updateTrackMetadata(tracks)
     }
 
     func setCurrentFolder(_ folderName: String) {
