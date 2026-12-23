@@ -49,6 +49,7 @@ struct PlayerView: View {
                         hasLoadError: viewModel.hasLoadError,
                         isPlaying: viewModel.playbackState == .playing,
                         isLooping: viewModel.isLooping,
+                        isShuffled: viewModel.queueViewModel.isShuffled,
                         elapsedSeconds: viewModel.elapsedSeconds,
                         totalSeconds: viewModel.totalSeconds,
                         disabled: !viewModel.canPlay,
@@ -56,6 +57,7 @@ struct PlayerView: View {
                         onTogglePlayPause: { await viewModel.togglePlayPause() },
                         onNext: { await viewModel.next() },
                         onToggleLooping: { await viewModel.toggleLooping() },
+                        onToggleShuffle: { viewModel.toggleShuffle() },
                         onShowQueue: { showingQueue = true }
                     )
                 }

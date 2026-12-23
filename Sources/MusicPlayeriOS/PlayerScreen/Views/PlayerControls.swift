@@ -28,6 +28,7 @@ struct PlayerControls: View {
     let hasLoadError: Bool
     let isPlaying: Bool
     let isLooping: Bool
+    let isShuffled: Bool
     let elapsedSeconds: TimeInterval
     let totalSeconds: TimeInterval
     let disabled: Bool
@@ -35,6 +36,7 @@ struct PlayerControls: View {
     let onTogglePlayPause: () async -> Void
     let onNext: () async -> Void
     let onToggleLooping: () async -> Void
+    let onToggleShuffle: () async -> Void
     let onShowQueue: () -> Void
 
     var body: some View {
@@ -92,6 +94,17 @@ struct PlayerControls: View {
                             Image(systemName: SystemImages.listBullet)
                                 .font(.system(size: PlayerStyles.smallerIconSize))
                                 .foregroundStyle(Color.accentColor)
+                        }
+                        .buttonStyle(BounceButtonStyle())
+                        .disabled(disabled)
+                        .opacity(disabled ? PlayerStyles.disabledOpacity : 1)
+
+                        Button {
+                            Task { await onToggleShuffle() }
+                        } label: {
+                            Image(systemName: SystemImages.shuffle)
+                                .font(.system(size: PlayerStyles.smallerIconSize))
+                                .foregroundStyle(isShuffled ? Color.accentColor : .secondary)
                         }
                         .buttonStyle(BounceButtonStyle())
                         .disabled(disabled)

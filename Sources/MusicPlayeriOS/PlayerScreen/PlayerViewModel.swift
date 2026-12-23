@@ -298,6 +298,10 @@ final class PlayerViewModel {
         }
     }
 
+    func toggleShuffle() {
+        queueViewModel.toggleShuffle()
+    }
+
     func toggleLooping() async {
         guard let player else { return }
         let newOptions: MusicPlayerOptions = isLooping ? [] : [.looping]
