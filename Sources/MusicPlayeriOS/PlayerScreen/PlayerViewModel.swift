@@ -202,6 +202,7 @@ final class PlayerViewModel {
         guard let format = SystemTypeResolver.resolve(byPath: url.path) else {
             hasLoadError = true
             error = String(localized: .errorUnsupportedFileFormat)
+            NowPlayingInfo.clear()
             metadata = MusicMetadata(
                 title: track.title,
                 author: String(localized: .metadataUnknown),
@@ -271,6 +272,7 @@ final class PlayerViewModel {
             } catch {
                 hasLoadError = true
                 frequencyBuckets = .init(repeating: 0, count: 0)
+                NowPlayingInfo.clear()
                 metadata = MusicMetadata(
                     title: track.title,
                     author: String(localized: .metadataUnknown),

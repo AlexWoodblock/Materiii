@@ -5,6 +5,16 @@ import Core
 import MediaPlayer
 #endif
 
+public enum NowPlayingInfo {
+    public static func clear() {
+        #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
+        Task { @MainActor in
+            MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        }
+        #endif
+    }
+}
+
 enum AudioSessionHelper {
     static func activatePlaybackSession() throws {
         #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
