@@ -21,6 +21,8 @@ struct PlayerControls: View {
     private static let maximumProgress: Double = 1
 
     let showsTrackDetails: Bool
+    let metadataTrackID: URL?
+    let trackTransitionDirection: TrackTransitionDirection
     let trackName: String
     let fileName: String
     let title: String?
@@ -47,8 +49,20 @@ struct PlayerControls: View {
         VStack(spacing: PlayerStyles.interSectionSpacing) {
             ZStack {
                 VStack(spacing: PlayerStyles.interSectionSpacing) {
-                    trackFileNameSection
-                    metadataSection
+                    ZStack {
+                        VStack(spacing: PlayerStyles.interSectionSpacing) {
+                            trackFileNameSection
+                            metadataSection
+                        }
+                        .id(metadataTrackID)
+                        .transition(metadataTransition)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .clipped()
+                    .animation(
+                        .easeInOut(duration: PlayerStyles.metadataTransitionDuration),
+                        value: metadataTrackID
+                    )
                     progressSection
                 }
                 .opacity(showsTrackDetails ? 1 : 0)
@@ -246,6 +260,21 @@ struct PlayerControls: View {
             Text(displayText(author)).font(.subheadline).foregroundStyle(.secondary)
             Text(displayText(game)).font(.subheadline).foregroundStyle(.secondary)
             Text(displayText(system)).font(.subheadline).foregroundStyle(.secondary)
+        }
+    }
+
+    private var metadataTransition: AnyTransition {
+        switch trackTransitionDirection {
+        case .forward:
+            .asymmetric(
+                insertion: .move(edge: .trailing).combined(with: .opacity),
+                removal: .move(edge: .leading).combined(with: .opacity)
+            )
+        case .backward:
+            .asymmetric(
+                insertion: .move(edge: .leading).combined(with: .opacity),
+                removal: .move(edge: .trailing).combined(with: .opacity)
+            )
         }
     }
 

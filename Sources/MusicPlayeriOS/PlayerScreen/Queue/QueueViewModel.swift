@@ -38,8 +38,12 @@ final class QueueViewModel {
             return nil
         }
 
+        return index(of: currentTrack)
+    }
+
+    func index(of track: QueueTrack) -> Int? {
         let list = isShuffled ? shuffledTracks : originalTracks
-        return list.firstIndex(of: currentTrack)
+        return list.firstIndex(of: track)
     }
 
     init() {}

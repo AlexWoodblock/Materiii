@@ -9,6 +9,21 @@ struct PlayerView: View {
     @State private var showingQueue = false
     @State private var showingFileBrowser = false
     @State private var showingImportPicker = false
+    @State private var chartOffset: CGFloat = 0
+    @State private var displayedTrackID: URL?
+    @State private var musicUIScale: CGFloat = 1
+    @State private var hasObservedPlaybackState = false
+
+    private var playbackBounceState: Int {
+        switch viewModel.playbackState {
+        case .playing:
+            1
+        case .paused:
+            0
+        case .ended:
+            -1
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -23,6 +38,8 @@ struct PlayerView: View {
                                 isPlaying: viewModel.playbackState == .playing
                             )
                         }
+                        .scaleEffect(musicUIScale)
+                        .offset(x: chartOffset)
 
                         Color.clear
                             .contentShape(Rectangle())
@@ -40,9 +57,32 @@ struct PlayerView: View {
                                 })
                     }
                     .frame(maxWidth: .infinity)
+                    .task(id: viewModel.metadataTrackID) {
+                        let previousTrackID = displayedTrackID
+                        displayedTrackID = viewModel.metadataTrackID
+                        guard previousTrackID != nil, viewModel.metadataTrackID != nil else { return }
+
+                        let direction: CGFloat = viewModel.trackTransitionDirection == .forward ? -1 : 1
+                        withAnimation(.easeOut(duration: PlayerStyles.chartTransitionPushDuration)) {
+                            chartOffset = direction * PlayerStyles.chartTransitionOffset
+                        }
+                        do {
+                            try await Task.sleep(for: .seconds(PlayerStyles.chartTransitionPushDuration))
+                        } catch {
+                            return
+                        }
+                        withAnimation(.spring(
+                            response: PlayerStyles.chartTransitionSpringResponse,
+                            dampingFraction: PlayerStyles.chartTransitionSpringDamping
+                        )) {
+                            chartOffset = 0
+                        }
+                    }
 
                     PlayerControls(
                         showsTrackDetails: viewModel.canPlay,
+                        metadataTrackID: viewModel.metadataTrackID,
+                        trackTransitionDirection: viewModel.trackTransitionDirection,
                         trackName: viewModel.trackName,
                         fileName: viewModel.fileName,
                         title: viewModel.metadata?.title,
@@ -65,6 +105,28 @@ struct PlayerView: View {
                         onSelectPlaylist: { showingFileBrowser = true },
                         onAddTracks: { showingImportPicker = true }
                     )
+                }
+                .task(id: playbackBounceState) {
+                    guard hasObservedPlaybackState else {
+                        hasObservedPlaybackState = true
+                        return
+                    }
+                    guard playbackBounceState >= 0 else { return }
+
+                    withAnimation(.easeOut(duration: PlayerStyles.playbackBounceShrinkDuration)) {
+                        musicUIScale = PlayerStyles.playbackBounceScale
+                    }
+                    do {
+                        try await Task.sleep(for: .seconds(PlayerStyles.playbackBounceShrinkDuration))
+                    } catch {
+                        return
+                    }
+                    withAnimation(.spring(
+                        response: PlayerStyles.playbackBounceSpringResponse,
+                        dampingFraction: PlayerStyles.playbackBounceSpringDamping
+                    )) {
+                        musicUIScale = 1
+                    }
                 }
 
                 ImportFlowView(showingPicker: $showingImportPicker)

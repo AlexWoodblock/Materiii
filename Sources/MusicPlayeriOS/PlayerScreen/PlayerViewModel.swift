@@ -10,6 +10,11 @@ private struct BundledTrack {
     let fileExtension: String
 }
 
+enum TrackTransitionDirection {
+    case forward
+    case backward
+}
+
 @Observable
 final class PlayerViewModel {
     private static let secondsInAttosecond = 1e-18
@@ -33,6 +38,8 @@ final class PlayerViewModel {
     private(set) var frequencyBuckets: [Float32] = .init(repeating: 0, count: 0)
     private(set) var canPlay: Bool = false
     private(set) var currentFolderName: String?
+    private(set) var metadataTrackID: URL?
+    private(set) var trackTransitionDirection: TrackTransitionDirection = .forward
 
     private var player: (any MusicPlayer)?
     private var stateTask: Task<Void, Never>?
@@ -195,6 +202,7 @@ final class PlayerViewModel {
 
     func next() async {
         guard let track = queueViewModel.nextTrack() else { return }
+        trackTransitionDirection = .forward
         queueViewModel.currentTrack = track
         saveState()
         await load(track: track)
@@ -202,12 +210,21 @@ final class PlayerViewModel {
 
     func previous() async {
         guard let track = queueViewModel.previousTrack() else { return }
+        trackTransitionDirection = .backward
         queueViewModel.currentTrack = track
         saveState()
         await load(track: track)
     }
 
     func selectTrack(_ track: QueueTrack) async {
+        if let currentTrack = queueViewModel.currentTrack,
+           let currentIndex = queueViewModel.index(of: currentTrack),
+           let selectedIndex = queueViewModel.index(of: track)
+        {
+            trackTransitionDirection = selectedIndex < currentIndex ? .backward : .forward
+        } else {
+            trackTransitionDirection = .forward
+        }
         queueViewModel.currentTrack = track
         saveState()
         await load(track: track)
@@ -231,6 +248,7 @@ final class PlayerViewModel {
             await clearSavedState()
             return
         }
+        trackTransitionDirection = .forward
         await load(track: nextTrack, autoPlay: false)
     }
 
@@ -251,6 +269,7 @@ final class PlayerViewModel {
         totalSeconds = 0
         frequencyBuckets = .init(repeating: 0, count: 0)
         metadata = nil
+        metadataTrackID = nil
         trackName = ""
         fileName = ""
         error = nil
@@ -282,20 +301,27 @@ final class PlayerViewModel {
                 system: String(localized: .metadataUnknown),
                 duration: nil
             )
+            fileName = url.lastPathComponent
+            metadataTrackID = url
             return
         }
 
         error = nil
         trackName = track.title
-        fileName = track.url.lastPathComponent
 
         activeLoadTask = Task { [weak self] in
             guard let self else { return }
             do {
+                try Task.checkCancellation()
                 let player = try await MusicPlayerFactory().createMusicPlayer(path: url, format: format)
+                try Task.checkCancellation()
                 self.player = player
 
-                metadata = try await player.metadata
+                let loadedMetadata = try await player.metadata
+                try Task.checkCancellation()
+                metadata = loadedMetadata
+                fileName = url.lastPathComponent
+                metadataTrackID = url
                 totalSeconds = 0
                 if let duration = metadata?.duration {
                     totalSeconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * Self
@@ -340,6 +366,9 @@ final class PlayerViewModel {
 
                 saveState()
             } catch {
+                if Task.isCancelled {
+                    return
+                }
                 hasLoadError = true
                 frequencyBuckets = .init(repeating: 0, count: 0)
                 NowPlayingInfo.clear()
@@ -350,6 +379,8 @@ final class PlayerViewModel {
                     system: String(localized: .metadataUnknown),
                     duration: nil
                 )
+                fileName = track.url.lastPathComponent
+                metadataTrackID = track.url
                 self.error = error.localizedDescription
             }
         }

@@ -43,6 +43,15 @@ class PlayerStyles {
     static let buttonPressedScale: CGFloat = 0.9
     static let buttonSpringResponse: Double = 0.3
     static let buttonSpringDamping: Double = 0.5
+    static let metadataTransitionDuration: Double = 0.28
+    static let chartTransitionOffset: CGFloat = 7 * baseUnit
+    static let chartTransitionPushDuration: Double = 0.16
+    static let chartTransitionSpringResponse: Double = 0.4
+    static let chartTransitionSpringDamping: Double = 0.6
+    static let playbackBounceScale: CGFloat = 0.97
+    static let playbackBounceShrinkDuration: Double = 0.1
+    static let playbackBounceSpringResponse: Double = 0.35
+    static let playbackBounceSpringDamping: Double = 0.55
     static let queueSpringResponse: Double = 0.35
     static let queueSpringDamping: Double = 0.7
 
