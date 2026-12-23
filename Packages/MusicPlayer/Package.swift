@@ -46,10 +46,14 @@ let package = Package(
             ],
             sources: ["CGME.c", "gme"],
             publicHeadersPath: "include/gme",
+            cSettings: [
+                .unsafeFlags(["-w"]),
+            ],
             cxxSettings: [
                 .headerSearchPath("gme"),
                 .define("BLARGG_LITTLE_ENDIAN", .when(platforms: [.macOS, .iOS, .tvOS, .visionOS, .watchOS])),
                 .define("VGM_YM2612_NUKED"),
+                .unsafeFlags(["-w"]),
             ]
         ),
         .target(
@@ -72,6 +76,7 @@ let package = Package(
                 .define("EMU_COMPILE"),
                 .define("EMU_LITTLE_ENDIAN"),
                 .define("INLINE", to: "static inline"),
+                .unsafeFlags(["-w"]),
             ],
             linkerSettings: [
                 .linkedLibrary("z"),

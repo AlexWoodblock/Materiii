@@ -1,4 +1,4 @@
-name: MusicPlayerApp
+name: Materiii
 settings:
   base:
     STRING_CATALOG_GENERATE_SYMBOLS: YES
@@ -24,11 +24,13 @@ packages:
     from: 0.9.19
 
 targets:
-  MusicPlayeriOS:
+  Materiii:
     type: application
     platform: iOS
     sources:
-      - Sources/MusicPlayeriOS
+      - path: Sources/MusicPlayeriOS
+        excludes:
+          - AppIcon.svg
       - path: Sources/MusicPlayeriOS/Localizable.xcstrings
         type: file
         buildPhase: resources
@@ -53,6 +55,18 @@ targets:
       - package: MetadataDB
       - package: Importing
     preBuildScripts:
+      - name: Generate App Icon
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          SRC="$SRCROOT/Sources/MusicPlayeriOS/AppIcon.svg"
+          DEST="$SRCROOT/Sources/MusicPlayeriOS/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
+          if [ ! -f "$DEST" ] || [ "$SRC" -nt "$DEST" ]; then
+            TMP_DIR=$(mktemp -d)
+            qlmanage -t -s 1024 -o "$TMP_DIR" "$SRC" >/dev/null 2>&1
+            cp "$TMP_DIR/AppIcon.svg.png" "$DEST"
+            rm -rf "$TMP_DIR"
+          fi
       - name: SwiftLint
         basedOnDependencyAnalysis: false
         script: |
@@ -68,12 +82,15 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.woodblockwithoutco.RetroPlayer
         INFOPLIST_FILE: Supporting/Info-iOS.plist
         CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
         Release:
           EXCLUDED_SOURCE_FILE_NAMES: "*.vgm *.spc *.nsf *.minipsf *.psflib"
     info:
       path: Supporting/Info-iOS.plist
       properties:
+        CFBundleDisplayName: Materiii
+        CFBundleName: Materiii
         UILaunchStoryboardName: ""
         LSSupportsOpeningDocumentsInPlace: true
         CFBundleDocumentTypes:
@@ -87,6 +104,15 @@ targets:
         UIBackgroundModes:
           - audio
           - processing
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        "UISupportedInterfaceOrientations~ipad":
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         UIApplicationSupportsMultipleScenes: false
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

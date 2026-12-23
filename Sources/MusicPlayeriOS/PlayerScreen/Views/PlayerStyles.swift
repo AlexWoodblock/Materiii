@@ -65,6 +65,12 @@ class PlayerStyles {
     // MARK: - Layout
 
     static let controlsPadding: CGFloat = 4 * baseUnit
+    static let landscapeChartMaxWidthFraction: CGFloat = 0.45
+    static let landscapeChartHorizontalPadding: CGFloat = 4 * baseUnit
+    static let landscapeInterSectionSpacing: CGFloat = 3 * baseUnit
+    static let landscapeChartPillSpacing: CGFloat = 5 * baseUnit
+    static let landscapeBottomRowVerticalSpacing: CGFloat = 4 * baseUnit
+    static let landscapeControlsPadding: CGFloat = 2 * baseUnit
 
     // MARK: - Line Widths
 

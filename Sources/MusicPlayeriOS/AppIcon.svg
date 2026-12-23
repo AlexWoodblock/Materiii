@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <!-- iOS-style blue glass tile -->
+    <linearGradient id="tile" x1="0" y1="0" x2="0.92" y2="1">
+      <stop offset="0" stop-color="#63D9F5"/>
+      <stop offset="0.34" stop-color="#20A7F5"/>
+      <stop offset="0.72" stop-color="#0871F1"/>
+      <stop offset="1" stop-color="#073BE8"/>
+    </linearGradient>
+    <radialGradient id="tileLight" cx="23%" cy="8%" r="92%">
+      <stop offset="0" stop-color="#B7F6FF" stop-opacity=".48"/>
+      <stop offset=".48" stop-color="#66D4FF" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#0039D9" stop-opacity=".05"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="72%" cy="82%" r="92%">
+      <stop offset="0" stop-color="#BDEBFF" stop-opacity=".42"/>
+      <stop offset=".55" stop-color="#8CCFFF" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#DDF8FF" stop-opacity=".34"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F1FBFF"/>
+    </linearGradient>
+    <linearGradient id="shine" x1=".12" y1=".05" x2=".88" y2=".95">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".94"/>
+      <stop offset=".48" stop-color="#FFFFFF" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shineSoft" x="-18%" y="-18%" width="136%" height="136%">
+      <feGaussianBlur stdDeviation="3.5"/>
+    </filter>
+    <clipPath id="tileClip">
+      <rect x="0" y="0" width="1024" height="1024"/>
+    </clipPath>
+  </defs>
+
+  <!-- Transparent canvas around the rounded app-icon tile. -->
+  <g clip-path="url(#tileClip)">
+    <rect x="0" y="0" width="1024" height="1024" fill="url(#tile)"/>
+    <rect x="0" y="0" width="1024" height="1024" fill="url(#tileLight)"/>
+
+    <!-- A restrained lower blue depth, not a separate drop shadow. -->
+    <path d="M0 755 C275 854 692 882 1024 752 V1024 H0Z" fill="#002ED0" opacity=".10"/>
+
+    <!-- The orb is deliberately simple: one translucent fill and one white rim. -->
+    <circle cx="512" cy="512" r="252" fill="url(#orb)" stroke="url(#rim)" stroke-width="19"/>
+
+    <!-- Broad, soft Materia-like reflection; no starburst or point glint. -->
+    <path d="M302 451
+             C316 389 374 331 446 310
+             C491 297 532 306 548 326
+             C563 345 545 365 517 381
+             C455 416 393 461 347 506
+             C320 532 291 505 302 451Z"
+          fill="url(#shine)" opacity=".84" filter="url(#shineSoft)"/>
+  </g>
+</svg>

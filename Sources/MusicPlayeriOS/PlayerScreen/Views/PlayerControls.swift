@@ -36,6 +36,8 @@ struct PlayerControls: View {
     let elapsedSeconds: TimeInterval
     let totalSeconds: TimeInterval
     let disabled: Bool
+    let isCompact: Bool
+    let showsPill: Bool
     let onPrevious: () async -> Void
     let onTogglePlayPause: () async -> Void
     let onNext: () async -> Void
@@ -46,11 +48,11 @@ struct PlayerControls: View {
     let onAddTracks: () -> Void
 
     var body: some View {
-        VStack(spacing: PlayerStyles.interSectionSpacing) {
+        VStack(spacing: sectionSpacing) {
             ZStack {
-                VStack(spacing: PlayerStyles.interSectionSpacing) {
+                VStack(spacing: sectionSpacing) {
                     ZStack {
-                        VStack(spacing: PlayerStyles.interSectionSpacing) {
+                        VStack(spacing: sectionSpacing) {
                             trackFileNameSection
                             metadataSection
                         }
@@ -74,7 +76,7 @@ struct PlayerControls: View {
                 }
             }
 
-            VStack(spacing: PlayerStyles.bottomRowVerticalSpacing) {
+            VStack(spacing: bottomRowSpacing) {
                 HStack(spacing: PlayerStyles.glassButtonSpacing) {
                     Button {
                         Task { await onPrevious() }
@@ -113,52 +115,33 @@ struct PlayerControls: View {
                     .opacity(disabled ? PlayerStyles.disabledOpacity : 1)
                 }
 
-                HStack {
-                    Spacer()
-
-                    HStack(spacing: PlayerStyles.pillHorizontalSpacing) {
-                        Button {
-                            onShowQueue()
-                        } label: {
-                            Image(systemName: SystemImages.listBullet)
-                                .font(.system(size: PlayerStyles.smallerIconSize))
-                                .foregroundStyle(Color.accentColor)
-                        }
-                        .buttonStyle(BounceButtonStyle())
-                        .disabled(disabled)
-                        .opacity(disabled ? PlayerStyles.disabledOpacity : 1)
-
-                        Button {
-                            Task { await onToggleShuffle() }
-                        } label: {
-                            Image(systemName: SystemImages.shuffle)
-                                .font(.system(size: PlayerStyles.smallerIconSize))
-                                .foregroundStyle(isShuffled ? Color.accentColor : .secondary)
-                        }
-                        .buttonStyle(BounceButtonStyle())
-                        .disabled(disabled)
-                        .opacity(disabled ? PlayerStyles.disabledOpacity : 1)
-
-                        Button {
-                            Task { await onToggleLooping() }
-                        } label: {
-                            Image(systemName: SystemImages.repeat)
-                                .font(.system(size: PlayerStyles.smallerIconSize))
-                                .foregroundStyle(isLooping ? Color.accentColor : .secondary)
-                        }
-                        .buttonStyle(BounceButtonStyle())
-                        .disabled(disabled || hasLoadError)
-                        .opacity(disabled || hasLoadError ? PlayerStyles.disabledOpacity : 1)
-                    }
-                    .padding(.horizontal, PlayerStyles.pillEdgePadding)
-                    .padding(.vertical, PlayerStyles.pillVerticalPadding)
-                    .background(glassPillBackground())
-
-                    Spacer()
+                if showsPill {
+                    PlayerPill(
+                        isShuffled: isShuffled,
+                        isLooping: isLooping,
+                        disabled: disabled,
+                        hasLoadError: hasLoadError,
+                        onShowQueue: onShowQueue,
+                        onToggleShuffle: onToggleShuffle,
+                        onToggleLooping: onToggleLooping
+                    )
+                    .frame(maxWidth: .infinity)
                 }
             }
         }
-        .padding(PlayerStyles.controlsPadding)
+        .padding(controlsPadding)
+    }
+
+    private var sectionSpacing: CGFloat {
+        isCompact ? PlayerStyles.landscapeInterSectionSpacing : PlayerStyles.interSectionSpacing
+    }
+
+    private var bottomRowSpacing: CGFloat {
+        isCompact ? PlayerStyles.landscapeBottomRowVerticalSpacing : PlayerStyles.bottomRowVerticalSpacing
+    }
+
+    private var controlsPadding: CGFloat {
+        isCompact ? PlayerStyles.landscapeControlsPadding : PlayerStyles.controlsPadding
     }
 
     private var emptyStateSection: some View {
@@ -200,22 +183,6 @@ struct PlayerControls: View {
     }
 
     private func glassEmptyStateButtonBackground() -> some View {
-        Capsule()
-            .fill(PlayerStyles.glassMaterial)
-            .shadow(
-                color: .black.opacity(PlayerStyles.shadowOpacity),
-                radius: PlayerStyles.baseUnit,
-                x: 0,
-                y: PlayerStyles.baseUnit / 2
-            )
-            .overlay(Capsule()
-                .stroke(
-                    PlayerStyles.glassStrokeColor.opacity(PlayerStyles.strokeOpacity),
-                    lineWidth: PlayerStyles.strokeLineWidth
-                ))
-    }
-
-    private func glassPillBackground() -> some View {
         Capsule()
             .fill(PlayerStyles.glassMaterial)
             .shadow(

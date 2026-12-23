@@ -26,7 +26,6 @@ struct EqualizerView: View {
         .animation(.linear(duration: EqualizerViewStyles.bucketTransitionDuration), value: buckets)
         .animation(.easeOut(duration: EqualizerViewStyles.playingTransitionDuration), value: isPlaying)
         .aspectRatio(1, contentMode: .fit)
-        .padding(.horizontal, PlayerStyles.squarePadding)
     }
 
     private func spectrumBars(containerHeight: CGFloat) -> some View {

@@ -2,11 +2,11 @@ import Logging
 import MusicPlayer
 import UIKit
 
-// TODOWDB: add schematic system images
-// TODOWDB: generate the icon for the app
-// TODOWDB: add the proper name
+// TODOWDB: add nicer visual flair
 // TODOWDB: fix the race condition where music import may not finish sometimes
 // TODOWDB: allow queueing the track
+// TODOWDB: fix tracks rows not being clickable along the whole width
+// TODOWDB: make import animation more appealing
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG

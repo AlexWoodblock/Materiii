@@ -91,6 +91,8 @@ struct FolderContentsView: View {
                                 }
                             }
                             .padding(.vertical, FileBrowserStyles.rowVerticalPadding)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .swipeActions(edge: .trailing) {

@@ -8,6 +8,9 @@ test_assets/**
 
 .DS_Store
 
+## Generated app icon
+Sources/MusicPlayeriOS/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+
 ## User settings
 xcuserdata/
 

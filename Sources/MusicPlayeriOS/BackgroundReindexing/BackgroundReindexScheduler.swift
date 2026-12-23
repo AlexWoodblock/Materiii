@@ -5,8 +5,8 @@ import Logging
 
 @MainActor
 final class BackgroundReindexScheduler {
-    private static let logger = Logger(label: "BackgroundReindexScheduler")
-    private static let taskIdentifier = "com.woodblockwithoutco.RetroPlayer.reindex"
+    private nonisolated static let logger = Logger(label: "BackgroundReindexScheduler")
+    private nonisolated static let taskIdentifier = "com.woodblockwithoutco.RetroPlayer.reindex"
     private static let reindexInterval: TimeInterval = 24 * 60 * 60
 
     private let indexer: MusicLibraryIndexer

@@ -1,4 +1,4 @@
-# MusicPlayerApp
+# Materiii
 
 ## Prerequisites
 
@@ -18,7 +18,7 @@ xcodegen generate
 lefthook install
 ```
 
-Open `MusicPlayerApp.xcodeproj` and run on an iOS 17+ device or simulator.
+Open `Materiii.xcodeproj` and run on an iOS 17+ device or simulator.
 
 ## How to prepare the project for running on an iOS device
 
