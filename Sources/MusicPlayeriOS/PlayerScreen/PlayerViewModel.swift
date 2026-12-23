@@ -82,7 +82,7 @@ final class PlayerViewModel {
         guard queueViewModel.originalTracks.isEmpty else {
             guard let track = queueViewModel.originalTracks.first else { return }
             queueViewModel.currentTrack = track
-            await load(track: track)
+            await load(track: track, autoPlay: false)
             return
         }
 
@@ -141,7 +141,7 @@ final class PlayerViewModel {
                 isLooping = true
             }
 
-            await load(track: restoredTrack)
+            await load(track: restoredTrack, autoPlay: false)
         } catch {
             Self.logger.error("Failed to restore playback state", metadata: [
                 "error": .string(error.localizedDescription),
@@ -187,7 +187,7 @@ final class PlayerViewModel {
         await load(track: track)
     }
 
-    private func load(track: QueueTrack) async {
+    private func load(track: QueueTrack, autoPlay: Bool = true) async {
         canPlay = true
         hasLoadError = false
         error = nil
@@ -263,7 +263,9 @@ final class PlayerViewModel {
 
                 let savedOptions: MusicPlayerOptions = isLooping ? [.looping] : []
                 try await player.set(options: savedOptions)
-                try await player.play()
+                if autoPlay {
+                    try await player.play()
+                }
 
                 saveState()
             } catch {
