@@ -108,6 +108,7 @@ final class QueueViewModel {
 
     func setShuffleEnabled(_ enabled: Bool) {
         isShuffled = enabled
+        onStateChange?()
     }
 
     var shuffledURLPaths: [String] {
@@ -116,13 +117,31 @@ final class QueueViewModel {
 
     func restoreShuffledOrder(from paths: [String]) {
         let pathToTrack = Dictionary(uniqueKeysWithValues: originalTracks.map { ($0.url.path, $0) })
-        shuffledTracks = paths.compactMap { pathToTrack[$0] }
-        if shuffledTracks.count == originalTracks.count {
-            isShuffled = true
-        } else {
+        let fileNameToTrack = Dictionary(uniqueKeysWithValues: originalTracks.map { ($0.url.lastPathComponent, $0) })
+        var restored: [QueueTrack] = []
+        var seenPaths = Set<String>()
+        for savedPath in paths {
+            let fileName = URL(fileURLWithPath: savedPath).lastPathComponent
+            guard let track = pathToTrack[savedPath] ?? fileNameToTrack[fileName],
+                  !seenPaths.contains(track.url.path)
+            else {
+                continue
+            }
+            restored.append(track)
+            seenPaths.insert(track.url.path)
+        }
+
+        guard !restored.isEmpty else {
             shuffledTracks = originalTracks
             isShuffled = false
+            return
         }
+
+        for track in originalTracks where !seenPaths.contains(track.url.path) {
+            restored.append(track)
+        }
+        shuffledTracks = restored
+        isShuffled = true
     }
 
     func nextTrack() -> QueueTrack? {

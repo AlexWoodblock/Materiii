@@ -41,6 +41,8 @@ final class PlayerViewModel {
     private var frequencyTask: Task<Void, Never>?
     private var activeLoadTask: Task<Void, Never>?
     private var indexingUpdatesTask: Task<Void, Never>?
+    private var pendingSaveTask: Task<Void, Never>?
+    private var didLoadInitial = false
 
     init(trackFactory: QueueTrackFactory, stateManager: PlaybackStateManager) {
         self.trackFactory = trackFactory
@@ -94,8 +96,11 @@ final class PlayerViewModel {
     }
 
     func loadInitial() async {
+        guard !didLoadInitial else { return }
+        didLoadInitial = true
+
         guard queueViewModel.originalTracks.isEmpty else {
-            guard let track = queueViewModel.originalTracks.first else { return }
+            guard let track = queueViewModel.currentTrack ?? queueViewModel.originalTracks.first else { return }
             queueViewModel.currentTrack = track
             await load(track: track, autoPlay: false)
             return
@@ -109,96 +114,102 @@ final class PlayerViewModel {
             Self.logger.error("Saved folder no longer exists", metadata: [
                 "folder": .string(savedState.folderName),
             ])
-            await stateManager.clear()
+            await clearSavedState()
             return
         }
 
-        let fileURL = URL(fileURLWithPath: savedState.fileURLPath)
-        guard FileManager.default.fileExists(atPath: fileURL.path) else {
-            Self.logger.error("Saved file no longer exists", metadata: [
-                "file": .string(savedState.fileURLPath),
-            ])
-            await stateManager.clear()
-            return
-        }
+        let savedTrackURL = resolveTrackURL(savedPath: savedState.fileURLPath, folderURL: folderURL)
 
         do {
             let tracks = try await trackFactory.loadTracks(fromFolderNamed: savedState.folderName)
 
-            if savedState.isShuffled {
-                let savedPaths = Set(savedState.shuffledURLPaths)
-                let folderPaths = Set(tracks.map(\.url.path))
-                guard savedPaths == folderPaths else {
-                    Self.logger.error("Shuffle order mismatch: folder files changed since last save")
-                    await stateManager.clear()
-                    return
-                }
-            }
-
             currentFolderName = savedState.folderName
+            isLooping = savedState.isLooping
             queueViewModel.setInitialTracks(tracks)
 
             if savedState.isShuffled {
                 queueViewModel.restoreShuffledOrder(from: savedState.shuffledURLPaths)
             }
 
-            guard let restoredTrack = queueViewModel.originalTracks
-                .first(where: { $0.url.path == savedState.fileURLPath })
-            else {
-                Self.logger.error("Saved track not found in folder tracks")
-                await stateManager.clear()
+            let restoredTrack: QueueTrack
+            if let matchingTrack = queueViewModel.originalTracks
+                .first(where: { $0.url.standardizedFileURL.path == savedTrackURL.standardizedFileURL.path })
+            {
+                restoredTrack = matchingTrack
+            } else if let fallbackTrack = queueViewModel.originalTracks.first {
+                Self.logger.error("Saved track no longer exists in folder, restoring first track", metadata: [
+                    "track": .string(savedState.fileURLPath),
+                ])
+                restoredTrack = fallbackTrack
+            } else {
+                await clearSavedState()
                 return
             }
 
             queueViewModel.currentTrack = restoredTrack
-
-            if savedState.isLooping {
-                isLooping = true
-            }
-
             await load(track: restoredTrack, autoPlay: false)
         } catch {
             Self.logger.error("Failed to restore playback state", metadata: [
                 "error": .string(error.localizedDescription),
             ])
-            await stateManager.clear()
+            await clearSavedState()
         }
+    }
+
+    private func resolveTrackURL(savedPath: String, folderURL: URL) -> URL {
+        guard savedPath.hasPrefix("/") else {
+            return folderURL.appendingPathComponent(savedPath)
+        }
+        return folderURL.appendingPathComponent(URL(fileURLWithPath: savedPath).lastPathComponent)
     }
 
     private func saveState() {
         guard let folderName = currentFolderName, let track = queueViewModel.currentTrack else { return }
 
-        let shuffledPaths: [String] = if queueViewModel.isShuffled {
-            queueViewModel.shuffledURLPaths
-        } else {
-            []
-        }
+        let trackPath = track.url.lastPathComponent
+        let loopingState = isLooping
+        let shuffledState = queueViewModel.isShuffled
+        let shuffledPaths: [String] = shuffledState
+            ? queueViewModel.shuffledURLPaths.map { URL(fileURLWithPath: $0).lastPathComponent }
+            : []
+        let previousSaveTask = pendingSaveTask
 
-        Task {
+        pendingSaveTask = Task {
+            await previousSaveTask?.value
             await stateManager.save(
                 folderName: folderName,
-                fileURLPath: track.url.path,
-                isLooping: isLooping,
-                isShuffled: queueViewModel.isShuffled,
+                fileURLPath: trackPath,
+                isLooping: loopingState,
+                isShuffled: shuffledState,
                 shuffledURLPaths: shuffledPaths
             )
         }
     }
 
+    private func clearSavedState() async {
+        let pendingSaveTask = pendingSaveTask
+        self.pendingSaveTask = nil
+        await pendingSaveTask?.value
+        await stateManager.clear()
+    }
+
     func next() async {
         guard let track = queueViewModel.nextTrack() else { return }
         queueViewModel.currentTrack = track
+        saveState()
         await load(track: track)
     }
 
     func previous() async {
         guard let track = queueViewModel.previousTrack() else { return }
         queueViewModel.currentTrack = track
+        saveState()
         await load(track: track)
     }
 
     func selectTrack(_ track: QueueTrack) async {
         queueViewModel.currentTrack = track
+        saveState()
         await load(track: track)
     }
 
@@ -217,7 +228,7 @@ final class PlayerViewModel {
 
         guard let nextTrack = queueViewModel.currentTrack else {
             currentFolderName = nil
-            await stateManager.clear()
+            await clearSavedState()
             return
         }
         await load(track: nextTrack, autoPlay: false)
@@ -304,9 +315,6 @@ final class PlayerViewModel {
                         self?.elapsedSeconds = seconds
                     }
                 }
-
-                let initialOptions = await player.currentOptions
-                isLooping = initialOptions.contains(.looping)
 
                 optionsTask = Task { [weak self] in
                     for await options in player.options {
