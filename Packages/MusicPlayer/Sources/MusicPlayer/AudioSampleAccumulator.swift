@@ -36,6 +36,19 @@ final class AudioSampleAccumulator: @unchecked Sendable {
         return count
     }
 
+    func readLatest(into destination: UnsafeMutablePointer<Float>, maxCount: Int) -> Int {
+        let wc = writeCount.load(ordering: .acquiring)
+        let available = min(maxCount, capacity, wc)
+        guard available > 0 else { return 0 }
+
+        let start = wc &- available
+        for i in 0 ..< available {
+            destination[i] = buffer[(start + i) % capacity]
+        }
+        readCount.store(wc, ordering: .releasing)
+        return available
+    }
+
     var availableSamples: Int {
         writeCount.load(ordering: .acquiring) &- readCount.load(ordering: .relaxed)
     }

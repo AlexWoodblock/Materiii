@@ -10,4 +10,6 @@ enum EqualizerViewStyles {
     static let backdropOpacity: Double = 1
     static let backdropScale: CGFloat = 1.04
     static let backdropSaturation: Double = 1.5
+    static let bucketTransitionDuration: Double = 0.12
+    static let playingTransitionDuration: Double = 0.2
 }

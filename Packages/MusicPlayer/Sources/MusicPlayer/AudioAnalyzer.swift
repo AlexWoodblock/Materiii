@@ -60,7 +60,7 @@ final class AudioAnalyzer: @unchecked Sendable {
     }
 
     func process(accumulator: AudioSampleAccumulator) {
-        let count = accumulator.read(into: &readBuffer, maxCount: fftSize)
+        let count = accumulator.readLatest(into: &readBuffer, maxCount: fftSize)
         guard count == fftSize else { return }
 
         vDSP_vmul(readBuffer, 1, window, 1, &readBuffer, 1, vDSP_Length(fftSize))

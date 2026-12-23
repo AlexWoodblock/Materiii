@@ -23,7 +23,8 @@ struct EqualizerView: View {
             }
             .padding(.horizontal, PlayerStyles.squarePadding - EqualizerViewStyles.glassCornerRadius)
         }
-        .animation(.default, value: isPlaying)
+        .animation(.linear(duration: EqualizerViewStyles.bucketTransitionDuration), value: buckets)
+        .animation(.easeOut(duration: EqualizerViewStyles.playingTransitionDuration), value: isPlaying)
         .aspectRatio(1, contentMode: .fit)
         .padding(.horizontal, PlayerStyles.squarePadding)
     }
