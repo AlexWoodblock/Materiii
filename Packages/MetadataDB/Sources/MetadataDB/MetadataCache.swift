@@ -62,7 +62,7 @@ public actor MetadataCache {
         for url in uncached {
             let fallback = MusicMetadata(
                 title: url.deletingPathExtension().lastPathComponent,
-                author: String(localized: "metadata.unknown", bundle: .module),
+                author: String(localized: .metadataUnknown),
                 game: nil,
                 duration: nil
             )

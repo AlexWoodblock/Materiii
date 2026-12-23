@@ -4,6 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "MusicPlayer",
+    defaultLocalization: "en",
     platforms: [
         .macOS(.v15),
         .iOS(.v26),

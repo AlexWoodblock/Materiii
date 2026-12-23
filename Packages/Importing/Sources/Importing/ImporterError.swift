@@ -7,9 +7,9 @@ public enum ImporterError: Error, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case let .sourceFolderNotFound(url):
-            String(format: String(localized: "error.sourceFolderNotFound", bundle: .module), url.path)
+            String(localized: .errorSourceFolderNotFound(url.path))
         case .noSupportedFiles:
-            String(localized: "error.noSupportedFiles", bundle: .module)
+            String(localized: .errorNoSupportedFiles)
         }
     }
 }
