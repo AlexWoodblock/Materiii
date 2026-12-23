@@ -185,11 +185,11 @@ final class PlayerViewModel {
         let url = track.url
         guard let format = SystemTypeResolver.resolve(byPath: url.path) else {
             hasLoadError = true
-            error = String(localized: "error.unsupportedFileFormat")
+            error = String(localized: .errorUnsupportedFileFormat)
             metadata = MusicMetadata(
                 title: track.title,
-                author: String(localized: "metadata.unknown"),
-                game: String(localized: "metadata.unknown"),
+                author: String(localized: .metadataUnknown),
+                game: String(localized: .metadataUnknown),
                 duration: nil
             )
             return
@@ -255,8 +255,8 @@ final class PlayerViewModel {
                 frequencyBuckets = .init(repeating: 0, count: 0)
                 metadata = MusicMetadata(
                     title: track.title,
-                    author: String(localized: "metadata.unknown"),
-                    game: String(localized: "metadata.unknown"),
+                    author: String(localized: .metadataUnknown),
+                    game: String(localized: .metadataUnknown),
                     duration: nil
                 )
                 self.error = error.localizedDescription

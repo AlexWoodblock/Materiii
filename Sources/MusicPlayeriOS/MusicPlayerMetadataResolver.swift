@@ -21,7 +21,7 @@ extension ResolverError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedFormat:
-            String(localized: "error.unsupportedMusicFileFormat")
+            String(localized: .errorUnsupportedMusicFileFormat)
         }
     }
 }

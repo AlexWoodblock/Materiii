@@ -1,7 +1,6 @@
 import Core
 import Foundation
 
-// TODOWDB: fix remote metadata not appearing
 public final class MusicPlayerFactory {
     public init() {}
 

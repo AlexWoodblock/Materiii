@@ -1,4 +1,7 @@
 name: MusicPlayerApp
+settings:
+  base:
+    STRING_CATALOG_GENERATE_SYMBOLS: YES
 options:
   bundleIdPrefix: com.woodblockwithoutco
   deploymentTarget:

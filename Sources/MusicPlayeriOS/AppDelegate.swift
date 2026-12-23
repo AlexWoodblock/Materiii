@@ -4,7 +4,12 @@ import UIKit
 
 // TODOWDB: add periodic reindexing using BGProcessingTask
 // TODOWDB: remember last played playlist, when there's none - show an intro screen or something like that
-// TODOWDB: check what happens when looping is turned off during track looping already
+// TODOWDB: reset remote metadata when broken file is being played
+// TODOWDB: fix psflib not being copied for test data
+// TODOWDB: fix filenames being displayed in the queue view
+// TODOWDB: do not start playing the file upon reopening the player
+// TODOWDB: make provisioning profiles management more mature than just automatic
+// TODOWDB: "Shuffle All" and "Play All" buttons are not pressable across whole width
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG

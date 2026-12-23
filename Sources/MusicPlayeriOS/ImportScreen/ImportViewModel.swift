@@ -89,7 +89,7 @@ final class ImportViewModel {
         if fileURLs.count == 1 {
             state = .pickingDestination(fileURL: first)
         } else {
-            state = .pickingFolderName(defaultName: String(localized: "import.defaultFolderName"), folderURL: first)
+            state = .pickingFolderName(defaultName: String(localized: .importDefaultFolderName), folderURL: first)
         }
     }
 

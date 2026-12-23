@@ -66,7 +66,7 @@ struct PlayerView: View {
                 await viewModel.loadInitial()
             }
             .alert(
-                String(localized: "alert.title.error"),
+                String(localized: .alertTitleError),
                 isPresented: Binding(
                     get: { viewModel.error != nil },
                     set: {
@@ -76,7 +76,7 @@ struct PlayerView: View {
                     }
                 )
             ) {
-                Button(String(localized: "alert.button.ok")) { viewModel.dismissError() }
+                Button(String(localized: .alertButtonOk)) { viewModel.dismissError() }
             } message: {
                 Text(viewModel.error ?? "")
             }

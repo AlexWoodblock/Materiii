@@ -76,11 +76,11 @@ struct ImportFlowView: View {
         }
         .alert(
             viewModel.state.isCompleted
-                ? String(localized: "alert.title.success")
-                : String(localized: "alert.title.error"),
+                ? String(localized: .alertTitleSuccess)
+                : String(localized: .alertTitleError),
             isPresented: resultAlertBinding
         ) {
-            Button(String(localized: "alert.button.ok")) {
+            Button(String(localized: .alertButtonOk)) {
                 if let url = pickedFolderURL {
                     url.stopAccessingSecurityScopedResource()
                     pickedFolderURL = nil
@@ -92,27 +92,28 @@ struct ImportFlowView: View {
             case let .completed(result):
                 if result.skippedCount > 0 {
                     Text(String(
-                        format: String(localized: "import.completedWithSkipped"),
-                        result.importedCount,
-                        result.skippedCount
+                        localized: .importCompletedWithSkipped(
+                            result.importedCount,
+                            result.skippedCount
+                        )
                     ))
                 } else {
-                    Text(String(format: String(localized: "import.completed"), result.importedCount))
+                    Text(String(localized: .importCompleted(result.importedCount)))
                 }
             case let .failed(error):
-                Text(String(format: String(localized: "import.failed"), error.localizedDescription))
+                Text(String(localized: .importFailed(error.localizedDescription)))
             default:
                 Text("")
             }
         }
-        .alert(String(localized: "import.folderNamePrompt"), isPresented: $showingFolderNameAlert) {
-            TextField(String(localized: "import.folderNamePrompt"), text: $folderName)
-            Button(String(localized: "import.save")) {
+        .alert(String(localized: .importFolderNamePrompt), isPresented: $showingFolderNameAlert) {
+            TextField(String(localized: .importFolderNamePrompt), text: $folderName)
+            Button(String(localized: .importSave)) {
                 if case let .pickingFolderName(_, folderURL) = viewModel.state {
                     viewModel.confirmFolderImport(name: folderName, folderURL: folderURL)
                 }
             }
-            Button(String(localized: "alert.button.cancel"), role: .cancel) {
+            Button(String(localized: .alertButtonCancel), role: .cancel) {
                 if let url = pickedFolderURL {
                     url.stopAccessingSecurityScopedResource()
                     pickedFolderURL = nil
@@ -182,7 +183,7 @@ private struct ImportingOverlay: View {
                         .progressViewStyle(.linear)
                         .frame(width: ImportStyles.progressViewWidth)
                         .tint(PlayerStyles.overlayContentColor)
-                    Text(String(localized: "import.title"))
+                    Text(String(localized: .importTitle))
                         .font(.caption)
                         .foregroundColor(PlayerStyles.overlayContentColor)
                 }
@@ -203,7 +204,7 @@ private struct DestinationPickerView: View {
     var body: some View {
         NavigationStack {
             List {
-                Button(String(localized: "import.newFolder")) {
+                Button(String(localized: .importNewFolder)) {
                     folderName = ""
                     showingFolderNameAlert = true
                     showingDestinationSheet = false
@@ -220,11 +221,11 @@ private struct DestinationPickerView: View {
                 }
             }
             .listStyle(.plain)
-            .navigationTitle(String(localized: "import.title"))
+            .navigationTitle(String(localized: .importTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "alert.button.ok")) {
+                    Button(String(localized: .alertButtonOk)) {
                         viewModel.hide()
                         showingDestinationSheet = false
                     }

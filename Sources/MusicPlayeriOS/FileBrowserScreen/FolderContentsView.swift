@@ -34,15 +34,15 @@ struct FolderContentsView: View {
         return VStack {
             if trackURLs.isEmpty {
                 ContentUnavailableView(
-                    String(localized: "filebrowser.emptyFolder"),
+                    String(localized: .filebrowserEmptyFolder),
                     systemImage: SystemImages.musicNote,
-                    description: Text(String(localized: "filebrowser.emptyFolderDescription"))
+                    description: Text(String(localized: .filebrowserEmptyFolderDescription))
                 )
             } else if filteredTrackURLs.isEmpty {
                 ContentUnavailableView(
-                    String(localized: "filebrowser.search.noResults"),
+                    String(localized: .filebrowserSearchNoResults),
                     systemImage: SystemImages.magnifyingglass,
-                    description: Text(String(localized: "filebrowser.search.noResultsDescription"))
+                    description: Text(String(localized: .filebrowserSearchNoResultsDescription))
                 )
             } else {
                 List {
@@ -51,7 +51,7 @@ struct FolderContentsView: View {
                             onDismiss()
                         }
                     } label: {
-                        Label(String(localized: "filebrowser.playAll"), systemImage: SystemImages.playCircle)
+                        Label(String(localized: .filebrowserPlayAll), systemImage: SystemImages.playCircle)
                             .foregroundStyle(Color.accentColor)
                     }
                     .buttonStyle(.plain)
@@ -61,7 +61,7 @@ struct FolderContentsView: View {
                             onDismiss()
                         }
                     } label: {
-                        Label(String(localized: "filebrowser.shuffleAll"), systemImage: SystemImages.shuffle)
+                        Label(String(localized: .filebrowserShuffleAll), systemImage: SystemImages.shuffle)
                             .foregroundStyle(Color.accentColor)
                     }
                     .buttonStyle(.plain)

@@ -33,21 +33,21 @@ struct FileBrowserView: View {
                     ProgressView()
                 } else if let error = viewModel.errorMessage {
                     ContentUnavailableView(
-                        String(localized: "filebrowser.error"),
+                        String(localized: .filebrowserError),
                         systemImage: SystemImages.exclamationmarkCircle,
                         description: Text(error)
                     )
                 } else if viewModel.folders.isEmpty {
                     ContentUnavailableView(
-                        String(localized: "filebrowser.empty"),
+                        String(localized: .filebrowserEmpty),
                         systemImage: SystemImages.musicNoteList,
-                        description: Text(String(localized: "filebrowser.emptyDescription"))
+                        description: Text(String(localized: .filebrowserEmptyDescription))
                     )
                 } else if filteredFolders.isEmpty {
                     ContentUnavailableView(
-                        String(localized: "filebrowser.search.noResults"),
+                        String(localized: .filebrowserSearchNoResults),
                         systemImage: SystemImages.magnifyingglass,
-                        description: Text(String(localized: "filebrowser.search.noResultsDescription"))
+                        description: Text(String(localized: .filebrowserSearchNoResultsDescription))
                     )
                 } else {
                     List(filteredFolders, id: \.self) { folder in
@@ -71,7 +71,7 @@ struct FileBrowserView: View {
                 }
             }
             .listStyle(.plain)
-            .navigationTitle(String(localized: "filebrowser.title"))
+            .navigationTitle(String(localized: .filebrowserTitle))
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
             .toolbar {

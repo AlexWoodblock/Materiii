@@ -100,6 +100,42 @@
         }
       }
     },
+    "filebrowser.error" : {
+      "comment" : "Title shown when the file browser fails to load music folders",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to load music"
+          }
+        }
+      }
+    },
+    "filebrowser.empty" : {
+      "comment" : "Message shown when no music folders have been imported",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No music yet"
+          }
+        }
+      }
+    },
+    "filebrowser.emptyDescription" : {
+      "comment" : "Description shown when no music folders have been imported",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import music to get started."
+          }
+        }
+      }
+    },
     "filebrowser.emptyFolder" : {
       "comment" : "Message shown when a folder has no supported audio files",
       "extractionState" : "manual",

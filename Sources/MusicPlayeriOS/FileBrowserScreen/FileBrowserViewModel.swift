@@ -20,6 +20,18 @@ final class FileBrowserViewModel {
         self.trackFactory = trackFactory
     }
 
+    private func directoryContents(at directory: URL) throws -> [URL] {
+        guard FileManager.default.fileExists(atPath: directory.path) else {
+            return []
+        }
+
+        return try FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: [.isDirectoryKey, .isRegularFileKey],
+            options: [.skipsHiddenFiles]
+        )
+    }
+
     func loadFolders() async {
         await MainActor.run {
             isLoading = true
@@ -27,19 +39,7 @@ final class FileBrowserViewModel {
         }
 
         do {
-            let musicDir = try FileManager.default.url(
-                for: .documentDirectory,
-                in: .userDomainMask,
-                appropriateFor: nil,
-                create: false
-            )
-            .appendingPathComponent("Music", isDirectory: true)
-
-            let contents = try FileManager.default.contentsOfDirectory(
-                at: musicDir,
-                includingPropertiesForKeys: [.isDirectoryKey],
-                options: [.skipsHiddenFiles]
-            )
+            let contents = try directoryContents(at: trackFactory.musicDirectory)
 
             let loadedFolders = contents
                 .filter { url in
@@ -65,19 +65,8 @@ final class FileBrowserViewModel {
 
     func loadTracks(in folder: String) async {
         do {
-            let folderURL = try FileManager.default.url(
-                for: .documentDirectory,
-                in: .userDomainMask,
-                appropriateFor: nil,
-                create: false
-            )
-            .appendingPathComponent("Music/\(folder)", isDirectory: true)
-
-            let contents = try FileManager.default.contentsOfDirectory(
-                at: folderURL,
-                includingPropertiesForKeys: [.isRegularFileKey],
-                options: [.skipsHiddenFiles]
-            )
+            let folderURL = trackFactory.musicDirectory.appendingPathComponent(folder, isDirectory: true)
+            let contents = try directoryContents(at: folderURL)
 
             let fileURLs = contents
                 .filter { url in
