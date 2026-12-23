@@ -30,8 +30,19 @@ final class BackgroundReindexScheduler {
     }
 
     func scheduleNext() {
-        BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.taskIdentifier)
+        BGTaskScheduler.shared.getPendingTaskRequests { [weak self] requests in
+            let hasPendingRequest = requests.contains { $0.identifier == Self.taskIdentifier }
+            guard !hasPendingRequest else {
+                Self.logger.debug("Background reindex already scheduled")
+                return
+            }
+            Task { @MainActor [weak self] in
+                self?.submitNextRequest()
+            }
+        }
+    }
 
+    private func submitNextRequest() {
         let request = BGProcessingTaskRequest(identifier: Self.taskIdentifier)
         request.earliestBeginDate = Date(timeIntervalSinceNow: Self.reindexInterval)
         request.requiresNetworkConnectivity = false
@@ -48,7 +59,7 @@ final class BackgroundReindexScheduler {
     }
 
     private func handle(_ task: BGProcessingTask) {
-        scheduleNext()
+        submitNextRequest()
         didCompleteCurrentTask = false
 
         let workTask = Task { @MainActor [weak self] in

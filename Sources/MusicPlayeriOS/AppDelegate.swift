@@ -2,7 +2,6 @@ import Logging
 import MusicPlayer
 import UIKit
 
-// TODOWDB: remember last played playlist, when there's none - show an intro screen or something like that
 // TODOWDB: add schematic system images
 // TODOWDB: generate the icon for the app
 // TODOWDB: add the proper name

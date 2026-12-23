@@ -20,6 +20,7 @@ struct PlayerControls: View {
     private static let minimumProgress: Double = 0
     private static let maximumProgress: Double = 1
 
+    let showsTrackDetails: Bool
     let trackName: String
     let fileName: String
     let title: String?
@@ -41,9 +42,11 @@ struct PlayerControls: View {
 
     var body: some View {
         VStack(spacing: PlayerStyles.interSectionSpacing) {
-            trackFileNameSection
-            metadataSection
-            progressSection
+            if showsTrackDetails {
+                trackFileNameSection
+                metadataSection
+                progressSection
+            }
 
             VStack(spacing: PlayerStyles.bottomRowVerticalSpacing) {
                 HStack(spacing: PlayerStyles.glassButtonSpacing) {

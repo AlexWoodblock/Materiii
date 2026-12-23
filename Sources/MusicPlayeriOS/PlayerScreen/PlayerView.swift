@@ -41,6 +41,7 @@ struct PlayerView: View {
                     .frame(maxWidth: .infinity)
 
                     PlayerControls(
+                        showsTrackDetails: viewModel.canPlay,
                         trackName: viewModel.trackName,
                         fileName: viewModel.fileName,
                         title: viewModel.metadata?.title,
