@@ -8,7 +8,7 @@ struct ImportFlowView: View {
     @Environment(ImportViewModel.self)
     private var viewModel
 
-    @State private var showingPicker = false
+    @Binding var showingPicker: Bool
     @State private var showingFolderNameAlert = false
     @State private var showingDestinationSheet = false
     @State private var folderName = ""

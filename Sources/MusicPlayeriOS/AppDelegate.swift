@@ -2,6 +2,8 @@ import Logging
 import MusicPlayer
 import UIKit
 
+// TODOWDB: add a little bit of color bleed below the chart
+// TODOWDB: add nicer animations for track changes
 // TODOWDB: add schematic system images
 // TODOWDB: generate the icon for the app
 // TODOWDB: add the proper name

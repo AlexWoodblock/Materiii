@@ -8,6 +8,7 @@ struct PlayerView: View {
 
     @State private var showingQueue = false
     @State private var showingFileBrowser = false
+    @State private var showingImportPicker = false
 
     var body: some View {
         NavigationStack {
@@ -59,11 +60,13 @@ struct PlayerView: View {
                         onNext: { await viewModel.next() },
                         onToggleLooping: { await viewModel.toggleLooping() },
                         onToggleShuffle: { viewModel.toggleShuffle() },
-                        onShowQueue: { showingQueue = true }
+                        onShowQueue: { showingQueue = true },
+                        onSelectPlaylist: { showingFileBrowser = true },
+                        onAddTracks: { showingImportPicker = true }
                     )
                 }
 
-                ImportFlowView()
+                ImportFlowView(showingPicker: $showingImportPicker)
             }
             .task {
                 await viewModel.loadInitial()

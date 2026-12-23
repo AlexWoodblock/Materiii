@@ -39,13 +39,24 @@ struct PlayerControls: View {
     let onToggleLooping: () async -> Void
     let onToggleShuffle: () async -> Void
     let onShowQueue: () -> Void
+    let onSelectPlaylist: () -> Void
+    let onAddTracks: () -> Void
 
     var body: some View {
         VStack(spacing: PlayerStyles.interSectionSpacing) {
-            if showsTrackDetails {
-                trackFileNameSection
-                metadataSection
-                progressSection
+            ZStack {
+                VStack(spacing: PlayerStyles.interSectionSpacing) {
+                    trackFileNameSection
+                    metadataSection
+                    progressSection
+                }
+                .opacity(showsTrackDetails ? 1 : 0)
+                .allowsHitTesting(showsTrackDetails)
+                .accessibilityHidden(!showsTrackDetails)
+
+                if !showsTrackDetails {
+                    emptyStateSection
+                }
             }
 
             VStack(spacing: PlayerStyles.bottomRowVerticalSpacing) {
@@ -135,6 +146,60 @@ struct PlayerControls: View {
         .padding(PlayerStyles.controlsPadding)
     }
 
+    private var emptyStateSection: some View {
+        VStack(spacing: PlayerStyles.emptyStateButtonSpacing) {
+            emptyStateButton(
+                title: String(localized: .playerSelectPlaylist),
+                systemImage: SystemImages.musicNoteList,
+                action: onSelectPlaylist
+            )
+            emptyStateButton(
+                title: String(localized: .playerAddTracks),
+                systemImage: SystemImages.plus,
+                action: onAddTracks
+            )
+        }
+    }
+
+    private func emptyStateButton(
+        title: String,
+        systemImage: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: PlayerStyles.emptyStateButtonIconSpacing) {
+                Image(systemName: systemImage)
+                    .font(.system(size: PlayerStyles.smallerIconSize))
+                    .foregroundStyle(Color.accentColor)
+                Text(title)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Color.accentColor)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, PlayerStyles.emptyStateButtonHorizontalPadding)
+            .padding(.vertical, PlayerStyles.emptyStateButtonVerticalPadding)
+            .background(glassEmptyStateButtonBackground())
+        }
+        .buttonStyle(BounceButtonStyle())
+        .frame(maxWidth: PlayerStyles.emptyStateButtonMaxWidth)
+    }
+
+    private func glassEmptyStateButtonBackground() -> some View {
+        Capsule()
+            .fill(PlayerStyles.glassMaterial)
+            .shadow(
+                color: .black.opacity(PlayerStyles.shadowOpacity),
+                radius: PlayerStyles.baseUnit,
+                x: 0,
+                y: PlayerStyles.baseUnit / 2
+            )
+            .overlay(Capsule()
+                .stroke(
+                    PlayerStyles.glassStrokeColor.opacity(PlayerStyles.strokeOpacity),
+                    lineWidth: PlayerStyles.strokeLineWidth
+                ))
+    }
+
     private func glassPillBackground() -> some View {
         Capsule()
             .fill(PlayerStyles.glassMaterial)
@@ -196,10 +261,10 @@ struct PlayerControls: View {
             ? min(max(elapsed / total, Self.minimumProgress), Self.maximumProgress)
             : Self.minimumProgress
         return VStack(spacing: PlayerStyles.innerSectionSpacing) {
-            if hasKnownDuration {
-                ProgressView(value: progress)
-                    .tint(.accentColor)
-            }
+            ProgressView(value: progress)
+                .tint(.accentColor)
+                .opacity(hasKnownDuration ? 1 : 0)
+                .accessibilityHidden(!hasKnownDuration)
             HStack {
                 Text(formatted(elapsed))
                 Spacer()

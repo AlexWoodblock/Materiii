@@ -18,6 +18,10 @@ class PlayerStyles {
     static let pillEdgePadding: CGFloat = 5 * baseUnit
     static let pillVerticalPadding: CGFloat = 3 * baseUnit
     static let squarePadding: CGFloat = 10 * baseUnit
+    static let emptyStateButtonSpacing: CGFloat = 4 * baseUnit
+    static let emptyStateButtonHorizontalPadding: CGFloat = 5 * baseUnit
+    static let emptyStateButtonVerticalPadding: CGFloat = 3 * baseUnit
+    static let emptyStateButtonIconSpacing: CGFloat = 2 * baseUnit
 
     // MARK: - Icon & Button Sizes
 
@@ -26,6 +30,7 @@ class PlayerStyles {
     static let smallerIconSize: CGFloat = 5 * baseUnit
     static let glassRadiusSmall: CGFloat = 12 * baseUnit
     static let glassRadiusLarge: CGFloat = 20 * baseUnit
+    static let emptyStateButtonMaxWidth: CGFloat = 60 * baseUnit
     static let sheetCornerRadius: CGFloat = 16
 
     // MARK: - Gesture Thresholds

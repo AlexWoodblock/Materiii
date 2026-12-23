@@ -448,6 +448,30 @@
         }
       }
     },
+    "player.addTracks" : {
+      "comment" : "Button in the empty player screen to add tracks",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add tracks"
+          }
+        }
+      }
+    },
+    "player.selectPlaylist" : {
+      "comment" : "Button in the empty player screen to select a playlist",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select your playlist"
+          }
+        }
+      }
+    },
     "queue.header.nowPlaying" : {
       "comment" : "Header text in the queue sheet indicating the currently playing track",
       "extractionState" : "manual",
