@@ -111,6 +111,9 @@ struct PlayerView: View {
                 },
                 onTracksDeleted: { urls in
                     await viewModel.removeTracks(urls)
+                },
+                onFolderRenamed: { oldName, newName, urlMapping in
+                    await viewModel.renameFolder(from: oldName, to: newName, urlMapping: urlMapping)
                 }
             )
             .presentationDetents([.fraction(PlayerStyles.fileBrowserDetentFraction)])

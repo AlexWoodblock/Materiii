@@ -19,6 +19,7 @@ let package = Package(
         .package(path: "../Core"),
         .package(path: "../MetadataDB"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.5.4"),
+        .package(url: "https://github.com/weichsel/ZIPFoundation.git", from: "0.9.19"),
     ],
     targets: [
         .target(
@@ -27,6 +28,7 @@ let package = Package(
                 .product(name: "Core", package: "Core"),
                 .product(name: "MetadataDB", package: "MetadataDB"),
                 .product(name: "Logging", package: "swift-log"),
+                .product(name: "ZIPFoundation", package: "ZIPFoundation"),
             ],
             resources: [.process("Localizable.xcstrings")]
         ),

@@ -93,6 +93,40 @@ final class ImportViewModel {
         }
     }
 
+    func startZipImport(_ zipURLs: [URL]) {
+        guard !zipURLs.isEmpty else { return }
+        if case .importing = state {
+            return
+        }
+
+        state = .importing(progress: 0, currentFile: zipURLs[0].lastPathComponent)
+        Task {
+            let scopedURLs = zipURLs.filter { $0.startAccessingSecurityScopedResource() }
+            defer {
+                scopedURLs.forEach { $0.stopAccessingSecurityScopedResource() }
+            }
+
+            do {
+                var totalImported = 0
+                for (index, zipURL) in zipURLs.enumerated() {
+                    let folderName = zipURL.deletingPathExtension().lastPathComponent
+                    for try await progress in await importer.importZip(zipURL, as: folderName) {
+                        switch progress {
+                        case let .importing(value):
+                            let overall = (Double(index) + value) / Double(zipURLs.count)
+                            self.state = .importing(progress: overall, currentFile: folderName)
+                        case let .done(result):
+                            totalImported += result.importedCount
+                        }
+                    }
+                }
+                self.state = .completed(ImportResult(importedCount: totalImported, skippedCount: 0))
+            } catch {
+                self.state = .failed(error)
+            }
+        }
+    }
+
     func confirmFileImport(urls: [URL], to folderName: String) {
         state = .importing(progress: 0, currentFile: folderName)
         Task {

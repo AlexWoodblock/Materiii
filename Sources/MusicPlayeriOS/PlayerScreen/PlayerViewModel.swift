@@ -187,6 +187,13 @@ final class PlayerViewModel {
         await load(track: track)
     }
 
+    func renameFolder(from oldName: String, to newName: String, urlMapping: [URL: URL]) async {
+        if currentFolderName == oldName {
+            currentFolderName = newName
+        }
+        queueViewModel.moveTracks(urlMapping: urlMapping)
+    }
+
     func removeTracks(_ urls: [URL]) async {
         let wasCurrentRemoved = queueViewModel.removeTracks(with: urls)
         guard wasCurrentRemoved else { return }

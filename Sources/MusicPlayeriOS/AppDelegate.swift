@@ -3,7 +3,10 @@ import MusicPlayer
 import UIKit
 
 // TODOWDB: remember last played playlist, when there's none - show an intro screen or something like that
-// TODOWDB: allow sending whole zip files into the app and forming them into playlists
+// TODOWDB: add schematic system images
+// TODOWDB: generate the icon for the app
+// TODOWDB: add the proper name
+// TODOWDB: fix the bug where remote controls do not work
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG

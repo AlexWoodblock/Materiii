@@ -15,7 +15,7 @@ struct ImportFlowView: View {
 
     @State private var pickedFolderURL: URL?
 
-    private static let utTypes: [UTType] = [.folder] + SystemTypeResolver.supportedExtensions.compactMap {
+    private static let utTypes: [UTType] = [.folder, .zip] + SystemTypeResolver.supportedExtensions.compactMap {
         UTType(filenameExtension: $0)
     }
 
@@ -143,6 +143,11 @@ struct ImportFlowView: View {
         switch result {
         case let .success(urls):
             guard !urls.isEmpty else { return }
+            let zipURLs = urls.filter { $0.pathExtension.lowercased() == "zip" }
+            if !zipURLs.isEmpty {
+                viewModel.startZipImport(zipURLs)
+                return
+            }
             if urls.count == 1, let url = urls.first, url.hasDirectoryPath {
                 _ = url.startAccessingSecurityScopedResource()
                 pickedFolderURL = url

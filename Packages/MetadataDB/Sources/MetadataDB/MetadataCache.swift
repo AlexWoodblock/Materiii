@@ -72,6 +72,28 @@ public actor MetadataCache {
         return indexedURLs
     }
 
+    public func moveMetadata(from oldURL: URL, to newURL: URL) throws {
+        let oldPrefix = cacheKey(for: Self.normalizedURL(oldURL))
+        let newPrefix = cacheKey(for: Self.normalizedURL(newURL))
+        guard !oldPrefix.isEmpty, !newPrefix.isEmpty else { return }
+
+        let context = makeContext()
+        let records = try context.fetch(FetchDescriptor<CachedMetadata>())
+        var didChange = false
+        for record in records {
+            if record.urlPath == oldPrefix {
+                record.urlPath = newPrefix
+                didChange = true
+            } else if record.urlPath.hasPrefix(oldPrefix + "/") {
+                let suffix = String(record.urlPath.dropFirst(oldPrefix.count))
+                record.urlPath = newPrefix + suffix
+                didChange = true
+            }
+        }
+        guard didChange else { return }
+        try context.save()
+    }
+
     public func removeMetadata(for urls: [URL]) throws {
         let keys = Array(Set(urls.map { cacheKey(for: Self.normalizedURL($0)) }))
         guard !keys.isEmpty else { return }

@@ -84,6 +84,20 @@ final class QueueViewModel {
         return wasCurrentRemoved
     }
 
+    func moveTracks(urlMapping: [URL: URL]) {
+        guard !urlMapping.isEmpty else { return }
+        let movedTrack: (QueueTrack) -> QueueTrack = { track in
+            guard let newURL = urlMapping[track.url] else { return track }
+            return QueueTrack(url: newURL, title: track.title, author: track.author)
+        }
+        originalTracks = originalTracks.map(movedTrack)
+        shuffledTracks = shuffledTracks.map(movedTrack)
+        if let currentTrack {
+            self.currentTrack = movedTrack(currentTrack)
+        }
+        onStateChange?()
+    }
+
     func toggleShuffle() {
         isShuffled.toggle()
         if isShuffled {

@@ -19,6 +19,9 @@ packages:
   swift-log:
     url: https://github.com/apple/swift-log
     from: 1.5.4
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation
+    from: 0.9.19
 
 targets:
   MusicPlayeriOS:
@@ -72,6 +75,13 @@ targets:
       path: Supporting/Info-iOS.plist
       properties:
         UILaunchStoryboardName: ""
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: ZIP Archive
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.zip-archive
         BGTaskSchedulerPermittedIdentifiers:
           - com.woodblockwithoutco.RetroPlayer.reindex
         UIBackgroundModes:

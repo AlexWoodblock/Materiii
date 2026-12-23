@@ -16,6 +16,7 @@ final class FileBrowserViewModel {
 
     var onStartPlayback: (([QueueTrack], Bool, Int, String) async -> Void)?
     var onTracksDeleted: (([URL]) async -> Void)?
+    var onFolderRenamed: ((String, String, [URL: URL]) async -> Void)?
 
     init(metadataCache: MetadataCache, trackFactory: QueueTrackFactory) {
         self.metadataCache = metadataCache
@@ -121,6 +122,66 @@ final class FileBrowserViewModel {
         operationErrorMessage = nil
     }
 
+    func renameFolder(_ folder: String, to newName: String) async {
+        let trimmedName = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedName.isEmpty,
+              trimmedName != ".",
+              trimmedName != "..",
+              !trimmedName.contains("/"),
+              !trimmedName.contains(":")
+        else {
+            await MainActor.run {
+                operationErrorMessage = String(localized: .filebrowserRenameInvalidName)
+            }
+            return
+        }
+        guard trimmedName != folder else { return }
+
+        let musicDirectory = trackFactory.musicDirectory
+        let sourceURL = musicDirectory.appendingPathComponent(folder, isDirectory: true)
+        let destinationURL = musicDirectory.appendingPathComponent(trimmedName, isDirectory: true)
+        guard !FileManager.default.fileExists(atPath: destinationURL.path) else {
+            await MainActor.run {
+                operationErrorMessage = String(localized: .filebrowserRenameFolderExists)
+            }
+            return
+        }
+
+        do {
+            let fileURLs = try fileURLs(under: sourceURL)
+            let urlMapping = Dictionary(uniqueKeysWithValues: fileURLs.map { oldURL in
+                let relativePath = relativePath(of: oldURL, under: sourceURL)
+                return (oldURL, destinationURL.appendingPathComponent(relativePath))
+            })
+
+            try FileManager.default.moveItem(at: sourceURL, to: destinationURL)
+            try await metadataCache.moveMetadata(from: sourceURL, to: destinationURL)
+
+            await MainActor.run {
+                if let index = folders.firstIndex(of: folder) {
+                    folders[index] = trimmedName
+                    folders.sort()
+                }
+                if let oldTracks = tracks.removeValue(forKey: folder) {
+                    tracks[trimmedName] = oldTracks.map { urlMapping[$0] ?? $0 }
+                }
+                if let oldMetadata = trackMetadata.removeValue(forKey: folder) {
+                    var newMetadata: [URL: MusicMetadata] = [:]
+                    for (url, metadata) in oldMetadata {
+                        newMetadata[urlMapping[url] ?? url] = metadata
+                    }
+                    trackMetadata[trimmedName] = newMetadata
+                }
+                operationErrorMessage = nil
+            }
+            await onFolderRenamed?(folder, trimmedName, urlMapping)
+        } catch {
+            await MainActor.run {
+                operationErrorMessage = error.localizedDescription
+            }
+        }
+    }
+
     func deleteFolder(_ folder: String) async {
         let folderURL = trackFactory.musicDirectory.appendingPathComponent(folder, isDirectory: true)
         do {
@@ -158,6 +219,14 @@ final class FileBrowserViewModel {
                 operationErrorMessage = error.localizedDescription
             }
         }
+    }
+
+    private func relativePath(of url: URL, under directory: URL) -> String {
+        let directoryPath = directory.standardizedFileURL.path
+        let path = url.standardizedFileURL.path
+        let prefix = directoryPath.hasSuffix("/") ? directoryPath : directoryPath + "/"
+        guard path.hasPrefix(prefix) else { return url.lastPathComponent }
+        return String(path.dropFirst(prefix.count))
     }
 
     private func fileURLs(under directory: URL) throws -> [URL] {

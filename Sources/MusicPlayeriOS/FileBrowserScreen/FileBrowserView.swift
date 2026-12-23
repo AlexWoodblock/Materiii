@@ -6,6 +6,9 @@ import SwiftUI
 struct FileBrowserView: View {
     @State private var viewModel: FileBrowserViewModel
     @State private var searchText = ""
+    @State private var folderToRename: String?
+    @State private var renameText = ""
+    @State private var showingRenameAlert = false
     let onDismiss: () -> Void
 
     init(
@@ -13,11 +16,13 @@ struct FileBrowserView: View {
         metadataCache: MetadataCache,
         onDismiss: @escaping () -> Void,
         onStartPlayback: @escaping ([QueueTrack], Bool, Int, String) async -> Void,
-        onTracksDeleted: @escaping ([URL]) async -> Void
+        onTracksDeleted: @escaping ([URL]) async -> Void,
+        onFolderRenamed: @escaping (String, String, [URL: URL]) async -> Void
     ) {
         let vm = FileBrowserViewModel(metadataCache: metadataCache, trackFactory: trackFactory)
         vm.onStartPlayback = onStartPlayback
         vm.onTracksDeleted = onTracksDeleted
+        vm.onFolderRenamed = onFolderRenamed
         _viewModel = State(initialValue: vm)
         self.onDismiss = onDismiss
     }
@@ -69,6 +74,28 @@ struct FileBrowserView: View {
                                 Image(systemName: SystemImages.trash)
                             }
                             .accessibilityLabel(String(localized: .filebrowserDelete))
+
+                            Button {
+                                folderToRename = folder
+                                renameText = folder
+                                showingRenameAlert = true
+                            } label: {
+                                Image(systemName: SystemImages.pencil)
+                            }
+                            .tint(Color.accentColor)
+                            .accessibilityLabel(String(localized: .filebrowserRename))
+                        }
+                    }
+                    .alert(String(localized: .filebrowserRenameTitle), isPresented: $showingRenameAlert) {
+                        TextField(String(localized: .filebrowserRenamePlaceholder), text: $renameText)
+                        Button(String(localized: .importSave)) {
+                            guard let folder = folderToRename else { return }
+                            let newName = renameText
+                            folderToRename = nil
+                            Task { await viewModel.renameFolder(folder, to: newName) }
+                        }
+                        Button(String(localized: .alertButtonCancel), role: .cancel) {
+                            folderToRename = nil
                         }
                     }
                     .navigationDestination(for: String.self) { folder in

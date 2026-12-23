@@ -112,6 +112,66 @@
         }
       }
     },
+    "filebrowser.rename" : {
+      "comment" : "Rename action for a playlist folder in the file browser",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        }
+      }
+    },
+    "filebrowser.renameTitle" : {
+      "comment" : "Title of the alert for renaming a playlist folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename playlist"
+          }
+        }
+      }
+    },
+    "filebrowser.renamePlaceholder" : {
+      "comment" : "Placeholder for the playlist name text field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlist name"
+          }
+        }
+      }
+    },
+    "filebrowser.renameInvalidName" : {
+      "comment" : "Error message shown when a playlist name is invalid",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid playlist name."
+          }
+        }
+      }
+    },
+    "filebrowser.renameFolderExists" : {
+      "comment" : "Error message shown when a playlist with the new name already exists",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A playlist with this name already exists."
+          }
+        }
+      }
+    },
     "filebrowser.error" : {
       "comment" : "Title shown when the file browser fails to load music folders",
       "extractionState" : "manual",
