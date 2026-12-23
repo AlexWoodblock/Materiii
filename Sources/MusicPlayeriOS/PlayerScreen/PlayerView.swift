@@ -57,6 +57,7 @@ struct PlayerView: View {
                                 })
                     }
                     .frame(maxWidth: .infinity)
+                    .layoutPriority(1)
                     .task(id: viewModel.metadataTrackID) {
                         let previousTrackID = displayedTrackID
                         displayedTrackID = viewModel.metadataTrackID

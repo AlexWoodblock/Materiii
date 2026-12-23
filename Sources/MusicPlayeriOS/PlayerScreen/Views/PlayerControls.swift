@@ -235,6 +235,9 @@ struct PlayerControls: View {
         Text(fileName)
             .font(.caption.monospaced())
             .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .frame(maxWidth: .infinity)
     }
 
     private func glassBackground(size: CGFloat) -> some View {
@@ -256,11 +259,28 @@ struct PlayerControls: View {
 
     private var metadataSection: some View {
         VStack(spacing: PlayerStyles.innerSectionSpacing) {
-            Text(displayText(title)).font(.title2).bold()
-            Text(displayText(author)).font(.subheadline).foregroundStyle(.secondary)
-            Text(displayText(game)).font(.subheadline).foregroundStyle(.secondary)
-            Text(displayText(system)).font(.subheadline).foregroundStyle(.secondary)
+            Text(displayText(title))
+                .font(.title2)
+                .bold()
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Text(displayText(author))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Text(displayText(game))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Text(displayText(system))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
         }
+        .frame(maxWidth: .infinity)
     }
 
     private var metadataTransition: AnyTransition {

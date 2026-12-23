@@ -3,6 +3,8 @@ import Observation
 
 @Observable
 final class QueueViewModel {
+    private static let targetDisplayRowCount = 50000
+
     private(set) var isShuffled: Bool = false
     private(set) var originalTracks: [QueueTrack] = []
     private var shuffledTracks: [QueueTrack] = []
@@ -11,20 +13,45 @@ final class QueueViewModel {
 
     var onStateChange: (() -> Void)?
 
-    var displayItems: [QueueDisplayItem] {
-        let base = isShuffled ? shuffledTracks : originalTracks
-        guard !base.isEmpty else { return [] }
+    private var activeTracks: [QueueTrack] {
+        isShuffled ? shuffledTracks : originalTracks
+    }
 
-        var items: [QueueDisplayItem] = []
-        for cycle in 0 ..< 100 {
-            for (i, track) in base.enumerated() {
-                items.append(.track(track, cycle: cycle, position: i))
-            }
-            if cycle < 99 {
-                items.append(.separator())
-            }
+    var visibleTracks: [QueueTrack] {
+        activeTracks
+    }
+
+    private var cycleRowCount: Int {
+        activeTracks.count + 1
+    }
+
+    private var cycleCount: Int {
+        guard !activeTracks.isEmpty else { return 0 }
+        return max(1, Self.targetDisplayRowCount / cycleRowCount)
+    }
+
+    var displayItemCount: Int {
+        cycleCount * cycleRowCount
+    }
+
+    func displayItem(at index: Int) -> QueueDisplayItem? {
+        Self.displayItem(at: index, in: activeTracks, totalRowCount: displayItemCount)
+    }
+
+    static func displayItem(
+        at index: Int,
+        in tracks: [QueueTrack],
+        totalRowCount: Int
+    ) -> QueueDisplayItem? {
+        guard !tracks.isEmpty, index >= 0, index < totalRowCount else { return nil }
+
+        let blockSize = tracks.count + 1
+        let cycle = index / blockSize
+        let offset = index % blockSize
+        if offset == tracks.count {
+            return .separator(id: "separator-\(cycle)")
         }
-        return items
+        return .track(tracks[offset], cycle: cycle, position: offset)
     }
 
     var currentTrackScrollIndex: Int? {

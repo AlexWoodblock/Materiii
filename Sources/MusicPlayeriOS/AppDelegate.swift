@@ -2,11 +2,11 @@ import Logging
 import MusicPlayer
 import UIKit
 
-// TODOWDB: longer name of the file should not change the size of the chart
 // TODOWDB: add schematic system images
 // TODOWDB: generate the icon for the app
 // TODOWDB: add the proper name
 // TODOWDB: fix the race condition where music import may not finish sometimes
+// TODOWDB: allow queueing the track
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG
