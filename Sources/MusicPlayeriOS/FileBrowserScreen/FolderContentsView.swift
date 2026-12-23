@@ -53,6 +53,8 @@ struct FolderContentsView: View {
                     } label: {
                         Label(String(localized: .filebrowserPlayAll), systemImage: SystemImages.playCircle)
                             .foregroundStyle(Color.accentColor)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
 
@@ -63,6 +65,8 @@ struct FolderContentsView: View {
                     } label: {
                         Label(String(localized: .filebrowserShuffleAll), systemImage: SystemImages.shuffle)
                             .foregroundStyle(Color.accentColor)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
 

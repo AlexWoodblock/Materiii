@@ -6,7 +6,6 @@ import UIKit
 // TODOWDB: remember last played playlist, when there's none - show an intro screen or something like that
 // TODOWDB: reset remote metadata when broken file is being played
 // TODOWDB: fix psflib not being copied for test data
-// TODOWDB: "Shuffle All" and "Play All" buttons are not pressable across whole width
 // TODOWDB: add shuffle button to the row of bottom buttons
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
