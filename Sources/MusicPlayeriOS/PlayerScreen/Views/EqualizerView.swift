@@ -5,22 +5,39 @@ struct EqualizerView: View {
     let isPlaying: Bool
 
     var body: some View {
-        GeometryReader { geo in
-            HStack(alignment: .bottom, spacing: EqualizerViewStyles.barSpacing) {
-                ForEach(buckets.indices, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: EqualizerViewStyles.barCornerRadius)
-                        .fill(Color.accentColor)
-                        .frame(height: barHeight(for: buckets[i], in: geo.size.height))
-                }
+        ZStack {
+            GeometryReader { geo in
+                spectrumBars(containerHeight: geo.size.height)
+                    .scaleEffect(EqualizerViewStyles.backdropScale)
+                    .saturation(EqualizerViewStyles.backdropSaturation)
+                    .blur(radius: EqualizerViewStyles.backdropBlurRadius)
+                    .opacity(EqualizerViewStyles.backdropOpacity)
+                    .clipShape(RoundedRectangle(cornerRadius: EqualizerViewStyles.glassCornerRadius))
             }
-            .animation(.default, value: isPlaying)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .padding(PlayerStyles.baseUnit)
+            .padding(.horizontal, PlayerStyles.squarePadding - EqualizerViewStyles.glassCornerRadius)
+
+            glassBackground
+
+            GeometryReader { geo in
+                spectrumBars(containerHeight: geo.size.height)
+            }
+            .padding(.horizontal, PlayerStyles.squarePadding - EqualizerViewStyles.glassCornerRadius)
         }
-        .padding(.horizontal, PlayerStyles.squarePadding - EqualizerViewStyles.glassCornerRadius)
+        .animation(.default, value: isPlaying)
         .aspectRatio(1, contentMode: .fit)
-        .background(glassBackground)
         .padding(.horizontal, PlayerStyles.squarePadding)
+    }
+
+    private func spectrumBars(containerHeight: CGFloat) -> some View {
+        HStack(alignment: .bottom, spacing: EqualizerViewStyles.barSpacing) {
+            ForEach(buckets.indices, id: \.self) { i in
+                RoundedRectangle(cornerRadius: EqualizerViewStyles.barCornerRadius)
+                    .fill(Color.accentColor)
+                    .frame(height: barHeight(for: buckets[i], in: containerHeight))
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .padding(PlayerStyles.baseUnit)
     }
 
     private func barHeight(for bucket: Float32, in containerHeight: CGFloat) -> CGFloat {
