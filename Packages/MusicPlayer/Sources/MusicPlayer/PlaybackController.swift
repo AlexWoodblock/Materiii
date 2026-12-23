@@ -2,6 +2,7 @@ actor PlaybackController {
     private static let endMonitorInterval: Duration = .milliseconds(100)
     private static let durationMonitorInterval: Duration = .milliseconds(100)
     private static let frequencyAnalysisInterval: Duration = .milliseconds(33)
+    private static let secondsInAttosecond = 1e-18
 
     let playbackStates: AsyncStream<MusicPlaybackState>
     let playbackDuration: AsyncStream<Duration>
@@ -93,6 +94,7 @@ actor PlaybackController {
         switch currentPlaybackState {
         case .paused:
             try decoder.set(options: options)
+            emitCurrentPlaybackDuration()
 
         case .playing:
             stopDurationMonitor()
@@ -105,6 +107,7 @@ actor PlaybackController {
                 startEndMonitorIfNeeded()
                 startDurationMonitor()
                 startFrequencyAnalysis()
+                emitCurrentPlaybackDuration()
             } catch {
                 updateState(.paused)
                 throw error
@@ -112,6 +115,7 @@ actor PlaybackController {
 
         case .ended:
             try decoder.set(options: options)
+            emitCurrentPlaybackDuration()
         }
     }
 
@@ -175,10 +179,35 @@ actor PlaybackController {
             return
         }
 
-        let duration = decoder.currentPlaybackDuration()
+        emitCurrentPlaybackDuration()
+    }
+
+    private func emitCurrentPlaybackDuration() {
+        let rawDuration = decoder.currentPlaybackDuration()
+        let duration = normalizedDuration(rawDuration)
         currentDuration = duration
         AudioSessionHelper.updateElapsedTime(duration)
         playbackDurationContinuation.yield(duration)
+    }
+
+    private func normalizedDuration(_ rawDuration: Duration) -> Duration {
+        guard options.contains(.looping),
+              let totalDuration = decoder.metadata.duration
+        else {
+            return rawDuration
+        }
+
+        let totalSeconds = Self.seconds(from: totalDuration)
+        guard totalSeconds > 0 else {
+            return rawDuration
+        }
+
+        let rawSeconds = Self.seconds(from: rawDuration)
+        return Duration.seconds(rawSeconds.truncatingRemainder(dividingBy: totalSeconds))
+    }
+
+    private static func seconds(from duration: Duration) -> Double {
+        Double(duration.components.seconds) + Double(duration.components.attoseconds) * secondsInAttosecond
     }
 
     private func checkEndedPlayback() async {

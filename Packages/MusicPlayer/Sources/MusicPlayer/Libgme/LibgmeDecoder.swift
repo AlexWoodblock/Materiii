@@ -164,12 +164,25 @@ final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
     }
 
     func set(options: MusicPlayerOptions) throws {
+        lock.lock()
+        defer {
+            lock.unlock()
+        }
+
         guard let emulator else {
             throw LibgmeError.decoderNotLinked
         }
 
+        let wasLooping = self.options.contains(.looping)
         self.options = options
         Self.apply(options: options, to: emulator)
+
+        if wasLooping, !options.contains(.looping),
+           let trackTotalFrames, trackTotalFrames > 0,
+           renderedFrames >= trackTotalFrames
+        {
+            renderedFrames %= trackTotalFrames
+        }
     }
 
     func requestRestart() throws {

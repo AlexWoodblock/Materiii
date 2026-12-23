@@ -16,6 +16,9 @@ struct BounceButtonStyle: ButtonStyle {
 struct PlayerControls: View {
     private static let errorPlaceholderElapsed: TimeInterval = 0
     private static let errorPlaceholderTotal: TimeInterval = 1
+    private static let unknownDurationPlaceholder = "--:--"
+    private static let minimumProgress: Double = 0
+    private static let maximumProgress: Double = 1
 
     let trackName: String
     let fileName: String
@@ -169,15 +172,22 @@ struct PlayerControls: View {
     }
 
     private var progressSection: some View {
-        let elapsed = hasLoadError ? Self.errorPlaceholderElapsed : elapsedSeconds
+        let rawElapsed = hasLoadError ? Self.errorPlaceholderElapsed : elapsedSeconds
         let total = hasLoadError ? Self.errorPlaceholderTotal : totalSeconds
+        let hasKnownDuration = total > 0
+        let elapsed = hasKnownDuration ? min(rawElapsed, total) : rawElapsed
+        let progress = hasKnownDuration
+            ? min(max(elapsed / total, Self.minimumProgress), Self.maximumProgress)
+            : Self.minimumProgress
         return VStack(spacing: PlayerStyles.innerSectionSpacing) {
-            ProgressView(value: total > 0 ? elapsed / total : 0)
-                .tint(.accentColor)
+            if hasKnownDuration {
+                ProgressView(value: progress)
+                    .tint(.accentColor)
+            }
             HStack {
                 Text(formatted(elapsed))
                 Spacer()
-                Text(formatted(total))
+                Text(hasKnownDuration ? formatted(total) : Self.unknownDurationPlaceholder)
             }
             .font(.caption.monospacedDigit())
             .foregroundStyle(.secondary)

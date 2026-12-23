@@ -3,6 +3,8 @@ import MusicPlayer
 import UIKit
 
 // TODOWDB: add periodic reindexing using BGProcessingTask
+// TODOWDB: remember last played playlist, when there's none - show an intro screen or something like that
+// TODOWDB: check what happens when looping is turned off during track looping already
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG

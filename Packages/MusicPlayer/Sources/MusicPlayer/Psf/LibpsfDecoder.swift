@@ -120,7 +120,20 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
     }
 
     func set(options: MusicPlayerOptions) throws {
+        lock.lock()
+        defer {
+            lock.unlock()
+        }
+
+        let wasLooping = self.options.contains(.looping)
         self.options = options
+
+        if wasLooping, !options.contains(.looping),
+           let trackTotalFrames, trackTotalFrames > 0,
+           renderedFrames >= trackTotalFrames
+        {
+            renderedFrames %= trackTotalFrames
+        }
     }
 
     func requestRestart() throws {

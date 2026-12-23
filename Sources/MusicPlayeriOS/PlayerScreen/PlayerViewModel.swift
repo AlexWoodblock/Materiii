@@ -10,7 +10,6 @@ private struct BundledTrack {
     let fileExtension: String
 }
 
-// TODOWDB: fix the time track for looping tracks going into infinity
 @Observable
 final class PlayerViewModel {
     private static let secondsInAttosecond = 1e-18
@@ -207,6 +206,7 @@ final class PlayerViewModel {
                 self.player = player
 
                 metadata = try await player.metadata
+                totalSeconds = 0
                 if let duration = metadata?.duration {
                     totalSeconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * Self
                         .secondsInAttosecond
