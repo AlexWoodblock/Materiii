@@ -112,9 +112,11 @@ final class ImportViewModel {
         }
     }
 
+    #if DEBUG
     // TODOWDB: remove!
     func startTestImport() {
         guard let resourceUrl = Bundle.main.resourceURL else { return }
         confirmFolderImport(name: "test_import", folderURL: resourceUrl)
     }
+    #endif
 }

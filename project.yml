@@ -55,8 +55,12 @@ targets:
             swiftlint --config "$SRCROOT/.swiftlint.yml"
           fi
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: com.woodblockwithoutco.RetroPlayer
-      INFOPLIST_FILE: Supporting/Info-iOS.plist
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.woodblockwithoutco.RetroPlayer
+        INFOPLIST_FILE: Supporting/Info-iOS.plist
+      configs:
+        Release:
+          EXCLUDED_SOURCE_FILE_NAMES: "*.vgm *.spc *.nsf *.minipsf *.psflib"
     info:
       path: Supporting/Info-iOS.plist
       properties:
