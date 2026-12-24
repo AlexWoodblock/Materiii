@@ -5,6 +5,9 @@ struct DisclaimerView: View {
     @Environment(\.dismiss)
     private var dismiss
 
+    @Environment(\.playerAccentColor)
+    private var accentColor
+
     var body: some View {
         NavigationStack {
             List {
@@ -48,7 +51,7 @@ struct DisclaimerView: View {
                     } label: {
                         Image(systemName: SystemImages.xmark)
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(accentColor)
                     }
                     .accessibilityLabel(String(localized: .disclaimerClose))
                 }

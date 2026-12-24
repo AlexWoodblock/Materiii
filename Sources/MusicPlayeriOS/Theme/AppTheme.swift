@@ -46,3 +46,13 @@ enum AppTheme: String, CaseIterable, Identifiable {
         }
     }
 }
+
+extension Color {
+    init(systemAccent color: SystemAccentColor) {
+        self.init(red: color.red, green: color.green, blue: color.blue)
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var playerAccentColor: Color = .init(systemAccent: SystemAccentPalette.defaultColor)
+}

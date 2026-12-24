@@ -4,7 +4,6 @@ import SwiftUI
 struct WaterBackgroundPalette {
     let backgroundStart: Color
     let backgroundEnd: Color
-    let waveColor: Color
 }
 
 enum WaterBackgroundStyles {
@@ -49,14 +48,12 @@ enum WaterBackgroundStyles {
 
     static let lightPalette = WaterBackgroundPalette(
         backgroundStart: Color(red: 0.97, green: 0.99, blue: 1.0),
-        backgroundEnd: Color(red: 0.91, green: 0.96, blue: 1.0),
-        waveColor: Color(red: 0.18, green: 0.56, blue: 1.0)
+        backgroundEnd: Color(red: 0.91, green: 0.96, blue: 1.0)
     )
 
     static let darkPalette = WaterBackgroundPalette(
         backgroundStart: Color(red: 0.02, green: 0.04, blue: 0.08),
-        backgroundEnd: Color(red: 0.02, green: 0.08, blue: 0.15),
-        waveColor: Color(red: 0.2, green: 0.6, blue: 1.0)
+        backgroundEnd: Color(red: 0.02, green: 0.08, blue: 0.15)
     )
 
     static func palette(for colorScheme: ColorScheme) -> WaterBackgroundPalette {

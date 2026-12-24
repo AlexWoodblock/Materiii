@@ -4,6 +4,9 @@ struct EqualizerView: View {
     let buckets: [Float32]
     let isPlaying: Bool
 
+    @Environment(\.playerAccentColor)
+    private var accentColor
+
     var body: some View {
         ZStack {
             GeometryReader { geo in
@@ -32,7 +35,7 @@ struct EqualizerView: View {
         HStack(alignment: .bottom, spacing: EqualizerViewStyles.barSpacing) {
             ForEach(buckets.indices, id: \.self) { i in
                 RoundedRectangle(cornerRadius: EqualizerViewStyles.barCornerRadius)
-                    .fill(Color.accentColor)
+                    .fill(accentColor)
                     .frame(height: barHeight(for: buckets[i], in: containerHeight))
             }
         }

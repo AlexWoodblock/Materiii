@@ -8,8 +8,8 @@ struct FolderContentsView: View {
 
     @State private var searchText = ""
 
-    @Environment(\.colorScheme)
-    private var colorScheme
+    @Environment(\.playerAccentColor)
+    private var accentColor
 
     private var filteredTrackURLs: [URL] {
         let trackURLs = viewModel.tracks(for: folderName)
@@ -59,7 +59,7 @@ struct FolderContentsView: View {
                         }
                     } label: {
                         Label(String(localized: .filebrowserPlayAll), systemImage: SystemImages.playCircle)
-                            .foregroundStyle(FileBrowserStyles.actionColor(for: colorScheme))
+                            .foregroundStyle(accentColor)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
                     }
@@ -72,7 +72,7 @@ struct FolderContentsView: View {
                         }
                     } label: {
                         Label(String(localized: .filebrowserShuffleAll), systemImage: SystemImages.shuffle)
-                            .foregroundStyle(FileBrowserStyles.actionColor(for: colorScheme))
+                            .foregroundStyle(accentColor)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
                     }
@@ -90,7 +90,7 @@ struct FolderContentsView: View {
                             HStack {
                                 Image(systemName: SystemImages.musicNote)
                                     .frame(width: FileBrowserStyles.fileIconSize)
-                                    .foregroundStyle(Color.accentColor)
+                                    .foregroundStyle(accentColor)
                                 VStack(alignment: .leading) {
                                     Text(meta?.title ?? url.deletingPathExtension().lastPathComponent)
                                     if let author = meta?.author, !author.isEmpty {

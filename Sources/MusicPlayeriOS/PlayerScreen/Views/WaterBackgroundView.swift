@@ -11,6 +11,9 @@ struct WaterBackgroundView: View {
     @Environment(\.colorScheme)
     private var colorScheme
 
+    @Environment(\.playerAccentColor)
+    private var accentColor
+
     @State private var isLowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
 
     @State private var animationState = WaterAnimationState(
@@ -87,17 +90,17 @@ struct WaterBackgroundView: View {
                 + Double(energy) * WaterBackgroundStyles.energyOpacityBoost
             let fillGradient = Gradient(stops: [
                 Gradient.Stop(
-                    color: palette.waveColor.opacity(
+                    color: accentColor.opacity(
                         fillOpacity * WaterBackgroundStyles.waveGradientCrestOpacityMultiplier
                     ),
                     location: 0
                 ),
                 Gradient.Stop(
-                    color: palette.waveColor.opacity(fillOpacity),
+                    color: accentColor.opacity(fillOpacity),
                     location: WaterBackgroundStyles.waveGradientPeakLocation
                 ),
                 Gradient.Stop(
-                    color: palette.waveColor.opacity(
+                    color: accentColor.opacity(
                         fillOpacity * WaterBackgroundStyles.waveGradientBottomOpacityMultiplier
                     ),
                     location: 1

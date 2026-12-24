@@ -11,10 +11,5 @@ enum FileBrowserStyles {
     static let actionButtonFontSize: CGFloat = 17
     static let themeSwitcherBottomPadding: CGFloat = 12
     static let trackIndexWidth: CGFloat = 32
-    static let darkActionColor = Color(red: 0.45, green: 0.78, blue: 1.0)
     static let rowSeparatorTint: Color = .primary.opacity(0.1)
-
-    static func actionColor(for colorScheme: ColorScheme) -> Color {
-        colorScheme == .dark ? darkActionColor : .accentColor
-    }
 }

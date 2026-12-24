@@ -8,6 +8,9 @@ struct ImportFlowView: View {
     @Environment(ImportViewModel.self)
     private var viewModel
 
+    @Environment(\.playerAccentColor)
+    private var accentColor
+
     @Binding var showingPicker: Bool
     @State private var showingFolderNameAlert = false
     @State private var showingDestinationSheet = false
@@ -60,7 +63,7 @@ struct ImportFlowView: View {
                         showingPicker = true
                     } label: {
                         Image(systemName: SystemImages.plus)
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(accentColor)
                     }
                     .disabled(isImporting)
                     .opacity(isImporting ? ImportStyles.contentDimmedOpacity : 1)

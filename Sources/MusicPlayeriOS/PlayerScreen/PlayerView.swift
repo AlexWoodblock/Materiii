@@ -39,6 +39,14 @@ struct PlayerView: View {
         return system
     }
 
+    private var systemAccentColor: Color {
+        Color(
+            systemAccent: SystemAccentPalette.color(
+                forPath: viewModel.metadataTrackID?.path ?? ""
+            )
+        )
+    }
+
     private var isImporting: Bool {
         if case .importing = importViewModel.state {
             return true
@@ -153,7 +161,7 @@ struct PlayerView: View {
                         showingFileBrowser = true
                     } label: {
                         Image(systemName: SystemImages.musicNoteList)
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(systemAccentColor)
                     }
                     .disabled(isImporting)
                     .opacity(isImporting ? ImportStyles.contentDimmedOpacity : 1)
@@ -208,6 +216,12 @@ struct PlayerView: View {
         .onChange(of: isPlaybackVisualsSlowedDown) { _, isSlowedDown in
             viewModel.setVisualizationSlowedDown(isSlowedDown)
         }
+        .tint(systemAccentColor)
+        .environment(\.playerAccentColor, systemAccentColor)
+        .animation(
+            .easeInOut(duration: PlayerStyles.accentColorTransitionDuration),
+            value: systemAccentColor
+        )
     }
 
     private var portraitLayout: some View {
@@ -375,7 +389,7 @@ struct PlayerView: View {
                         AngularGradient(
                             colors: [
                                 ImportStyles.progressRingEndColor,
-                                ImportStyles.progressRingStartColor,
+                                systemAccentColor,
                             ],
                             center: .center,
                             startAngle: .degrees(ImportStyles.progressRingGradientStartAngleDegrees),
@@ -388,7 +402,7 @@ struct PlayerView: View {
                         )
                     )
                     .shadow(
-                        color: ImportStyles.progressRingGlowColor.opacity(ImportStyles.progressRingGlowOpacity),
+                        color: systemAccentColor.opacity(ImportStyles.progressRingGlowOpacity),
                         radius: ImportStyles.progressRingGlowRadius
                     )
             }

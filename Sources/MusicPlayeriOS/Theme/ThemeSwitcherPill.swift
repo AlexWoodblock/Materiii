@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct ThemeSwitcherPill: View {
+    @Environment(\.playerAccentColor)
+    private var accentColor
+
     @AppStorage(AppTheme.storageKey)
     private var selectedThemeRawValue = AppTheme.system.rawValue
 
@@ -13,7 +16,7 @@ struct ThemeSwitcherPill: View {
                     Image(systemName: theme.systemImage)
                         .font(.system(size: PlayerStyles.smallerIconSize))
                         .foregroundStyle(
-                            theme.rawValue == selectedThemeRawValue ? Color.accentColor : .secondary
+                            theme.rawValue == selectedThemeRawValue ? accentColor : .secondary
                         )
                 }
                 .buttonStyle(BounceButtonStyle())

@@ -47,6 +47,7 @@ class PlayerStyles {
     static let buttonSpringResponse: Double = 0.3
     static let buttonSpringDamping: Double = 0.5
     static let metadataTransitionDuration: Double = 0.28
+    static let accentColorTransitionDuration: Double = 0.35
     static let equalizerFrameInterval: Double = 1.0 / 60.0
     static let slowedEqualizerFrameInterval: Double = 1.0 / 15.0
     static let chartTransitionOffset: CGFloat = 7 * baseUnit

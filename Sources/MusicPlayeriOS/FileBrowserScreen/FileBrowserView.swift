@@ -4,6 +4,9 @@ import SwiftUI
 
 // TODODWB: fix it hanging first time after launch
 struct FileBrowserView: View {
+    @Environment(\.playerAccentColor)
+    private var accentColor
+
     @State private var viewModel: FileBrowserViewModel
     @State private var searchText = ""
     @State private var folderToRename: String?
@@ -63,7 +66,7 @@ struct FileBrowserView: View {
                             HStack {
                                 Image(systemName: SystemImages.musicNoteList)
                                     .frame(width: FileBrowserStyles.folderIconSize)
-                                    .foregroundStyle(Color.accentColor)
+                                    .foregroundStyle(accentColor)
                                 Text(folder)
                                     .padding(.vertical, FileBrowserStyles.rowVerticalPadding)
                             }
@@ -84,7 +87,7 @@ struct FileBrowserView: View {
                             } label: {
                                 Image(systemName: SystemImages.pencil)
                             }
-                            .tint(Color.accentColor)
+                            .tint(accentColor)
                             .accessibilityLabel(String(localized: .filebrowserRename))
                         }
                     }
@@ -126,7 +129,7 @@ struct FileBrowserView: View {
                         showingDisclaimer = true
                     } label: {
                         Image(systemName: SystemImages.infoCircle)
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(accentColor)
                     }
                     .accessibilityLabel(String(localized: .disclaimerButtonInfo))
                 }
@@ -136,7 +139,7 @@ struct FileBrowserView: View {
                     } label: {
                         Image(systemName: SystemImages.xmark)
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(accentColor)
                     }
                 }
             }

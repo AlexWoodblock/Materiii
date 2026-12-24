@@ -1,3 +1,4 @@
+import Core
 import CoreGraphics
 import CoreText
 import Foundation
@@ -18,34 +19,25 @@ actor NowPlayingArtworkProvider {
     private static let cacheRootDirectoryName = "NowPlayingArtwork"
     private static let cacheFileExtension = "png"
     // Bump this whenever the artwork rendering algorithm or output changes.
-    private static let algorithmVersion = 3
+    private static let algorithmVersion = 5
     private static let pngTypeIdentifier = "public.png"
     private static let fontName = "Menlo-Bold"
     private static let maximumTextWidthRatio: CGFloat = 0.8
     private static let maximumFontSize: CGFloat = 180
     private static let minimumFontSize: CGFloat = 48
     private static let fontStep: CGFloat = 4
-    // Matches the app's default accent/tint color (system blue, #007AFF).
-    private static let tintColor = ColorComponents(
-        red: 0,
-        green: 122.0 / 255.0,
-        blue: 1
-    )
-    private static let gradientStartColor = ColorComponents(
-        red: 77.0 / 255.0,
-        green: 163.0 / 255.0,
-        blue: 1
-    )
-    private static let gradientEndColor = ColorComponents(
-        red: 0,
-        green: 74.0 / 255.0,
-        blue: 194.0 / 255.0
-    )
+    private static let gradientHighlightMix: CGFloat = 0.3
+    private static let gradientShadowMix: CGFloat = 0.3
     private static let gradientLocations: [CGFloat] = [0, 0.5, 1]
     private static let textColor = ColorComponents(
         red: 1,
         green: 1,
         blue: 1
+    )
+    private static let shadowColor = ColorComponents(
+        red: 0,
+        green: 0,
+        blue: 0
     )
 
     private let cacheRootDirectory: URL?
@@ -140,6 +132,14 @@ actor NowPlayingArtworkProvider {
             return nil
         }
 
+        let accent = SystemAccentPalette.color(forExtension: fileExtension)
+        let tintColor = ColorComponents(
+            red: CGFloat(accent.red),
+            green: CGFloat(accent.green),
+            blue: CGFloat(accent.blue)
+        )
+        let gradientStartColor = blend(tintColor, with: textColor, amount: gradientHighlightMix)
+        let gradientEndColor = blend(tintColor, with: shadowColor, amount: gradientShadowMix)
         let gradientColors = [
             makeCGColor(from: gradientStartColor),
             makeCGColor(from: tintColor),
@@ -181,6 +181,18 @@ actor NowPlayingArtworkProvider {
             return nil
         }
         return encodePNG(from: cgImage)
+    }
+
+    private static func blend(
+        _ color: ColorComponents,
+        with other: ColorComponents,
+        amount: CGFloat
+    ) -> ColorComponents {
+        ColorComponents(
+            red: color.red + (other.red - color.red) * amount,
+            green: color.green + (other.green - color.green) * amount,
+            blue: color.blue + (other.blue - color.blue) * amount
+        )
     }
 
     private static func makeCGColor(from components: ColorComponents) -> CGColor {

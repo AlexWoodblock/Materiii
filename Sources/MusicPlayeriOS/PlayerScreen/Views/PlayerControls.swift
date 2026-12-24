@@ -2,9 +2,12 @@ import Core
 import SwiftUI
 
 struct BounceButtonStyle: ButtonStyle {
+    @Environment(\.playerAccentColor)
+    private var accentColor
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .tint(Color.accentColor)
+            .tint(accentColor)
             .scaleEffect(configuration.isPressed ? PlayerStyles.buttonPressedScale : 1.0)
             .animation(
                 .spring(response: PlayerStyles.buttonSpringResponse, dampingFraction: PlayerStyles.buttonSpringDamping),
@@ -14,6 +17,9 @@ struct BounceButtonStyle: ButtonStyle {
 }
 
 struct PlayerControls: View {
+    @Environment(\.playerAccentColor)
+    private var accentColor
+
     private static let errorPlaceholderElapsed: TimeInterval = 0
     private static let errorPlaceholderTotal: TimeInterval = 1
     private static let unknownDurationPlaceholder = "--:--"
@@ -82,7 +88,7 @@ struct PlayerControls: View {
                     } label: {
                         Image(systemName: SystemImages.backward)
                             .font(.system(size: PlayerStyles.smallIconSize))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(accentColor)
                             .background(glassBackground(size: PlayerStyles.glassRadiusSmall))
                     }
                     .buttonStyle(BounceButtonStyle())
@@ -94,7 +100,7 @@ struct PlayerControls: View {
                     } label: {
                         Image(systemName: isPlaying ? SystemImages.pause : SystemImages.play)
                             .font(.system(size: PlayerStyles.largeIconSize))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(accentColor)
                             .background(glassBackground(size: PlayerStyles.glassRadiusLarge))
                     }
                     .buttonStyle(BounceButtonStyle())
@@ -106,7 +112,7 @@ struct PlayerControls: View {
                     } label: {
                         Image(systemName: SystemImages.forward)
                             .font(.system(size: PlayerStyles.smallIconSize))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(accentColor)
                             .background(glassBackground(size: PlayerStyles.glassRadiusSmall))
                     }
                     .buttonStyle(BounceButtonStyle())
@@ -167,10 +173,10 @@ struct PlayerControls: View {
             HStack(spacing: PlayerStyles.emptyStateButtonIconSpacing) {
                 Image(systemName: systemImage)
                     .font(.system(size: PlayerStyles.smallerIconSize))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(accentColor)
                 Text(title)
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(accentColor)
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, PlayerStyles.emptyStateButtonHorizontalPadding)
@@ -274,7 +280,7 @@ struct PlayerControls: View {
             : Self.minimumProgress
         return VStack(spacing: PlayerStyles.innerSectionSpacing) {
             ProgressView(value: progress)
-                .tint(.accentColor)
+                .tint(accentColor)
                 .opacity(hasKnownDuration ? 1 : 0)
                 .accessibilityHidden(!hasKnownDuration)
             HStack {

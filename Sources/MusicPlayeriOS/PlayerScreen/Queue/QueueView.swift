@@ -2,6 +2,9 @@ import Core
 import SwiftUI
 
 struct QueueView: View {
+    @Environment(\.playerAccentColor)
+    private var accentColor
+
     @State private var viewModel: QueueViewModel
     @State private var headerHeight: CGFloat = 0
     @State private var didInitialScroll = false
@@ -169,7 +172,7 @@ struct QueueView: View {
                 } label: {
                     Image(systemName: SystemImages.repeat)
                         .font(.system(size: PlayerStyles.queueHeaderButtonIconSize))
-                        .foregroundStyle(isLooping ? Color.accentColor : .secondary)
+                        .foregroundStyle(isLooping ? accentColor : .secondary)
                 }
 
                 Button {
@@ -177,7 +180,7 @@ struct QueueView: View {
                 } label: {
                     Image(systemName: SystemImages.shuffle)
                         .font(.system(size: PlayerStyles.queueHeaderButtonIconSize))
-                        .foregroundStyle(viewModel.isShuffled ? Color.accentColor : .secondary)
+                        .foregroundStyle(viewModel.isShuffled ? accentColor : .secondary)
                 }
             }
         }
@@ -185,6 +188,9 @@ struct QueueView: View {
 }
 
 private struct QueueTrackRow: View {
+    @Environment(\.playerAccentColor)
+    private var accentColor
+
     let track: QueueTrack
     let index: Int
     let showsIndicator: Bool
@@ -208,7 +214,7 @@ private struct QueueTrackRow: View {
                     if showsIndicator {
                         AnimatedEqualizer(isPlaying: isPlaying)
                             .font(.caption)
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(accentColor)
                     } else {
                         Text(index, format: .number)
                             .font(.subheadline.monospacedDigit())

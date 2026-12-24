@@ -2,6 +2,9 @@ import Core
 import SwiftUI
 
 struct PlayerPill: View {
+    @Environment(\.playerAccentColor)
+    private var accentColor
+
     let isShuffled: Bool
     let isLooping: Bool
     let disabled: Bool
@@ -17,7 +20,7 @@ struct PlayerPill: View {
             } label: {
                 Image(systemName: SystemImages.listBullet)
                     .font(.system(size: PlayerStyles.smallerIconSize))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(accentColor)
             }
             .buttonStyle(BounceButtonStyle())
             .disabled(disabled)
@@ -28,7 +31,7 @@ struct PlayerPill: View {
             } label: {
                 Image(systemName: SystemImages.shuffle)
                     .font(.system(size: PlayerStyles.smallerIconSize))
-                    .foregroundStyle(isShuffled ? Color.accentColor : .secondary)
+                    .foregroundStyle(isShuffled ? accentColor : .secondary)
             }
             .buttonStyle(BounceButtonStyle())
             .disabled(disabled)
@@ -39,7 +42,7 @@ struct PlayerPill: View {
             } label: {
                 Image(systemName: SystemImages.repeat)
                     .font(.system(size: PlayerStyles.smallerIconSize))
-                    .foregroundStyle(isLooping ? Color.accentColor : .secondary)
+                    .foregroundStyle(isLooping ? accentColor : .secondary)
             }
             .buttonStyle(BounceButtonStyle())
             .disabled(disabled || hasLoadError)
