@@ -21,7 +21,8 @@ final class PlayerViewModel {
     private static let millisecondsPerSecond = 1000.0
     private static let unknownDurationExtensionMilliseconds = 20000.0
     private static let frequencyPollingInterval: Duration = .milliseconds(16)
-    private static let lowPowerFrequencyPollingInterval: Duration = .milliseconds(200)
+    private static let lowPowerFrequencyPollingInterval: Duration = .milliseconds(100)
+    private static let slowedFrequencyPollingInterval: Duration = .milliseconds(100)
     private static let logger = Logger(label: "PlayerViewModel")
 
     let trackFactory: QueueTrackFactory
@@ -46,6 +47,7 @@ final class PlayerViewModel {
 
     private var player: (any MusicPlayer)?
     private var forcesLooping = false
+    private var isVisualizationSlowedDown = false
     private var stateTask: Task<Void, Never>?
     private var durationTask: Task<Void, Never>?
     private var optionsTask: Task<Void, Never>?
@@ -108,6 +110,10 @@ final class PlayerViewModel {
         guard !urls.isEmpty else { return }
         let tracks = await trackFactory.loadTracks(from: urls)
         queueViewModel.updateTrackMetadata(tracks)
+    }
+
+    func setVisualizationSlowedDown(_ slowedDown: Bool) {
+        isVisualizationSlowedDown = slowedDown
     }
 
     func startPlayback(
@@ -409,10 +415,16 @@ final class PlayerViewModel {
                 frequencyTask = Task { [weak self] in
                     while !Task.isCancelled {
                         let buckets = await player.currentFrequencyBuckets
-                        self?.frequencyBuckets = buckets
-                        let interval = ProcessInfo.processInfo.isLowPowerModeEnabled
-                            ? Self.lowPowerFrequencyPollingInterval
-                            : Self.frequencyPollingInterval
+                        if self?.frequencyBuckets != buckets {
+                            self?.frequencyBuckets = buckets
+                        }
+                        let interval: Duration = if self?.isVisualizationSlowedDown == true {
+                            Self.slowedFrequencyPollingInterval
+                        } else {
+                            ProcessInfo.processInfo.isLowPowerModeEnabled
+                                ? Self.lowPowerFrequencyPollingInterval
+                                : Self.frequencyPollingInterval
+                        }
                         try? await Task.sleep(for: interval)
                     }
                 }

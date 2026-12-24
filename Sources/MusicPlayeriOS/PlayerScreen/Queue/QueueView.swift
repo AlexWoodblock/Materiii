@@ -35,26 +35,29 @@ struct QueueView: View {
     }
 
     var body: some View {
+        let originalIndices = Dictionary(uniqueKeysWithValues: viewModel.originalTracks
+            .enumerated()
+            .map { ($1.id, $0 + 1) })
         ScrollViewReader { proxy in
             ZStack(alignment: .topLeading) {
                 List {
                     ForEach(viewModel.visibleTracks) { track in
-                        let originalIndex = viewModel.originalIndex(of: track) ?? 0
                         QueueTrackRow(
                             track: track,
-                            index: originalIndex + 1,
+                            index: originalIndices[track.id] ?? 0,
                             showsIndicator: track.id == viewModel.currentTrack?.id,
                             isPlaying: isPlaying
                         ) {
                             onSelectTrack(track)
                         }
                         .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
+                        .listRowSeparator(.visible)
+                        .listRowSeparatorTint(PlayerStyles.queueRowSeparatorTint)
                         .listRowInsets(EdgeInsets(
-                            top: PlayerStyles.queueTrackCellVerticalInset,
-                            leading: PlayerStyles.queueTrackCellHorizontalInset,
-                            bottom: PlayerStyles.queueTrackCellVerticalInset,
-                            trailing: PlayerStyles.queueTrackCellHorizontalInset
+                            top: PlayerStyles.queueRowVerticalPadding,
+                            leading: PlayerStyles.queueRowHorizontalPadding,
+                            bottom: PlayerStyles.queueRowVerticalPadding,
+                            trailing: PlayerStyles.queueRowHorizontalPadding
                         ))
                         .id(track.id)
                     }
@@ -188,16 +191,6 @@ private struct QueueTrackRow: View {
     let isPlaying: Bool
     let onTap: () -> Void
 
-    @Environment(\.colorScheme)
-    private var colorScheme
-
-    private var trackCellShape: RoundedRectangle {
-        RoundedRectangle(
-            cornerRadius: PlayerStyles.queueTrackCellCornerRadius,
-            style: .continuous
-        )
-    }
-
     var body: some View {
         Button(action: onTap) {
             HStack {
@@ -225,18 +218,10 @@ private struct QueueTrackRow: View {
                 .frame(width: PlayerStyles.queueTrackIndexWidth, alignment: .trailing)
                 .animation(nil, value: showsIndicator)
             }
-            .padding(.horizontal, PlayerStyles.queueTrackCellHorizontalPadding)
-            .padding(.vertical, PlayerStyles.queueTrackCellVerticalPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(trackCellBackground)
-            .contentShape(trackCellShape)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    private var trackCellBackground: some View {
-        trackCellShape
-            .fill(PlayerStyles.trackCellFillColor.opacity(PlayerStyles.trackCellFillOpacity(for: colorScheme)))
     }
 }
 

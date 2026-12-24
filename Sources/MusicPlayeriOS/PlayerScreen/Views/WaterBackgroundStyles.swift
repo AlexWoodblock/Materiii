@@ -11,6 +11,7 @@ enum WaterBackgroundStyles {
     // MARK: - Animation
 
     static let frameInterval: Double = 1.0 / 30.0
+    static let slowedFrameInterval: Double = 1.0 / 10.0
     static let energyGain: CGFloat = 1.5
     static let energySmoothingTimeConstant: TimeInterval = 0.09
     static let maximumEnergyDeltaTime: TimeInterval = 0.1

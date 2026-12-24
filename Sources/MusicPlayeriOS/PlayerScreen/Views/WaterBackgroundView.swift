@@ -6,6 +6,7 @@ import SwiftUI
 struct WaterBackgroundView: View {
     let buckets: [Float32]
     let isPlaying: Bool
+    let isSlowedDown: Bool
 
     @Environment(\.colorScheme)
     private var colorScheme
@@ -18,7 +19,12 @@ struct WaterBackgroundView: View {
 
     var body: some View {
         TimelineView(
-            .animation(minimumInterval: WaterBackgroundStyles.frameInterval, paused: isLowPowerModeEnabled)
+            .animation(
+                minimumInterval: isSlowedDown
+                    ? WaterBackgroundStyles.slowedFrameInterval
+                    : WaterBackgroundStyles.frameInterval,
+                paused: isLowPowerModeEnabled
+            )
         ) { timeline in
             let time = timeline.date.timeIntervalSinceReferenceDate
             let targetEnergy = Self.energy(from: buckets, isPlaying: isPlaying)

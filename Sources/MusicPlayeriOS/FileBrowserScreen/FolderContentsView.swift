@@ -33,6 +33,10 @@ struct FolderContentsView: View {
 
     var body: some View {
         let trackURLs = viewModel.tracks(for: folderName)
+        let metadata = viewModel.metadata(for: folderName)
+        let trackNumbers = Dictionary(uniqueKeysWithValues: trackURLs
+            .enumerated()
+            .map { ($1, $0 + 1) })
 
         return VStack {
             if trackURLs.isEmpty {
@@ -60,6 +64,7 @@ struct FolderContentsView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .listRowSeparatorTint(FileBrowserStyles.rowSeparatorTint)
 
                     Button {
                         Task { await viewModel.shuffleAll(in: folderName)
@@ -72,10 +77,11 @@ struct FolderContentsView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .listRowSeparatorTint(FileBrowserStyles.rowSeparatorTint)
 
                     ForEach(filteredTrackURLs, id: \.self) { url in
-                        let meta = viewModel.metadata(for: folderName)[url]
-                        let trackNumber = (trackURLs.firstIndex(of: url) ?? 0) + 1
+                        let meta = metadata[url]
+                        let trackNumber = trackNumbers[url] ?? 0
                         Button {
                             Task { await viewModel.play(trackAt: url, in: folderName)
                                 onDismiss()
@@ -99,20 +105,12 @@ struct FolderContentsView: View {
                                     .foregroundStyle(.secondary)
                                     .frame(width: FileBrowserStyles.trackIndexWidth, alignment: .trailing)
                             }
-                            .padding(.horizontal, FileBrowserStyles.trackCellHorizontalPadding)
-                            .padding(.vertical, FileBrowserStyles.trackCellVerticalPadding)
+                            .padding(.vertical, FileBrowserStyles.rowVerticalPadding)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(trackCellBackground)
-                            .contentShape(trackCellShape)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(
-                            top: FileBrowserStyles.trackCellVerticalInset,
-                            leading: FileBrowserStyles.trackCellHorizontalInset,
-                            bottom: FileBrowserStyles.trackCellVerticalInset,
-                            trailing: FileBrowserStyles.trackCellHorizontalInset
-                        ))
+                        .listRowSeparatorTint(FileBrowserStyles.rowSeparatorTint)
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
                                 Task { await viewModel.deleteTrack(url, in: folderName) }
@@ -134,18 +132,5 @@ struct FolderContentsView: View {
         .task {
             await viewModel.loadTracks(in: folderName)
         }
-    }
-
-    private var trackCellShape: RoundedRectangle {
-        RoundedRectangle(
-            cornerRadius: FileBrowserStyles.trackCellCornerRadius,
-            style: .continuous
-        )
-    }
-
-    private var trackCellBackground: some View {
-        trackCellShape
-            .fill(FileBrowserStyles.trackCellFillColor
-                .opacity(FileBrowserStyles.trackCellFillOpacity(for: colorScheme)))
     }
 }

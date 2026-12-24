@@ -47,6 +47,8 @@ class PlayerStyles {
     static let buttonSpringResponse: Double = 0.3
     static let buttonSpringDamping: Double = 0.5
     static let metadataTransitionDuration: Double = 0.28
+    static let equalizerFrameInterval: Double = 1.0 / 60.0
+    static let slowedEqualizerFrameInterval: Double = 1.0 / 15.0
     static let chartTransitionOffset: CGFloat = 7 * baseUnit
     static let chartTransitionPushDuration: Double = 0.16
     static let chartTransitionSpringResponse: Double = 0.4
@@ -68,11 +70,6 @@ class PlayerStyles {
     static let queueHeaderFadeHeight: CGFloat = 2 * baseUnit
     static let queueRowVerticalPadding: CGFloat = 2 * baseUnit
     static let queueRowHorizontalPadding: CGFloat = 4 * baseUnit
-    static let queueTrackCellHorizontalInset: CGFloat = 5 * baseUnit
-    static let queueTrackCellVerticalInset: CGFloat = baseUnit
-    static let queueTrackCellHorizontalPadding: CGFloat = 3 * baseUnit
-    static let queueTrackCellVerticalPadding: CGFloat = 3 * baseUnit
-    static let queueTrackCellCornerRadius: CGFloat = 3 * baseUnit
     static let queueTrackIndexWidth: CGFloat = 8 * baseUnit
     static let queueHeaderButtonIconSize: CGFloat = 22
     static let queueHeaderButtonSpacing: CGFloat = 5 * baseUnit
@@ -108,11 +105,5 @@ class PlayerStyles {
     static let glassStrokeColor: Color = .white
     static let overlayColor: Color = .black
     static let overlayContentColor: Color = .white
-    static let trackCellFillColor: Color = .black
-    static let trackCellFillOpacityLight: Double = 0.05
-    static let trackCellFillOpacityDark: Double = 0.2
-
-    static func trackCellFillOpacity(for colorScheme: ColorScheme) -> Double {
-        colorScheme == .dark ? trackCellFillOpacityDark : trackCellFillOpacityLight
-    }
+    static let queueRowSeparatorTint: Color = .primary.opacity(0.1)
 }

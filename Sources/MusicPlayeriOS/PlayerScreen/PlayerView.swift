@@ -46,6 +46,10 @@ struct PlayerView: View {
         return false
     }
 
+    private var isPlaybackVisualsSlowedDown: Bool {
+        showingQueue || showingFileBrowser
+    }
+
     private var importProgress: Double {
         if case let .importing(progress, _) = importViewModel.state {
             return progress
@@ -58,9 +62,9 @@ struct PlayerView: View {
             GeometryReader { proxy in
                 let isLandscape = proxy.size.width > proxy.size.height
                 ZStack {
-                    WaterBackgroundView(
-                        buckets: viewModel.frequencyBuckets,
-                        isPlaying: viewModel.playbackState == .playing
+                    PlayerWaterBackground(
+                        viewModel: viewModel,
+                        isSlowedDown: isPlaybackVisualsSlowedDown
                     )
 
                     PlayerStyles.overlayColor
@@ -201,6 +205,9 @@ struct PlayerView: View {
         .onChange(of: themeRawValue) { _, _ in
             applyTheme()
         }
+        .onChange(of: isPlaybackVisualsSlowedDown) { _, isSlowedDown in
+            viewModel.setVisualizationSlowedDown(isSlowedDown)
+        }
     }
 
     private var portraitLayout: some View {
@@ -234,19 +241,22 @@ struct PlayerView: View {
 
     private var equalizerSection: some View {
         ZStack {
-            TimelineView(.animation(minimumInterval: 1 / 60)) { _ in
-                EqualizerView(
-                    buckets: viewModel.frequencyBuckets,
-                    isPlaying: viewModel.playbackState == .playing
+            TimelineView(
+                .animation(
+                    minimumInterval: isPlaybackVisualsSlowedDown
+                        ? PlayerStyles.slowedEqualizerFrameInterval
+                        : PlayerStyles.equalizerFrameInterval
                 )
-                .opacity(isImporting ? ImportStyles.contentDimmedOpacity : 1)
-                .animation(.easeInOut(duration: ImportStyles.contentFadeDuration), value: isImporting)
-                .overlay {
-                    if isImporting {
-                        importProgressRing
-                            .transition(.opacity)
+            ) { _ in
+                PlayerEqualizerContent(viewModel: viewModel)
+                    .opacity(isImporting ? ImportStyles.contentDimmedOpacity : 1)
+                    .animation(.easeInOut(duration: ImportStyles.contentFadeDuration), value: isImporting)
+                    .overlay {
+                        if isImporting {
+                            importProgressRing
+                                .transition(.opacity)
+                        }
                     }
-                }
             }
             .scaleEffect(musicUIScale)
             .offset(x: chartOffset)
@@ -325,35 +335,14 @@ struct PlayerView: View {
     }
 
     private func controls(isCompact: Bool) -> some View {
-        PlayerControls(
-            showsTrackDetails: viewModel.canPlay,
-            metadataTrackID: viewModel.metadataTrackID,
-            trackTransitionDirection: viewModel.trackTransitionDirection,
-            trackName: viewModel.trackName,
-            fileName: viewModel.fileName,
-            title: viewModel.metadata?.title,
-            author: viewModel.metadata?.author,
-            game: viewModel.metadata?.game,
-            hasLoadError: viewModel.hasLoadError,
-            isPlaying: viewModel.playbackState == .playing,
-            isLooping: viewModel.isLooping,
-            isShuffled: viewModel.queueViewModel.isShuffled,
-            elapsedSeconds: viewModel.elapsedSeconds,
-            totalSeconds: viewModel.totalSeconds,
-            disabled: !viewModel.canPlay,
+        PlayerControlsContainer(
+            viewModel: viewModel,
             isCompact: isCompact,
-            showsPill: !isCompact,
-            onPrevious: { await viewModel.previous() },
-            onTogglePlayPause: { await viewModel.togglePlayPause() },
-            onNext: { await viewModel.next() },
-            onToggleLooping: { await viewModel.toggleLooping() },
-            onToggleShuffle: { viewModel.toggleShuffle() },
+            isImporting: isImporting,
             onShowQueue: { showingQueue = true },
             onSelectPlaylist: { showingFileBrowser = true },
             onAddTracks: { showingImportPicker = true }
         )
-        .opacity(isImporting ? ImportStyles.contentDimmedOpacity : 1)
-        .animation(.easeInOut(duration: ImportStyles.contentFadeDuration), value: isImporting)
     }
 
     private var playerPill: some View {
@@ -407,6 +396,71 @@ struct PlayerView: View {
         .padding(inset)
         .animation(.linear(duration: ImportStyles.progressRingAnimationDuration), value: progress)
         .allowsHitTesting(false)
+    }
+}
+
+private struct PlayerControlsContainer: View {
+    let viewModel: PlayerViewModel
+    let isCompact: Bool
+    let isImporting: Bool
+    let onShowQueue: () -> Void
+    let onSelectPlaylist: () -> Void
+    let onAddTracks: () -> Void
+
+    var body: some View {
+        PlayerControls(
+            showsTrackDetails: viewModel.canPlay,
+            metadataTrackID: viewModel.metadataTrackID,
+            trackTransitionDirection: viewModel.trackTransitionDirection,
+            trackName: viewModel.trackName,
+            fileName: viewModel.fileName,
+            title: viewModel.metadata?.title,
+            author: viewModel.metadata?.author,
+            game: viewModel.metadata?.game,
+            hasLoadError: viewModel.hasLoadError,
+            isPlaying: viewModel.playbackState == .playing,
+            isLooping: viewModel.isLooping,
+            isShuffled: viewModel.queueViewModel.isShuffled,
+            elapsedSeconds: viewModel.elapsedSeconds,
+            totalSeconds: viewModel.totalSeconds,
+            disabled: !viewModel.canPlay,
+            isCompact: isCompact,
+            showsPill: !isCompact,
+            onPrevious: { await viewModel.previous() },
+            onTogglePlayPause: { await viewModel.togglePlayPause() },
+            onNext: { await viewModel.next() },
+            onToggleLooping: { await viewModel.toggleLooping() },
+            onToggleShuffle: { viewModel.toggleShuffle() },
+            onShowQueue: onShowQueue,
+            onSelectPlaylist: onSelectPlaylist,
+            onAddTracks: onAddTracks
+        )
+        .opacity(isImporting ? ImportStyles.contentDimmedOpacity : 1)
+        .animation(.easeInOut(duration: ImportStyles.contentFadeDuration), value: isImporting)
+    }
+}
+
+private struct PlayerWaterBackground: View {
+    let viewModel: PlayerViewModel
+    let isSlowedDown: Bool
+
+    var body: some View {
+        WaterBackgroundView(
+            buckets: viewModel.frequencyBuckets,
+            isPlaying: viewModel.playbackState == .playing,
+            isSlowedDown: isSlowedDown
+        )
+    }
+}
+
+private struct PlayerEqualizerContent: View {
+    let viewModel: PlayerViewModel
+
+    var body: some View {
+        EqualizerView(
+            buckets: viewModel.frequencyBuckets,
+            isPlaying: viewModel.playbackState == .playing
+        )
     }
 }
 
