@@ -38,6 +38,8 @@ class PlayerStyles {
 
     static let swipeTranslationThreshold: CGFloat = 4 * baseUnit
     static let swipeVelocityThreshold: CGFloat = 300
+    static let swipeMaxHorizontalAngle: CGFloat = 30 * .pi / 180
+    static let swipeMaxHorizontalSlope: CGFloat = tan(swipeMaxHorizontalAngle)
 
     // MARK: - Animation
 

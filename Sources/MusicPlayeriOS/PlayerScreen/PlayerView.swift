@@ -257,14 +257,7 @@ struct PlayerView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .gesture(DragGesture(minimumDistance: PlayerStyles.swipeTranslationThreshold)
                     .onEnded { value in
-                        let velocity = abs(value.velocity.width)
-                        let translation = value.translation.width
-                        guard velocity >= PlayerStyles.swipeVelocityThreshold else { return }
-                        if translation < 0 {
-                            Task { await viewModel.next() }
-                        } else {
-                            Task { await viewModel.previous() }
-                        }
+                        handleSwipe(value)
                     })
         }
         .frame(maxWidth: .infinity)
@@ -295,6 +288,30 @@ struct PlayerView: View {
             )) {
                 chartOffset = 0
             }
+        }
+    }
+
+    private func handleSwipe(_ value: DragGesture.Value) {
+        let horizontalVelocity = abs(value.velocity.width)
+        let verticalVelocity = abs(value.velocity.height)
+        guard max(horizontalVelocity, verticalVelocity) >= PlayerStyles.swipeVelocityThreshold else {
+            return
+        }
+
+        if verticalVelocity > horizontalVelocity {
+            guard value.translation.height < 0 else { return }
+            showingFileBrowser = true
+            return
+        }
+
+        guard horizontalVelocity > 0,
+              verticalVelocity <= horizontalVelocity * PlayerStyles.swipeMaxHorizontalSlope
+        else { return }
+
+        if value.translation.width < 0 {
+            Task { await viewModel.next() }
+        } else {
+            Task { await viewModel.previous() }
         }
     }
 
