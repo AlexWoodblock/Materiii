@@ -21,10 +21,11 @@
 - Minimum deployment: iOS 26.0, macOS 15.0
 
 ## Testing
-- `Tests/MateriiiTests/` contains the app-hosted `MateriiiTests` XCTest target.
-- `PSFDecoderTests.testDisableEventWithZeroHandleDoesNotCrashDecoder` builds a synthetic PSF1 file that calls BIOS `DisableEvent(0)` and runs it through `LibpsfDecoder`; no external audio files are required:
+- `Tests/MateriiiTests/` contains the non-hosted `MateriiiTests` XCTest target for the audio engine.
+- `PSFDecoderTests.testDisableEventWithZeroHandleDoesNotCrashDecoder` builds a synthetic PSF1 file that calls BIOS `DisableEvent(0)` and runs it through `LibpsfDecoder`; no external audio files are required.
+- Run locally on an iOS simulator without a device:
   ```
-  xcodebuild test -project Materiii.xcodeproj -scheme Materiii -destination 'platform=iOS,id=<device-udid>' -only-testing:MateriiiTests/PSFDecoderTests
+  xcodebuild test -project Materiii.xcodeproj -scheme Materiii -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:MateriiiTests/PSFDecoderTests
   ```
 
 ## Linting & formatting

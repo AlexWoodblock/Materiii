@@ -108,19 +108,12 @@ targets:
     sources:
       - path: Tests/MateriiiTests
     dependencies:
-      - target: Materiii
       - package: Core
       - package: MusicPlayer
-    configFiles:
-      Debug: Supporting/Signing.xcconfig
-      Release: Supporting/Signing.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.woodblockwithoutco.MateriiiTests
         GENERATE_INFOPLIST_FILE: YES
-        CODE_SIGN_STYLE: Automatic
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Materiii.app/Materiii"
-        BUNDLE_LOADER: "$(TEST_HOST)"
 schemes:
   Materiii:
     build:
