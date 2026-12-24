@@ -19,6 +19,7 @@ enum TrackTransitionDirection {
 final class PlayerViewModel {
     private static let secondsInAttosecond = 1e-18
     private static let frequencyPollingInterval: Duration = .milliseconds(16)
+    private static let lowPowerFrequencyPollingInterval: Duration = .milliseconds(200)
     private static let logger = Logger(label: "PlayerViewModel")
 
     let trackFactory: QueueTrackFactory
@@ -363,7 +364,10 @@ final class PlayerViewModel {
                     while !Task.isCancelled {
                         let buckets = await player.currentFrequencyBuckets
                         self?.frequencyBuckets = buckets
-                        try? await Task.sleep(for: Self.frequencyPollingInterval)
+                        let interval = ProcessInfo.processInfo.isLowPowerModeEnabled
+                            ? Self.lowPowerFrequencyPollingInterval
+                            : Self.frequencyPollingInterval
+                        try? await Task.sleep(for: interval)
                     }
                 }
 

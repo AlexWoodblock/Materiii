@@ -1,7 +1,10 @@
+import Foundation
+
 actor PlaybackController {
     private static let endMonitorInterval: Duration = .milliseconds(100)
     private static let durationMonitorInterval: Duration = .milliseconds(100)
     private static let frequencyAnalysisInterval: Duration = .milliseconds(16)
+    private static let lowPowerFrequencyAnalysisInterval: Duration = .milliseconds(200)
     private static let secondsInAttosecond = 1e-18
 
     let playbackStates: AsyncStream<MusicPlaybackState>
@@ -225,7 +228,10 @@ actor PlaybackController {
         frequencyAnalysisTask = Task { [weak self] in
             while !Task.isCancelled {
                 do {
-                    try await Task.sleep(for: Self.frequencyAnalysisInterval)
+                    let interval = ProcessInfo.processInfo.isLowPowerModeEnabled
+                        ? Self.lowPowerFrequencyAnalysisInterval
+                        : Self.frequencyAnalysisInterval
+                    try await Task.sleep(for: interval)
                 } catch {
                     return
                 }

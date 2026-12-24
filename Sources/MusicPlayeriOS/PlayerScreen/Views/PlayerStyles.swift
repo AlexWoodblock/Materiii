@@ -66,6 +66,7 @@ class PlayerStyles {
     static let queueHeaderFadeHeight: CGFloat = 2 * baseUnit
     static let queueRowVerticalPadding: CGFloat = 2 * baseUnit
     static let queueRowHorizontalPadding: CGFloat = 4 * baseUnit
+    static let queueHeaderButtonSpacing: CGFloat = 3 * baseUnit
     static let queueLoopIndicatorSize: CGFloat = 7 * baseUnit
     static let queueLoopIndicatorVerticalPadding: CGFloat = 4 * baseUnit
 

@@ -24,16 +24,12 @@ struct AnimatedEqualizer: View {
                     .clipShape(.rect(cornerRadius: EqualizerStyles.barCornerRadius))
             }
         }
-        .onChange(of: isPlaying) { _, newValue in
-            if newValue {
+        .task(id: isPlaying) {
+            if isPlaying {
                 startAnimations()
             } else {
                 resetHeights()
             }
-        }
-        .onAppear {
-            guard isPlaying else { return }
-            startAnimations()
         }
     }
 

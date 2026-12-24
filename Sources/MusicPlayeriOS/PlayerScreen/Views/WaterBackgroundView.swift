@@ -1,4 +1,6 @@
+import Combine
 import CoreGraphics
+import Foundation
 import SwiftUI
 
 struct WaterBackgroundView: View {
@@ -13,20 +15,29 @@ struct WaterBackgroundView: View {
     @Environment(\.colorScheme)
     private var colorScheme
 
+    @State private var isLowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
+
     @State private var animationState = WaterAnimationState(
         layerCount: WaterBackgroundStyles.layerFractions.count
     )
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: WaterBackgroundStyles.frameInterval)) { timeline in
+        TimelineView(
+            .animation(minimumInterval: WaterBackgroundStyles.frameInterval, paused: isLowPowerModeEnabled)
+        ) { timeline in
             let time = timeline.date.timeIntervalSinceReferenceDate
             let targetEnergy = Self.energy(from: buckets, isPlaying: isPlaying)
             let state = animationState
             Canvas { context, size in
                 let frame = state.update(targetEnergy: targetEnergy, time: time)
                 drawBackground(in: &context, size: size)
-                drawWaves(in: &context, size: size, energy: frame.energy, phases: frame.phases)
+                if !isLowPowerModeEnabled {
+                    drawWaves(in: &context, size: size, energy: frame.energy, phases: frame.phases)
+                }
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+            isLowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
