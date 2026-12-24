@@ -68,6 +68,7 @@ enum AudioSessionHelper {
     static func publish(metadata: MusicMetadata, fileExtension: String) async {
         #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
         let artworkData = await NowPlayingArtworkProvider.shared.artworkData(
+            system: metadata.system,
             forExtension: fileExtension
         )
 

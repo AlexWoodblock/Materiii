@@ -19,7 +19,7 @@ actor NowPlayingArtworkProvider {
     private static let cacheRootDirectoryName = "NowPlayingArtwork"
     private static let cacheFileExtension = "png"
     // Bump this whenever the artwork rendering algorithm or output changes.
-    private static let algorithmVersion = 5
+    private static let algorithmVersion = 6
     private static let pngTypeIdentifier = "public.png"
     private static let fontName = "Menlo-Bold"
     private static let maximumTextWidthRatio: CGFloat = 0.8
@@ -28,6 +28,7 @@ actor NowPlayingArtworkProvider {
     private static let fontStep: CGFloat = 4
     private static let gradientHighlightMix: CGFloat = 0.3
     private static let gradientShadowMix: CGFloat = 0.3
+    private static let colorComponentScale: Double = 255
     private static let gradientLocations: [CGFloat] = [0, 0.5, 1]
     private static let textColor = ColorComponents(
         red: 1,
@@ -57,26 +58,34 @@ actor NowPlayingArtworkProvider {
         )
     }
 
-    func artworkData(forExtension fileExtension: String) -> Data? {
+    func artworkData(system: String?, forExtension fileExtension: String) -> Data? {
         let normalizedExtension = fileExtension.lowercased()
         guard !normalizedExtension.isEmpty else {
             return nil
         }
+        let accent = SystemAccentPalette.color(
+            forSystem: system,
+            fileExtension: normalizedExtension
+        )
+        let cacheKey = Self.cacheKey(forExtension: normalizedExtension, accent: accent)
         removeStaleCacheVersionsIfNeeded()
-        if let cachedData = inMemoryCache[normalizedExtension] {
+        if let cachedData = inMemoryCache[cacheKey] {
             return cachedData
         }
 
         if let cacheDirectory {
             let fileURL = cacheDirectory.appendingPathComponent(
-                "\(normalizedExtension).\(Self.cacheFileExtension)"
+                "\(cacheKey).\(Self.cacheFileExtension)"
             )
             if let diskData = try? Data(contentsOf: fileURL) {
-                inMemoryCache[normalizedExtension] = diskData
+                inMemoryCache[cacheKey] = diskData
                 return diskData
             }
 
-            guard let generatedData = Self.renderPNGData(forExtension: normalizedExtension) else {
+            guard let generatedData = Self.renderPNGData(
+                forExtension: normalizedExtension,
+                accent: accent
+            ) else {
                 return nil
             }
             try? FileManager.default.createDirectory(
@@ -84,15 +93,25 @@ actor NowPlayingArtworkProvider {
                 withIntermediateDirectories: true
             )
             try? generatedData.write(to: fileURL, options: .atomic)
-            inMemoryCache[normalizedExtension] = generatedData
+            inMemoryCache[cacheKey] = generatedData
             return generatedData
         }
 
-        guard let generatedData = Self.renderPNGData(forExtension: normalizedExtension) else {
+        guard let generatedData = Self.renderPNGData(
+            forExtension: normalizedExtension,
+            accent: accent
+        ) else {
             return nil
         }
-        inMemoryCache[normalizedExtension] = generatedData
+        inMemoryCache[cacheKey] = generatedData
         return generatedData
+    }
+
+    private static func cacheKey(forExtension fileExtension: String, accent: SystemAccentColor) -> String {
+        let red = Int((accent.red * colorComponentScale).rounded())
+        let green = Int((accent.green * colorComponentScale).rounded())
+        let blue = Int((accent.blue * colorComponentScale).rounded())
+        return String(format: "%@-%02X%02X%02X", fileExtension, red, green, blue)
     }
 
     private static func versionDirectoryName(for version: Int) -> String {
@@ -118,7 +137,10 @@ actor NowPlayingArtworkProvider {
         }
     }
 
-    private static func renderPNGData(forExtension fileExtension: String) -> Data? {
+    private static func renderPNGData(
+        forExtension fileExtension: String,
+        accent: SystemAccentColor
+    ) -> Data? {
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         guard let context = CGContext(
             data: nil,
@@ -132,7 +154,6 @@ actor NowPlayingArtworkProvider {
             return nil
         }
 
-        let accent = SystemAccentPalette.color(forExtension: fileExtension)
         let tintColor = ColorComponents(
             red: CGFloat(accent.red),
             green: CGFloat(accent.green),

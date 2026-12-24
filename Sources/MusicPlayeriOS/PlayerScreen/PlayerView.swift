@@ -42,7 +42,8 @@ struct PlayerView: View {
     private var systemAccentColor: Color {
         Color(
             systemAccent: SystemAccentPalette.color(
-                forPath: viewModel.metadataTrackID?.path ?? ""
+                forSystem: viewModel.metadata?.system,
+                fileExtension: viewModel.metadataTrackID?.pathExtension ?? ""
             )
         )
     }
