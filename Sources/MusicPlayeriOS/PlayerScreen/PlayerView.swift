@@ -9,6 +9,9 @@ struct PlayerView: View {
     @Environment(ImportViewModel.self)
     private var importViewModel
 
+    @AppStorage(AppTheme.storageKey)
+    private var themeRawValue = AppTheme.system.rawValue
+
     @State private var showingQueue = false
     @State private var showingFileBrowser = false
     @State private var showingImportPicker = false
@@ -33,6 +36,10 @@ struct PlayerView: View {
             return ""
         }
         return system
+    }
+
+    private var theme: AppTheme {
+        AppTheme(rawValue: themeRawValue) ?? .system
     }
 
     private var isImporting: Bool {
@@ -191,6 +198,7 @@ struct PlayerView: View {
             .presentationDetents([.fraction(PlayerStyles.sheetDetentFraction)])
             .presentationCornerRadius(PlayerStyles.sheetCornerRadius)
         }
+        .preferredColorScheme(theme.colorScheme)
     }
 
     private var portraitLayout: some View {

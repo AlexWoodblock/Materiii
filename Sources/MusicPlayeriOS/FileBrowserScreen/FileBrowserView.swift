@@ -9,6 +9,8 @@ struct FileBrowserView: View {
     @State private var folderToRename: String?
     @State private var renameText = ""
     @State private var showingRenameAlert = false
+    @AppStorage(AppTheme.storageKey)
+    private var themeRawValue = AppTheme.system.rawValue
     let onDismiss: () -> Void
 
     init(
@@ -111,6 +113,10 @@ struct FileBrowserView: View {
             .scrollContentBackground(.hidden)
             .background(Color.clear)
             .containerBackground(.clear, for: .navigation)
+            .safeAreaInset(edge: .bottom) {
+                ThemeSwitcherPill()
+                    .padding(.bottom, FileBrowserStyles.themeSwitcherBottomPadding)
+            }
             .navigationTitle(String(localized: .filebrowserTitle))
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
@@ -146,5 +152,6 @@ struct FileBrowserView: View {
         }
         .background(Color.clear)
         .containerBackground(.clear, for: .navigation)
+        .preferredColorScheme((AppTheme(rawValue: themeRawValue) ?? .system).colorScheme)
     }
 }

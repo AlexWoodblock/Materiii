@@ -2,7 +2,8 @@ import Logging
 import MusicPlayer
 import UIKit
 
-// TODOWDB: remove the test button
+// TODOWDB: fix AirPods not playing music after pause
+// TODOWDB: fix ugly clipping in "Up next"
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG

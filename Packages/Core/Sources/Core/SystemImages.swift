@@ -15,4 +15,7 @@ public enum SystemImages {
     public static let magnifyingglass = "magnifyingglass"
     public static let trash = "trash"
     public static let pencil = "pencil"
+    public static let circleLefthalfFilled = "circle.lefthalf.filled"
+    public static let sunMax = "sun.max"
+    public static let moon = "moon"
 }
