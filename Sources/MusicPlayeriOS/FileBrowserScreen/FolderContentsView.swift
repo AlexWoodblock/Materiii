@@ -8,6 +8,9 @@ struct FolderContentsView: View {
 
     @State private var searchText = ""
 
+    @Environment(\.colorScheme)
+    private var colorScheme
+
     private var filteredTrackURLs: [URL] {
         let trackURLs = viewModel.tracks(for: folderName)
         guard !searchText.isEmpty else { return trackURLs }
@@ -52,7 +55,7 @@ struct FolderContentsView: View {
                         }
                     } label: {
                         Label(String(localized: .filebrowserPlayAll), systemImage: SystemImages.playCircle)
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(FileBrowserStyles.actionColor(for: colorScheme))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
                     }
@@ -64,7 +67,7 @@ struct FolderContentsView: View {
                         }
                     } label: {
                         Label(String(localized: .filebrowserShuffleAll), systemImage: SystemImages.shuffle)
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(FileBrowserStyles.actionColor(for: colorScheme))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
                     }

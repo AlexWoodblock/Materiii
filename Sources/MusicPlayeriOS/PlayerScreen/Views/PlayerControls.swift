@@ -28,7 +28,6 @@ struct PlayerControls: View {
     let title: String?
     let author: String?
     let game: String?
-    let system: String?
     let hasLoadError: Bool
     let isPlaying: Bool
     let isLooping: Bool
@@ -237,11 +236,6 @@ struct PlayerControls: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
             Text(displayText(game))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            Text(displayText(system))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)

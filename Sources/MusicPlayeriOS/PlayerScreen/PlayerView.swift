@@ -25,6 +25,13 @@ struct PlayerView: View {
         }
     }
 
+    private var systemTitle: String {
+        guard let system = viewModel.metadata?.system, !system.isEmpty else {
+            return ""
+        }
+        return system
+    }
+
     var body: some View {
         NavigationStack {
             GeometryReader { proxy in
@@ -85,7 +92,7 @@ struct PlayerView: View {
             } message: {
                 Text(viewModel.error ?? "")
             }
-            .navigationTitle("")
+            .navigationTitle(systemTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -235,7 +242,6 @@ struct PlayerView: View {
             title: viewModel.metadata?.title,
             author: viewModel.metadata?.author,
             game: viewModel.metadata?.game,
-            system: viewModel.metadata?.system,
             hasLoadError: viewModel.hasLoadError,
             isPlaying: viewModel.playbackState == .playing,
             isLooping: viewModel.isLooping,
