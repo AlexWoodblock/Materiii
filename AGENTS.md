@@ -22,9 +22,9 @@
 
 ## Testing
 - `Tests/MateriiiTests/` contains the app-hosted `MateriiiTests` XCTest target.
-- `PSFPlaybackTests.testPlayFinalFantasyTacticsTrack` reads the imported Final Fantasy Tactics files from the app's `Documents/Music/Final Fantasy Tactics` directory, so run it on a physical device that already has those files (the simulator usually does not):
+- `PSFDecoderTests.testDisableEventWithZeroHandleDoesNotCrashDecoder` builds a synthetic PSF1 file that calls BIOS `DisableEvent(0)` and runs it through `LibpsfDecoder`; no external audio files are required:
   ```
-  xcodebuild test -project Materiii.xcodeproj -scheme Materiii -destination 'platform=iOS,id=<device-udid>' -only-testing:MateriiiTests/PSFPlaybackTests
+  xcodebuild test -project Materiii.xcodeproj -scheme Materiii -destination 'platform=iOS,id=<device-udid>' -only-testing:MateriiiTests/PSFDecoderTests
   ```
 
 ## Linting & formatting
