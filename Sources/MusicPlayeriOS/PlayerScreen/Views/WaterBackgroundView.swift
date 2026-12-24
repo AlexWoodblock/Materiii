@@ -4,11 +4,6 @@ import Foundation
 import SwiftUI
 
 struct WaterBackgroundView: View {
-    private struct WavePaths {
-        let fill: Path
-        let crest: Path
-    }
-
     let buckets: [Float32]
     let isPlaying: Bool
 
@@ -80,7 +75,7 @@ struct WaterBackgroundView: View {
         phases: [Double]
     ) {
         for layer in WaterBackgroundStyles.layerFractions.indices {
-            let paths = wavePaths(for: layer, size: size, energy: energy, phases: phases)
+            let fillPath = wavePath(for: layer, size: size, energy: energy, phases: phases)
             let baselineY = size.height * WaterBackgroundStyles.layerFractions[layer]
             let fillOpacity = WaterBackgroundStyles.layerFillOpacities[layer]
                 + Double(energy) * WaterBackgroundStyles.energyOpacityBoost
@@ -103,30 +98,22 @@ struct WaterBackgroundView: View {
                 ),
             ])
             context.fill(
-                paths.fill,
+                fillPath,
                 with: .linearGradient(
                     fillGradient,
                     startPoint: CGPoint(x: 0, y: baselineY),
                     endPoint: CGPoint(x: 0, y: size.height)
                 )
             )
-
-            let crestOpacity = WaterBackgroundStyles.crestHighlightOpacity
-                + Double(energy) * WaterBackgroundStyles.energyCrestOpacityBoost
-            context.stroke(
-                paths.crest,
-                with: .color(palette.crestColor.opacity(crestOpacity)),
-                lineWidth: WaterBackgroundStyles.crestLineWidth
-            )
         }
     }
 
-    private func wavePaths(
+    private func wavePath(
         for layer: Int,
         size: CGSize,
         energy: CGFloat,
         phases: [Double]
-    ) -> WavePaths {
+    ) -> Path {
         let baselineY = size.height * WaterBackgroundStyles.layerFractions[layer]
         let amplitude = size.height * (
             WaterBackgroundStyles.baseAmplitudeFraction
@@ -142,7 +129,6 @@ struct WaterBackgroundView: View {
         let sampleCount = WaterBackgroundStyles.waveSampleCount
 
         var fillPath = Path()
-        var crestPath = Path()
         fillPath.move(to: CGPoint(x: 0, y: size.height))
 
         for sample in 0 ... sampleCount {
@@ -152,18 +138,12 @@ struct WaterBackgroundView: View {
             let primaryOffset = CGFloat(sin(primaryAngle + phase)) * amplitude
             let secondaryOffset = CGFloat(sin(primaryAngle * secondaryFrequency + secondaryPhase)) * secondaryAmplitude
             let point = CGPoint(x: x, y: baselineY + primaryOffset + secondaryOffset)
-
-            if sample == 0 {
-                crestPath.move(to: point)
-            } else {
-                crestPath.addLine(to: point)
-            }
             fillPath.addLine(to: point)
         }
 
         fillPath.addLine(to: CGPoint(x: size.width, y: size.height))
         fillPath.closeSubpath()
-        return WavePaths(fill: fillPath, crest: crestPath)
+        return fillPath
     }
 }
 

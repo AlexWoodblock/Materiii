@@ -99,11 +99,20 @@ struct FolderContentsView: View {
                                     .foregroundStyle(.secondary)
                                     .frame(width: FileBrowserStyles.trackIndexWidth, alignment: .trailing)
                             }
-                            .padding(.vertical, FileBrowserStyles.rowVerticalPadding)
+                            .padding(.horizontal, FileBrowserStyles.trackCellHorizontalPadding)
+                            .padding(.vertical, FileBrowserStyles.trackCellVerticalPadding)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
+                            .background(trackCellBackground)
+                            .contentShape(trackCellShape)
                         }
                         .buttonStyle(.plain)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(
+                            top: FileBrowserStyles.trackCellVerticalInset,
+                            leading: FileBrowserStyles.trackCellHorizontalInset,
+                            bottom: FileBrowserStyles.trackCellVerticalInset,
+                            trailing: FileBrowserStyles.trackCellHorizontalInset
+                        ))
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
                                 Task { await viewModel.deleteTrack(url, in: folderName) }
@@ -125,5 +134,18 @@ struct FolderContentsView: View {
         .task {
             await viewModel.loadTracks(in: folderName)
         }
+    }
+
+    private var trackCellShape: RoundedRectangle {
+        RoundedRectangle(
+            cornerRadius: FileBrowserStyles.trackCellCornerRadius,
+            style: .continuous
+        )
+    }
+
+    private var trackCellBackground: some View {
+        trackCellShape
+            .fill(FileBrowserStyles.trackCellFillColor
+                .opacity(FileBrowserStyles.trackCellFillOpacity(for: colorScheme)))
     }
 }

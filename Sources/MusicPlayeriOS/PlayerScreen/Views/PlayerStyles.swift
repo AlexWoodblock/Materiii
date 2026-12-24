@@ -38,7 +38,7 @@ class PlayerStyles {
 
     static let swipeTranslationThreshold: CGFloat = 4 * baseUnit
     static let swipeVelocityThreshold: CGFloat = 300
-    static let swipeMaxHorizontalAngle: CGFloat = 30 * .pi / 180
+    static let swipeMaxHorizontalAngle: CGFloat = 45 * .pi / 180
     static let swipeMaxHorizontalSlope: CGFloat = tan(swipeMaxHorizontalAngle)
 
     // MARK: - Animation
@@ -68,6 +68,11 @@ class PlayerStyles {
     static let queueHeaderFadeHeight: CGFloat = 2 * baseUnit
     static let queueRowVerticalPadding: CGFloat = 2 * baseUnit
     static let queueRowHorizontalPadding: CGFloat = 4 * baseUnit
+    static let queueTrackCellHorizontalInset: CGFloat = 5 * baseUnit
+    static let queueTrackCellVerticalInset: CGFloat = baseUnit
+    static let queueTrackCellHorizontalPadding: CGFloat = 3 * baseUnit
+    static let queueTrackCellVerticalPadding: CGFloat = 3 * baseUnit
+    static let queueTrackCellCornerRadius: CGFloat = 3 * baseUnit
     static let queueTrackIndexWidth: CGFloat = 8 * baseUnit
     static let queueHeaderButtonIconSize: CGFloat = 22
     static let queueHeaderButtonSpacing: CGFloat = 5 * baseUnit
@@ -103,4 +108,11 @@ class PlayerStyles {
     static let glassStrokeColor: Color = .white
     static let overlayColor: Color = .black
     static let overlayContentColor: Color = .white
+    static let trackCellFillColor: Color = .black
+    static let trackCellFillOpacityLight: Double = 0.05
+    static let trackCellFillOpacityDark: Double = 0.2
+
+    static func trackCellFillOpacity(for colorScheme: ColorScheme) -> Double {
+        colorScheme == .dark ? trackCellFillOpacityDark : trackCellFillOpacityLight
+    }
 }

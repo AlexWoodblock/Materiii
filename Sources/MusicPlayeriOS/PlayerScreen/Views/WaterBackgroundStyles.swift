@@ -5,7 +5,6 @@ struct WaterBackgroundPalette {
     let backgroundStart: Color
     let backgroundEnd: Color
     let waveColor: Color
-    let crestColor: Color
 }
 
 enum WaterBackgroundStyles {
@@ -41,30 +40,22 @@ enum WaterBackgroundStyles {
     // MARK: - Energy Response
 
     static let energyOpacityBoost: Double = 0.12
-    static let energyCrestOpacityBoost: Double = 0.14
     static let waveGradientBottomOpacityMultiplier: Double = 0.28
     static let waveGradientCrestOpacityMultiplier: Double = 0.22
     static let waveGradientPeakLocation: Double = 0.4
-
-    // MARK: - Crest
-
-    static let crestHighlightOpacity: Double = 0.045
-    static let crestLineWidth: CGFloat = 1
 
     // MARK: - Palettes
 
     static let lightPalette = WaterBackgroundPalette(
         backgroundStart: Color(red: 0.97, green: 0.99, blue: 1.0),
         backgroundEnd: Color(red: 0.91, green: 0.96, blue: 1.0),
-        waveColor: Color(red: 0.18, green: 0.56, blue: 1.0),
-        crestColor: .white
+        waveColor: Color(red: 0.18, green: 0.56, blue: 1.0)
     )
 
     static let darkPalette = WaterBackgroundPalette(
         backgroundStart: Color(red: 0.02, green: 0.04, blue: 0.08),
         backgroundEnd: Color(red: 0.02, green: 0.08, blue: 0.15),
-        waveColor: Color(red: 0.2, green: 0.6, blue: 1.0),
-        crestColor: Color(red: 0.8, green: 0.92, blue: 1.0)
+        waveColor: Color(red: 0.2, green: 0.6, blue: 1.0)
     )
 
     static func palette(for colorScheme: ColorScheme) -> WaterBackgroundPalette {

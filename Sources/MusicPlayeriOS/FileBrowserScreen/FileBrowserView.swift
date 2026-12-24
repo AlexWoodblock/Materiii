@@ -12,6 +12,9 @@ struct FileBrowserView: View {
     @State private var showingDisclaimer = false
     let onDismiss: () -> Void
 
+    @Environment(\.colorScheme)
+    private var colorScheme
+
     init(
         trackFactory: QueueTrackFactory,
         metadataCache: MetadataCache,
@@ -65,9 +68,20 @@ struct FileBrowserView: View {
                                     .frame(width: FileBrowserStyles.folderIconSize)
                                     .foregroundStyle(Color.accentColor)
                                 Text(folder)
-                                    .padding(.vertical, FileBrowserStyles.rowVerticalPadding)
                             }
+                            .padding(.horizontal, FileBrowserStyles.trackCellHorizontalPadding)
+                            .padding(.vertical, FileBrowserStyles.trackCellVerticalPadding)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(trackCellBackground)
+                            .contentShape(trackCellShape)
                         }
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(
+                            top: FileBrowserStyles.trackCellVerticalInset,
+                            leading: FileBrowserStyles.trackCellHorizontalInset,
+                            bottom: FileBrowserStyles.trackCellVerticalInset,
+                            trailing: FileBrowserStyles.trackCellHorizontalInset
+                        ))
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             Button(role: .destructive) {
                                 Task { await viewModel.deleteFolder(folder) }
@@ -165,5 +179,18 @@ struct FileBrowserView: View {
                 .presentationDetents([.fraction(DisclaimerStyles.sheetDetentFraction)])
                 .presentationCornerRadius(DisclaimerStyles.sheetCornerRadius)
         }
+    }
+
+    private var trackCellShape: RoundedRectangle {
+        RoundedRectangle(
+            cornerRadius: FileBrowserStyles.trackCellCornerRadius,
+            style: .continuous
+        )
+    }
+
+    private var trackCellBackground: some View {
+        trackCellShape
+            .fill(FileBrowserStyles.trackCellFillColor
+                .opacity(FileBrowserStyles.trackCellFillOpacity(for: colorScheme)))
     }
 }
