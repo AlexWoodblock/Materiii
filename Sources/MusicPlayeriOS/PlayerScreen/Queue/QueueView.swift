@@ -1,11 +1,10 @@
 import Core
 import SwiftUI
-import UIKit
 
 struct QueueView: View {
     @State private var viewModel: QueueViewModel
-    @State private var activeIndicatorCycle = 0
-    @State private var scrollRequest = 0
+    @State private var headerHeight: CGFloat = 0
+    @State private var didInitialScroll = false
 
     let isPlaying: Bool
     let currentTitle: String?
@@ -30,17 +29,98 @@ struct QueueView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PlayerStyles.interSectionSpacing) {
-            header
-                .padding(.horizontal, PlayerStyles.pillEdgePadding)
-                .padding(.vertical, PlayerStyles.pillVerticalPadding)
-                .background(glassPillBackground())
-                .padding(.horizontal, PlayerStyles.pillEdgePadding)
-                .padding(.vertical, PlayerStyles.pillVerticalPadding)
+        ScrollViewReader { proxy in
+            ZStack(alignment: .topLeading) {
+                List {
+                    ForEach(viewModel.visibleTracks) { track in
+                        QueueTrackRow(
+                            track: track,
+                            showsIndicator: track.id == viewModel.currentTrack?.id,
+                            isPlaying: isPlaying
+                        ) {
+                            viewModel.currentTrack = track
+                            onSelectTrack(track)
+                        }
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(
+                            top: PlayerStyles.queueRowVerticalPadding,
+                            leading: PlayerStyles.queueRowHorizontalPadding,
+                            bottom: PlayerStyles.queueRowVerticalPadding,
+                            trailing: PlayerStyles.queueRowHorizontalPadding
+                        ))
+                        .id(track.id)
+                    }
 
-            queueList
+                    QueueLoopIndicator()
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .id(QueueLoopIndicator.identifier)
+                }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .contentMargins(
+                    .top,
+                    headerHeight + PlayerStyles.queueListTopMargin,
+                    for: .scrollContent
+                )
+                .mask(listFadeMask)
+
+                header
+                    .padding(.horizontal, PlayerStyles.pillEdgePadding)
+                    .padding(.vertical, PlayerStyles.pillVerticalPadding)
+                    .background(glassPillBackground())
+                    .padding(.horizontal, PlayerStyles.pillEdgePadding)
+                    .padding(.top, PlayerStyles.sheetTopPadding)
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        proxy.size.height
+                    } action: { newHeight in
+                        headerHeight = newHeight
+                    }
+            }
+            .ignoresSafeArea(edges: .bottom)
+            .onAppear {
+                scrollToCurrentTrack(proxy, animated: false)
+            }
+            .onChange(of: headerHeight) { _, newHeight in
+                guard !didInitialScroll, newHeight > 0 else { return }
+                didInitialScroll = true
+                scrollToCurrentTrack(proxy, animated: false)
+            }
+            .onChange(of: viewModel.isShuffled) { _, _ in
+                scrollToCurrentTrack(proxy, animated: true)
+            }
         }
-        .padding(.top, PlayerStyles.sheetTopPadding)
+    }
+
+    private func scrollToCurrentTrack(_ proxy: ScrollViewProxy, animated: Bool) {
+        guard let currentTrackID = viewModel.currentTrack?.id else { return }
+        DispatchQueue.main.async {
+            if animated {
+                withAnimation {
+                    proxy.scrollTo(currentTrackID, anchor: .center)
+                }
+            } else {
+                proxy.scrollTo(currentTrackID, anchor: .center)
+            }
+        }
+    }
+
+    private var listFadeMask: some View {
+        let fadeHeight = PlayerStyles.queueHeaderFadeHeight
+        let visibleStart = max(0, headerHeight - fadeHeight)
+        return VStack(spacing: 0) {
+            Color.clear
+                .frame(height: visibleStart)
+            LinearGradient(
+                colors: [.clear, .black],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: fadeHeight)
+            Color.black
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private func glassPillBackground() -> some View {
@@ -82,164 +162,6 @@ struct QueueView: View {
             }
         }
     }
-
-    private var queueList: some View {
-        QueueTableView(
-            tracks: viewModel.visibleTracks,
-            totalRowCount: viewModel.displayItemCount,
-            isPlaying: isPlaying,
-            currentTrackID: viewModel.currentTrack?.id,
-            activeIndicatorCycle: activeIndicatorCycle,
-            scrollRequest: scrollRequest,
-            scrollTargetRow: viewModel.currentTrackScrollIndex,
-            onSelectTrack: { track, cycle in
-                activeIndicatorCycle = cycle
-                viewModel.currentTrack = track
-                onSelectTrack(track)
-            }
-        )
-        .onChange(of: viewModel.isShuffled) { _, _ in
-            activeIndicatorCycle = 0
-            scrollRequest += 1
-        }
-    }
-}
-
-private struct QueueTableView: UIViewRepresentable {
-    let tracks: [QueueTrack]
-    let totalRowCount: Int
-    let isPlaying: Bool
-    let currentTrackID: URL?
-    let activeIndicatorCycle: Int
-    let scrollRequest: Int
-    let scrollTargetRow: Int?
-    let onSelectTrack: (QueueTrack, Int) -> Void
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(parent: self)
-    }
-
-    func makeUIView(context: Context) -> UITableView {
-        let tableView = UITableView(frame: .zero, style: .plain)
-        tableView.dataSource = context.coordinator
-        tableView.delegate = context.coordinator
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: Coordinator.reuseIdentifier)
-        tableView.separatorStyle = .none
-        tableView.backgroundColor = .clear
-        tableView.rowHeight = UITableView.automaticDimension
-        tableView.estimatedRowHeight = PlayerStyles.queueEstimatedRowHeight
-        tableView.showsVerticalScrollIndicator = false
-        tableView.allowsSelection = false
-        tableView.delaysContentTouches = false
-        context.coordinator.update(tableView)
-        return tableView
-    }
-
-    func updateUIView(_ tableView: UITableView, context: Context) {
-        context.coordinator.parent = self
-        context.coordinator.update(tableView)
-    }
-
-    final class Coordinator: NSObject, UITableViewDataSource, UITableViewDelegate {
-        static let reuseIdentifier = "QueueRowCell"
-
-        var parent: QueueTableView
-        private var lastTracks: [QueueTrack] = []
-        private var lastRowCount = -1
-        private var lastScrollRequest = -1
-        private var lastIsPlaying = false
-        private var lastCurrentTrackID: URL?
-        private var lastActiveIndicatorCycle = 0
-
-        init(parent: QueueTableView) {
-            self.parent = parent
-        }
-
-        func update(_ tableView: UITableView) {
-            let tracksChanged = parent.tracks != lastTracks || parent.totalRowCount != lastRowCount
-            let presentationChanged = parent.isPlaying != lastIsPlaying
-                || parent.currentTrackID != lastCurrentTrackID
-                || parent.activeIndicatorCycle != lastActiveIndicatorCycle
-            let scrollRequested = parent.scrollRequest != lastScrollRequest
-
-            lastTracks = parent.tracks
-            lastRowCount = parent.totalRowCount
-            lastIsPlaying = parent.isPlaying
-            lastCurrentTrackID = parent.currentTrackID
-            lastActiveIndicatorCycle = parent.activeIndicatorCycle
-
-            if tracksChanged {
-                tableView.reloadData()
-            } else if presentationChanged {
-                let indexPaths = tableView.indexPathsForVisibleRows ?? []
-                for indexPath in indexPaths {
-                    if let cell = tableView.cellForRow(at: indexPath) {
-                        configure(cell, at: indexPath.row)
-                    }
-                }
-            }
-
-            if tracksChanged || scrollRequested {
-                lastScrollRequest = parent.scrollRequest
-                scrollToTarget(tableView)
-            }
-        }
-
-        private func scrollToTarget(_ tableView: UITableView) {
-            guard let row = parent.scrollTargetRow, row >= 0, row < parent.totalRowCount else { return }
-            DispatchQueue.main.async { [weak tableView] in
-                guard let tableView else { return }
-                tableView.layoutIfNeeded()
-                tableView.scrollToRow(at: IndexPath(row: row, section: 0), at: .top, animated: false)
-            }
-        }
-
-        func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
-            parent.totalRowCount
-        }
-
-        func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-            let cell = tableView.dequeueReusableCell(
-                withIdentifier: Self.reuseIdentifier,
-                for: indexPath
-            )
-            configure(cell, at: indexPath.row)
-            return cell
-        }
-
-        private func configure(_ cell: UITableViewCell, at row: Int) {
-            guard let item = QueueViewModel.displayItem(
-                at: row,
-                in: parent.tracks,
-                totalRowCount: parent.totalRowCount
-            ) else {
-                return
-            }
-
-            switch item {
-            case .separator:
-                cell.contentConfiguration = UIHostingConfiguration {
-                    QueueSeparatorRow()
-                }
-                cell.selectionStyle = .none
-            case let .track(track, cycle, _):
-                let showsIndicator = cycle == parent.activeIndicatorCycle
-                    && track.id == parent.currentTrackID
-                let isPlaying = parent.isPlaying
-                cell.contentConfiguration = UIHostingConfiguration {
-                    QueueTrackRow(
-                        track: track,
-                        showsIndicator: showsIndicator,
-                        isPlaying: isPlaying,
-                        onTap: { [weak self] in
-                            self?.parent.onSelectTrack(track, cycle)
-                        }
-                    )
-                }
-                cell.selectionStyle = .none
-            }
-        }
-    }
 }
 
 private struct QueueTrackRow: View {
@@ -267,21 +189,24 @@ private struct QueueTrackRow: View {
                         .foregroundStyle(Color.accentColor)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 }
 
-private struct QueueSeparatorRow: View {
+private struct QueueLoopIndicator: View {
+    static let identifier = "queue-loop-indicator"
+
     var body: some View {
         HStack {
             Spacer()
             Image(systemName: SystemImages.repeat)
-                .font(.caption)
+                .font(.system(size: PlayerStyles.queueLoopIndicatorSize))
                 .foregroundStyle(.secondary)
             Spacer()
         }
-        .padding(.vertical, PlayerStyles.baseUnit)
+        .padding(.vertical, PlayerStyles.queueLoopIndicatorVerticalPadding)
     }
 }

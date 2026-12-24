@@ -3,8 +3,6 @@ import Observation
 
 @Observable
 final class QueueViewModel {
-    private static let targetDisplayRowCount = 50000
-
     private(set) var isShuffled: Bool = false
     private(set) var originalTracks: [QueueTrack] = []
     private var shuffledTracks: [QueueTrack] = []
@@ -19,45 +17,6 @@ final class QueueViewModel {
 
     var visibleTracks: [QueueTrack] {
         activeTracks
-    }
-
-    private var cycleRowCount: Int {
-        activeTracks.count + 1
-    }
-
-    private var cycleCount: Int {
-        guard !activeTracks.isEmpty else { return 0 }
-        return max(1, Self.targetDisplayRowCount / cycleRowCount)
-    }
-
-    var displayItemCount: Int {
-        cycleCount * cycleRowCount
-    }
-
-    func displayItem(at index: Int) -> QueueDisplayItem? {
-        Self.displayItem(at: index, in: activeTracks, totalRowCount: displayItemCount)
-    }
-
-    static func displayItem(
-        at index: Int,
-        in tracks: [QueueTrack],
-        totalRowCount: Int
-    ) -> QueueDisplayItem? {
-        guard !tracks.isEmpty, index >= 0, index < totalRowCount else { return nil }
-
-        let blockSize = tracks.count + 1
-        let cycle = index / blockSize
-        let offset = index % blockSize
-        if offset == tracks.count {
-            return .separator(id: "separator-\(cycle)")
-        }
-        return .track(tracks[offset], cycle: cycle, position: offset)
-    }
-
-    var currentTrackScrollIndex: Int? {
-        guard let currentTrack else { return nil }
-        let base = isShuffled ? shuffledTracks : originalTracks
-        return base.firstIndex(of: currentTrack)
     }
 
     private var currentIndex: Int? {
