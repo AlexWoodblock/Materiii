@@ -5,8 +5,9 @@ import UIKit
 // TODOWDB: add nicer visual flair
 // TODOWDB: fix the race condition where music import may not finish sometimes
 // TODOWDB: allow queueing the track
-// TODOWDB: fix tracks rows not being clickable along the whole width
 // TODOWDB: make import animation more appealing
+// TODOWDB: support dark theme
+
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG

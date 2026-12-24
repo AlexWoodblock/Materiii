@@ -30,6 +30,11 @@ struct PlayerView: View {
             GeometryReader { proxy in
                 let isLandscape = proxy.size.width > proxy.size.height
                 ZStack {
+                    WaterBackgroundView(
+                        buckets: viewModel.frequencyBuckets,
+                        isPlaying: viewModel.playbackState == .playing
+                    )
+
                     if isLandscape {
                         landscapeLayout(in: proxy.size)
                     } else {
