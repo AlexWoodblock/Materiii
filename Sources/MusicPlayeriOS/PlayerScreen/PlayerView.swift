@@ -184,11 +184,13 @@ struct PlayerView: View {
             QueueView(
                 viewModel: viewModel.queueViewModel,
                 isPlaying: viewModel.playbackState == .playing,
+                isLooping: viewModel.isLooping,
                 currentTitle: viewModel.metadata?.title,
                 currentAuthor: viewModel.metadata?.author,
                 onSelectTrack: { track in
                     Task { await viewModel.selectTrack(track) }
                 },
+                onToggleLooping: { await viewModel.toggleLooping() },
                 onDismiss: { showingQueue = false }
             )
             .presentationDetents([.fraction(PlayerStyles.sheetDetentFraction)])

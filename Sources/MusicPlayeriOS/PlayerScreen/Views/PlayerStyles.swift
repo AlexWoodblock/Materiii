@@ -60,12 +60,13 @@ class PlayerStyles {
 
     static let sheetDetentFraction: Double = 0.65
     static let fileBrowserDetentFraction: Double = 0.9
-    static let sheetTopPadding: CGFloat = 2 * baseUnit
+    static let sheetTopPadding: CGFloat = 4 * baseUnit
     static let queueEstimatedRowHeight: CGFloat = 16 * baseUnit
     static let queueListTopMargin: CGFloat = 2 * baseUnit
     static let queueHeaderFadeHeight: CGFloat = 2 * baseUnit
     static let queueRowVerticalPadding: CGFloat = 2 * baseUnit
     static let queueRowHorizontalPadding: CGFloat = 4 * baseUnit
+    static let queueTrackIndexWidth: CGFloat = 8 * baseUnit
     static let queueHeaderButtonSpacing: CGFloat = 3 * baseUnit
     static let queueLoopIndicatorSize: CGFloat = 7 * baseUnit
     static let queueLoopIndicatorVerticalPadding: CGFloat = 4 * baseUnit

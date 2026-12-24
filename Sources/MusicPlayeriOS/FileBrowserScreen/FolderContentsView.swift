@@ -75,6 +75,7 @@ struct FolderContentsView: View {
 
                     ForEach(filteredTrackURLs, id: \.self) { url in
                         let meta = viewModel.metadata(for: folderName)[url]
+                        let trackNumber = (trackURLs.firstIndex(of: url) ?? 0) + 1
                         Button {
                             Task { await viewModel.play(trackAt: url, in: folderName)
                                 onDismiss()
@@ -92,6 +93,11 @@ struct FolderContentsView: View {
                                             .foregroundStyle(.secondary)
                                     }
                                 }
+                                Spacer(minLength: 0)
+                                Text(trackNumber, format: .number)
+                                    .font(.subheadline.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: FileBrowserStyles.trackIndexWidth, alignment: .trailing)
                             }
                             .padding(.vertical, FileBrowserStyles.rowVerticalPadding)
                             .frame(maxWidth: .infinity, alignment: .leading)

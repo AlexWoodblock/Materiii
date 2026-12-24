@@ -32,6 +32,10 @@ final class QueueViewModel {
         return list.firstIndex(of: track)
     }
 
+    func originalIndex(of track: QueueTrack) -> Int? {
+        originalTracks.firstIndex(of: track)
+    }
+
     init() {}
 
     func setInitialTracks(_ tracks: [QueueTrack], shuffle: Bool = false) {

@@ -7,24 +7,30 @@ struct QueueView: View {
     @State private var didInitialScroll = false
 
     let isPlaying: Bool
+    let isLooping: Bool
     let currentTitle: String?
     let currentAuthor: String?
     let onSelectTrack: (QueueTrack) -> Void
+    let onToggleLooping: () async -> Void
     let onDismiss: () -> Void
 
     init(
         viewModel: QueueViewModel,
         isPlaying: Bool,
+        isLooping: Bool,
         currentTitle: String?,
         currentAuthor: String?,
         onSelectTrack: @escaping (QueueTrack) -> Void,
+        onToggleLooping: @escaping () async -> Void,
         onDismiss: @escaping () -> Void
     ) {
         self.viewModel = viewModel
         self.isPlaying = isPlaying
+        self.isLooping = isLooping
         self.currentTitle = currentTitle
         self.currentAuthor = currentAuthor
         self.onSelectTrack = onSelectTrack
+        self.onToggleLooping = onToggleLooping
         self.onDismiss = onDismiss
     }
 
@@ -33,8 +39,10 @@ struct QueueView: View {
             ZStack(alignment: .topLeading) {
                 List {
                     ForEach(viewModel.visibleTracks) { track in
+                        let originalIndex = viewModel.originalIndex(of: track) ?? 0
                         QueueTrackRow(
                             track: track,
+                            index: originalIndex + 1,
                             showsIndicator: track.id == viewModel.currentTrack?.id,
                             isPlaying: isPlaying
                         ) {
@@ -153,12 +161,22 @@ struct QueueView: View {
 
             Spacer()
 
-            Button {
-                viewModel.toggleShuffle()
-            } label: {
-                Image(systemName: SystemImages.shuffle)
-                    .font(.title3)
-                    .foregroundStyle(viewModel.isShuffled ? Color.accentColor : .secondary)
+            VStack(spacing: PlayerStyles.queueHeaderButtonSpacing) {
+                Button {
+                    Task { await onToggleLooping() }
+                } label: {
+                    Image(systemName: SystemImages.repeat)
+                        .font(.title3)
+                        .foregroundStyle(isLooping ? Color.accentColor : .secondary)
+                }
+
+                Button {
+                    viewModel.toggleShuffle()
+                } label: {
+                    Image(systemName: SystemImages.shuffle)
+                        .font(.title3)
+                        .foregroundStyle(viewModel.isShuffled ? Color.accentColor : .secondary)
+                }
             }
         }
     }
@@ -166,6 +184,7 @@ struct QueueView: View {
 
 private struct QueueTrackRow: View {
     let track: QueueTrack
+    let index: Int
     let showsIndicator: Bool
     let isPlaying: Bool
     let onTap: () -> Void
@@ -183,11 +202,19 @@ private struct QueueTrackRow: View {
 
                 Spacer()
 
-                if showsIndicator {
-                    AnimatedEqualizer(isPlaying: isPlaying)
-                        .font(.caption)
-                        .foregroundStyle(Color.accentColor)
+                ZStack(alignment: .trailing) {
+                    if showsIndicator {
+                        AnimatedEqualizer(isPlaying: isPlaying)
+                            .font(.caption)
+                            .foregroundStyle(Color.accentColor)
+                    } else {
+                        Text(index, format: .number)
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
                 }
+                .frame(width: PlayerStyles.queueTrackIndexWidth, alignment: .trailing)
+                .animation(nil, value: showsIndicator)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
