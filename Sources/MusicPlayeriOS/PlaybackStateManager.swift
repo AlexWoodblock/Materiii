@@ -9,10 +9,12 @@ struct SavedPlaybackState {
     let isLooping: Bool
     let isShuffled: Bool
     let shuffledURLPaths: [String]
+    let metadata: MusicMetadata?
 }
 
 actor PlaybackStateManager {
     private static let logger = Logger(label: "PlaybackStateManager")
+    private static let secondsInAttosecond = 1e-18
 
     private let modelContainer: ModelContainer
 
@@ -25,7 +27,8 @@ actor PlaybackStateManager {
         fileURLPath: String,
         isLooping: Bool,
         isShuffled: Bool,
-        shuffledURLPaths: [String]
+        shuffledURLPaths: [String],
+        metadata: MusicMetadata?
     ) {
         let context = ModelContext(modelContainer)
         do {
@@ -37,16 +40,20 @@ actor PlaybackStateManager {
                 isShuffled: isShuffled,
                 shuffledURLPaths: shuffledURLPaths
             )
-            if existing != nil {
-                record.folderName = folderName
-                record.fileURLPath = fileURLPath
-                record.isLooping = isLooping
-                record.isShuffled = isShuffled
-                record.shuffledURLPaths = shuffledURLPaths
-            }
             if existing == nil {
                 context.insert(record)
             }
+            record.folderName = folderName
+            record.fileURLPath = fileURLPath
+            record.isLooping = isLooping
+            record.isShuffled = isShuffled
+            record.shuffledURLPaths = shuffledURLPaths
+            record.hasCachedMetadata = metadata != nil
+            record.metadataTitle = metadata?.title
+            record.metadataAuthor = metadata?.author
+            record.metadataGame = metadata?.game
+            record.metadataSystem = metadata?.system
+            record.metadataDurationSeconds = metadata?.duration.map { Self.seconds(from: $0) }
             try context.save()
         } catch {
             Self.logger.error("Failed to save playback state", metadata: [
@@ -59,12 +66,14 @@ actor PlaybackStateManager {
         let context = ModelContext(modelContainer)
         do {
             guard let record = try fetch(context: context) else { return nil }
+            let metadata = Self.metadata(from: record)
             return SavedPlaybackState(
                 folderName: record.folderName,
                 fileURLPath: record.fileURLPath,
                 isLooping: record.isLooping,
                 isShuffled: record.isShuffled,
-                shuffledURLPaths: record.shuffledURLPaths
+                shuffledURLPaths: record.shuffledURLPaths,
+                metadata: metadata
             )
         } catch {
             Self.logger.error("Failed to load playback state", metadata: [
@@ -94,5 +103,21 @@ actor PlaybackStateManager {
         )
         descriptor.fetchLimit = 1
         return try context.fetch(descriptor).first
+    }
+
+    private static func metadata(from record: PlaybackStateModel) -> MusicMetadata? {
+        guard record.hasCachedMetadata == true else { return nil }
+        return MusicMetadata(
+            title: record.metadataTitle,
+            author: record.metadataAuthor,
+            game: record.metadataGame,
+            system: record.metadataSystem,
+            duration: record.metadataDurationSeconds.map { Duration.seconds($0) }
+        )
+    }
+
+    private static func seconds(from duration: Duration) -> Double {
+        let components = duration.components
+        return Double(components.seconds) + Double(components.attoseconds) * secondsInAttosecond
     }
 }

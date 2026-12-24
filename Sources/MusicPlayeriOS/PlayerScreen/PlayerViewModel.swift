@@ -56,10 +56,16 @@ final class PlayerViewModel {
     private var indexingUpdatesTask: Task<Void, Never>?
     private var pendingSaveTask: Task<Void, Never>?
     private var didLoadInitial = false
+    private let initialSavedState: SavedPlaybackState?
 
-    init(trackFactory: QueueTrackFactory, stateManager: PlaybackStateManager) {
+    init(
+        trackFactory: QueueTrackFactory,
+        stateManager: PlaybackStateManager,
+        savedState: SavedPlaybackState? = nil
+    ) {
         self.trackFactory = trackFactory
         self.stateManager = stateManager
+        initialSavedState = savedState
         queueViewModel = QueueViewModel()
         queueViewModel.onStateChange = { [weak self] in
             self?.saveState()
@@ -94,6 +100,8 @@ final class PlayerViewModel {
                 await previous()
             }
         )
+
+        restoreCachedDisplayState(from: savedState)
     }
 
     deinit {
@@ -161,7 +169,11 @@ final class PlayerViewModel {
             return
         }
 
-        let savedState = await stateManager.load()
+        let savedState: SavedPlaybackState? = if let initialSavedState {
+            initialSavedState
+        } else {
+            await stateManager.load()
+        }
         guard let savedState else { return }
 
         let folderURL = trackFactory.musicDirectory.appendingPathComponent(savedState.folderName, isDirectory: true)
@@ -188,7 +200,7 @@ final class PlayerViewModel {
 
             let restoredTrack: QueueTrack
             if let matchingTrack = queueViewModel.originalTracks
-                .first(where: { $0.url.standardizedFileURL.path == savedTrackURL.standardizedFileURL.path })
+                .first(where: { Self.isSameTrackURL(savedTrackURL, $0.url) })
             {
                 restoredTrack = matchingTrack
             } else if let fallbackTrack = queueViewModel.originalTracks.first {
@@ -218,6 +230,35 @@ final class PlayerViewModel {
         return folderURL.appendingPathComponent(URL(fileURLWithPath: savedPath).lastPathComponent)
     }
 
+    private func restoreCachedDisplayState(from savedState: SavedPlaybackState?) {
+        guard let savedState, let cachedMetadata = savedState.metadata else { return }
+
+        let folderURL = trackFactory.musicDirectory.appendingPathComponent(
+            savedState.folderName,
+            isDirectory: true
+        )
+        let trackURL = resolveTrackURL(savedPath: savedState.fileURLPath, folderURL: folderURL)
+        guard FileManager.default.fileExists(atPath: trackURL.path) else { return }
+
+        currentFolderName = savedState.folderName
+        isLooping = savedState.isLooping
+        metadata = cachedMetadata
+        metadataTrackID = trackURL
+        fileName = trackURL.lastPathComponent
+        trackName = cachedMetadata.title ?? trackURL.deletingPathExtension().lastPathComponent
+        if let duration = cachedMetadata.duration {
+            totalSeconds = Double(duration.components.seconds)
+                + Double(duration.components.attoseconds) * Self.secondsInAttosecond
+        }
+        canPlay = true
+    }
+
+    private static func isSameTrackURL(_ lhs: URL?, _ rhs: URL) -> Bool {
+        guard let lhs else { return false }
+        return lhs.standardizedFileURL.resolvingSymlinksInPath().path
+            == rhs.standardizedFileURL.resolvingSymlinksInPath().path
+    }
+
     private func saveState() {
         guard let folderName = currentFolderName, let track = queueViewModel.currentTrack else { return }
 
@@ -227,6 +268,11 @@ final class PlayerViewModel {
         let shuffledPaths: [String] = shuffledState
             ? queueViewModel.shuffledURLPaths.map { URL(fileURLWithPath: $0).lastPathComponent }
             : []
+        let cachedMetadata: MusicMetadata? = if Self.isSameTrackURL(metadataTrackID, track.url) {
+            metadata
+        } else {
+            nil
+        }
         let previousSaveTask = pendingSaveTask
 
         pendingSaveTask = Task {
@@ -236,7 +282,8 @@ final class PlayerViewModel {
                 fileURLPath: trackPath,
                 isLooping: loopingState,
                 isShuffled: shuffledState,
-                shuffledURLPaths: shuffledPaths
+                shuffledURLPaths: shuffledPaths,
+                metadata: cachedMetadata
             )
         }
     }
@@ -246,6 +293,12 @@ final class PlayerViewModel {
         self.pendingSaveTask = nil
         await pendingSaveTask?.value
         await stateManager.clear()
+        metadata = nil
+        metadataTrackID = nil
+        trackName = ""
+        fileName = ""
+        totalSeconds = 0
+        canPlay = false
     }
 
     func next() async {
@@ -352,7 +405,10 @@ final class PlayerViewModel {
                 duration: nil
             )
             fileName = url.lastPathComponent
-            metadataTrackID = url
+            if !Self.isSameTrackURL(metadataTrackID, url) {
+                metadataTrackID = url
+            }
+            saveState()
             return
         }
 
@@ -371,7 +427,9 @@ final class PlayerViewModel {
                 try Task.checkCancellation()
                 metadata = loadedMetadata
                 fileName = url.lastPathComponent
-                metadataTrackID = url
+                if !Self.isSameTrackURL(metadataTrackID, url) {
+                    metadataTrackID = url
+                }
                 totalSeconds = 0
                 if let duration = metadata?.duration {
                     totalSeconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * Self
@@ -455,8 +513,11 @@ final class PlayerViewModel {
                     duration: nil
                 )
                 fileName = track.url.lastPathComponent
-                metadataTrackID = track.url
+                if !Self.isSameTrackURL(metadataTrackID, track.url) {
+                    metadataTrackID = track.url
+                }
                 self.error = error.localizedDescription
+                saveState()
             }
         }
     }

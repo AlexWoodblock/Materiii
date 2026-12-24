@@ -50,7 +50,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             let importer = Importer(metadataCache: cache, musicDirectory: musicDirectory)
             let importViewModel = ImportViewModel(importer: importer)
             let stateManager = PlaybackStateManager(modelContainer: playbackStateContainer)
-            let playerViewModel = PlayerViewModel(trackFactory: trackFactory, stateManager: stateManager)
+            let savedState = await stateManager.load()
+            let playerViewModel = PlayerViewModel(
+                trackFactory: trackFactory,
+                stateManager: stateManager,
+                savedState: savedState
+            )
 
             window.rootViewController = UIHostingController(
                 rootView: PlayerView(viewModel: playerViewModel, metadataCache: cache)

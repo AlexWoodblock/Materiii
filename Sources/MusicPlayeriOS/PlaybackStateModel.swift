@@ -9,6 +9,12 @@ final class PlaybackStateModel {
     var isLooping: Bool
     var isShuffled: Bool
     var shuffledURLPaths: [String]
+    var hasCachedMetadata: Bool?
+    var metadataTitle: String?
+    var metadataAuthor: String?
+    var metadataGame: String?
+    var metadataSystem: String?
+    var metadataDurationSeconds: Double?
 
     init(
         id: String = "current",
@@ -16,7 +22,13 @@ final class PlaybackStateModel {
         fileURLPath: String,
         isLooping: Bool,
         isShuffled: Bool,
-        shuffledURLPaths: [String]
+        shuffledURLPaths: [String],
+        hasCachedMetadata: Bool? = nil,
+        metadataTitle: String? = nil,
+        metadataAuthor: String? = nil,
+        metadataGame: String? = nil,
+        metadataSystem: String? = nil,
+        metadataDurationSeconds: Double? = nil
     ) {
         self.id = id
         self.folderName = folderName
@@ -24,5 +36,11 @@ final class PlaybackStateModel {
         self.isLooping = isLooping
         self.isShuffled = isShuffled
         self.shuffledURLPaths = shuffledURLPaths
+        self.hasCachedMetadata = hasCachedMetadata
+        self.metadataTitle = metadataTitle
+        self.metadataAuthor = metadataAuthor
+        self.metadataGame = metadataGame
+        self.metadataSystem = metadataSystem
+        self.metadataDurationSeconds = metadataDurationSeconds
     }
 }
