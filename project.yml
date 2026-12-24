@@ -34,21 +34,6 @@ targets:
       - path: Sources/MusicPlayeriOS/Localizable.xcstrings
         type: file
         buildPhase: resources
-      - path: test_assets/sonic.vgm
-        type: file
-        buildPhase: resources
-      - path: test_assets/ff6.spc
-        type: file
-        buildPhase: resources
-      - path: test_assets/broken2.nsf
-        type: file
-        buildPhase: resources
-      - path: test_assets/ff7.minipsf
-        type: file
-        buildPhase: resources
-      - path: test_assets/Final Fantasy 7.psflib
-        type: file
-        buildPhase: resources
     dependencies:
       - package: Core
       - package: MusicPlayer
@@ -83,9 +68,6 @@ targets:
         INFOPLIST_FILE: Supporting/Info-iOS.plist
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-      configs:
-        Release:
-          EXCLUDED_SOURCE_FILE_NAMES: "*.vgm *.spc *.nsf *.minipsf *.psflib"
     info:
       path: Supporting/Info-iOS.plist
       properties:

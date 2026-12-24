@@ -230,11 +230,4 @@ final class ImportViewModel {
         guard let importStartDate else { return 0 }
         return max(0, Date().timeIntervalSince(importStartDate))
     }
-
-    #if DEBUG
-    func startTestImport() {
-        guard let resourceUrl = Bundle.main.resourceURL else { return }
-        confirmFolderImport(name: "test_import", folderURL: resourceUrl)
-    }
-    #endif
 }

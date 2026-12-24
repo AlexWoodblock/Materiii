@@ -64,15 +64,6 @@ struct ImportFlowView: View {
                     }
                     .disabled(isImporting)
                     .opacity(isImporting ? ImportStyles.contentDimmedOpacity : 1)
-
-                    #if DEBUG
-                    Button { viewModel.startTestImport() } label: {
-                        Image(systemName: SystemImages.flask)
-                            .foregroundStyle(Color.accentColor)
-                    }
-                    .disabled(isImporting)
-                    .opacity(isImporting ? ImportStyles.contentDimmedOpacity : 1)
-                    #endif
                 }
             }
             .alert(
