@@ -2,19 +2,30 @@ import CoreGraphics
 import SwiftUI
 
 struct WaterBackgroundView: View {
+    private struct WavePaths {
+        let fill: Path
+        let crest: Path
+    }
+
     let buckets: [Float32]
     let isPlaying: Bool
 
     @Environment(\.colorScheme)
     private var colorScheme
 
+    @State private var animationState = WaterAnimationState(
+        layerCount: WaterBackgroundStyles.layerFractions.count
+    )
+
     var body: some View {
         TimelineView(.animation(minimumInterval: WaterBackgroundStyles.frameInterval)) { timeline in
             let time = timeline.date.timeIntervalSinceReferenceDate
-            let bandEnergies = Self.bandEnergies(from: buckets, isPlaying: isPlaying)
+            let targetEnergy = Self.energy(from: buckets, isPlaying: isPlaying)
+            let state = animationState
             Canvas { context, size in
+                let frame = state.update(targetEnergy: targetEnergy, time: time)
                 drawBackground(in: &context, size: size)
-                drawColorFields(in: &context, size: size, time: time, bandEnergies: bandEnergies)
+                drawWaves(in: &context, size: size, energy: frame.energy, phases: frame.phases)
             }
         }
         .ignoresSafeArea()
@@ -26,26 +37,13 @@ struct WaterBackgroundView: View {
         WaterBackgroundStyles.palette(for: colorScheme)
     }
 
-    private static func bandEnergies(from buckets: [Float32], isPlaying: Bool) -> [CGFloat] {
+    private static func energy(from buckets: [Float32], isPlaying: Bool) -> CGFloat {
         guard isPlaying, !buckets.isEmpty else {
-            return Array(
-                repeating: 0,
-                count: WaterBackgroundStyles.frequencyBands.count
-            )
+            return 0
         }
-        return WaterBackgroundStyles.frequencyBands.map { band in
-            let start = min(band.startBucket, buckets.count)
-            let end = min(band.endBucket, buckets.count)
-            guard start < end else {
-                return 0
-            }
-            var sum: Float = 0
-            for index in start ..< end {
-                sum += buckets[index]
-            }
-            let average = CGFloat(sum / Float(end - start))
-            return min(1, max(0, average * band.gain))
-        }
+        let sum = buckets.reduce(Float(0), +)
+        let average = CGFloat(sum / Float(buckets.count))
+        return min(1, max(0, average * WaterBackgroundStyles.energyGain))
     }
 
     private func drawBackground(in context: inout GraphicsContext, size: CGSize) {
@@ -64,56 +62,130 @@ struct WaterBackgroundView: View {
         )
     }
 
-    private func drawColorFields(
+    private func drawWaves(
         in context: inout GraphicsContext,
         size: CGSize,
-        time: TimeInterval,
-        bandEnergies: [CGFloat]
+        energy: CGFloat,
+        phases: [Double]
     ) {
-        let referenceSize = max(size.width, size.height)
-        let fieldCount = palette.fieldColors.count
-        guard referenceSize > 0, fieldCount > 0 else {
-            return
-        }
-
-        for field in WaterBackgroundStyles.colorFields {
-            let energy = bandEnergies.isEmpty ? 0 : bandEnergies[field.bandIndex % bandEnergies.count]
-            let angle = time * field.speed + field.phase
-            let center = CGPoint(
-                x: (field.centerX + field.driftX * CGFloat(sin(angle))) * size.width,
-                y: (
-                    field.centerY
-                        + field.driftY * CGFloat(cos(angle * WaterBackgroundStyles.driftVerticalRatio))
-                ) * size.height
-            )
-            let radius = referenceSize * field.radius * (1 + field.energyRadiusBoost * energy)
-            let opacity = (
-                field.baseOpacity + field.energyOpacityBoost * Double(energy)
-            ) * palette.fieldOpacityScale
-            let color = palette.fieldColors[field.colorIndex % fieldCount]
-            let gradient = Gradient(stops: [
-                Gradient.Stop(color: color.opacity(opacity), location: 0),
+        for layer in WaterBackgroundStyles.layerFractions.indices {
+            let paths = wavePaths(for: layer, size: size, energy: energy, phases: phases)
+            let baselineY = size.height * WaterBackgroundStyles.layerFractions[layer]
+            let fillOpacity = WaterBackgroundStyles.layerFillOpacities[layer]
+                + Double(energy) * WaterBackgroundStyles.energyOpacityBoost
+            let fillGradient = Gradient(stops: [
                 Gradient.Stop(
-                    color: color.opacity(opacity * WaterBackgroundStyles.fieldMidOpacityMultiplier),
-                    location: WaterBackgroundStyles.fieldMidStopLocation
+                    color: palette.waveColor.opacity(
+                        fillOpacity * WaterBackgroundStyles.waveGradientCrestOpacityMultiplier
+                    ),
+                    location: 0
                 ),
-                Gradient.Stop(color: color.opacity(0), location: 1),
+                Gradient.Stop(
+                    color: palette.waveColor.opacity(fillOpacity),
+                    location: WaterBackgroundStyles.waveGradientPeakLocation
+                ),
+                Gradient.Stop(
+                    color: palette.waveColor.opacity(
+                        fillOpacity * WaterBackgroundStyles.waveGradientBottomOpacityMultiplier
+                    ),
+                    location: 1
+                ),
             ])
-            let rect = CGRect(
-                x: center.x - radius,
-                y: center.y - radius,
-                width: radius * 2,
-                height: radius * 2
-            )
             context.fill(
-                Path(ellipseIn: rect),
-                with: .radialGradient(
-                    gradient,
-                    center: center,
-                    startRadius: 0,
-                    endRadius: radius
+                paths.fill,
+                with: .linearGradient(
+                    fillGradient,
+                    startPoint: CGPoint(x: 0, y: baselineY),
+                    endPoint: CGPoint(x: 0, y: size.height)
                 )
             )
+
+            let crestOpacity = WaterBackgroundStyles.crestHighlightOpacity
+                + Double(energy) * WaterBackgroundStyles.energyCrestOpacityBoost
+            context.stroke(
+                paths.crest,
+                with: .color(palette.crestColor.opacity(crestOpacity)),
+                lineWidth: WaterBackgroundStyles.crestLineWidth
+            )
         }
+    }
+
+    private func wavePaths(
+        for layer: Int,
+        size: CGSize,
+        energy: CGFloat,
+        phases: [Double]
+    ) -> WavePaths {
+        let baselineY = size.height * WaterBackgroundStyles.layerFractions[layer]
+        let amplitude = size.height * (
+            WaterBackgroundStyles.baseAmplitudeFraction
+                + energy * WaterBackgroundStyles.energyAmplitudeBoostFraction
+        ) * WaterBackgroundStyles.layerAmplitudeScales[layer]
+        let layerPhase = layer < phases.count ? phases[layer] : 0
+        let phase = layerPhase + WaterBackgroundStyles.layerPhaseOffsets[layer]
+        let secondaryPhase = -layerPhase * WaterBackgroundStyles.secondarySpeedRatio
+            + WaterBackgroundStyles.layerPhaseOffsets[layer]
+        let frequency = WaterBackgroundStyles.primaryFrequency
+        let secondaryFrequency = frequency * WaterBackgroundStyles.secondaryFrequencyRatio
+        let secondaryAmplitude = amplitude * WaterBackgroundStyles.secondaryAmplitudeRatio
+        let sampleCount = WaterBackgroundStyles.waveSampleCount
+
+        var fillPath = Path()
+        var crestPath = Path()
+        fillPath.move(to: CGPoint(x: 0, y: size.height))
+
+        for sample in 0 ... sampleCount {
+            let progress = CGFloat(sample) / CGFloat(sampleCount)
+            let x = size.width * progress
+            let primaryAngle = Double(progress) * 2 * Double.pi * frequency
+            let primaryOffset = CGFloat(sin(primaryAngle + phase)) * amplitude
+            let secondaryOffset = CGFloat(sin(primaryAngle * secondaryFrequency + secondaryPhase)) * secondaryAmplitude
+            let point = CGPoint(x: x, y: baselineY + primaryOffset + secondaryOffset)
+
+            if sample == 0 {
+                crestPath.move(to: point)
+            } else {
+                crestPath.addLine(to: point)
+            }
+            fillPath.addLine(to: point)
+        }
+
+        fillPath.addLine(to: CGPoint(x: size.width, y: size.height))
+        fillPath.closeSubpath()
+        return WavePaths(fill: fillPath, crest: crestPath)
+    }
+}
+
+private final class WaterAnimationState {
+    private var energy: CGFloat = 0
+    private var phases: [Double]
+    private var lastUpdateTime: TimeInterval?
+
+    init(layerCount: Int) {
+        phases = Array(repeating: 0, count: layerCount)
+    }
+
+    func update(targetEnergy: CGFloat, time: TimeInterval) -> (energy: CGFloat, phases: [Double]) {
+        if let lastUpdateTime {
+            let deltaTime = min(
+                max(0, time - lastUpdateTime),
+                WaterBackgroundStyles.maximumEnergyDeltaTime
+            )
+            let blend = 1 - exp(
+                -deltaTime / WaterBackgroundStyles.energySmoothingTimeConstant
+            )
+            energy += (targetEnergy - energy) * blend
+
+            let speedFactor = WaterBackgroundStyles.pausedSpeedScale
+                + (1 - WaterBackgroundStyles.pausedSpeedScale) * Double(energy)
+            for index in phases.indices {
+                let speed = WaterBackgroundStyles.primarySpeed
+                    * WaterBackgroundStyles.layerSpeedScales[index]
+                    * speedFactor
+                phases[index] += deltaTime * speed
+            }
+        }
+        lastUpdateTime = time
+        return (energy: energy, phases: phases)
     }
 }

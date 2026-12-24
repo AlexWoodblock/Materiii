@@ -6,8 +6,11 @@ final class AudioAnalyzer: @unchecked Sendable {
     private static let sampleRate = 44100
     private static let freqMin: Float = 20
     private static let freqMax: Float = 20000
-    private static let smoothingDecay: Float = 0.9
-    private static let smoothingFactor: Float = 0.1
+    private static let smoothingDecay: Float = 0.45
+    private static let smoothingFactor: Float = 0.55
+    private static let spectralTiltDecibelsPerOctave: Float = 1.8
+    private static let dynamicRangeDecibels: Float = 27
+    private static let minimumLinearMagnitude: Float = 1e-6
 
     private let fftSize = 1024
     private let log2n: vDSP_Length
@@ -27,6 +30,7 @@ final class AudioAnalyzer: @unchecked Sendable {
     }
 
     private let bucketRanges: [BucketRange]
+    private let bucketTiltDecibels: [Float]
 
     private let lock = NSLock()
     private var smoothed: [Float]
@@ -53,6 +57,11 @@ final class AudioAnalyzer: @unchecked Sendable {
         bucketRanges = Self.computeBucketRanges(
             sampleRate: Self.sampleRate,
             fftSize: fftSize,
+            bucketCount: Self.bucketCount,
+            freqMin: Self.freqMin,
+            freqMax: Self.freqMax
+        )
+        bucketTiltDecibels = Self.computeBucketTiltDecibels(
             bucketCount: Self.bucketCount,
             freqMin: Self.freqMin,
             freqMax: Self.freqMax
@@ -101,7 +110,16 @@ final class AudioAnalyzer: @unchecked Sendable {
         vDSP_vsmul(smoothed, 1, [Self.smoothingDecay], &smoothed, 1, vDSP_Length(Self.bucketCount))
 
         for i in 0 ..< Self.bucketCount {
-            let normalized = bucketAvgs[i] / maxAvg
+            let linearNormalized = max(bucketAvgs[i] / maxAvg, Self.minimumLinearMagnitude)
+            let relativeDecibels = 20 * log10(linearNormalized)
+            let weightedDecibels = relativeDecibels + bucketTiltDecibels[i]
+            let normalized = min(
+                1,
+                max(
+                    0,
+                    (weightedDecibels + Self.dynamicRangeDecibels) / Self.dynamicRangeDecibels
+                )
+            )
             smoothed[i] += Self.smoothingFactor * normalized
         }
 
@@ -122,6 +140,21 @@ final class AudioAnalyzer: @unchecked Sendable {
         smoothed = [Float](repeating: 0, count: Self.bucketCount)
         latest = [Float](repeating: 0, count: Self.bucketCount)
         lock.unlock()
+    }
+
+    private static func computeBucketTiltDecibels(
+        bucketCount: Int,
+        freqMin: Float,
+        freqMax: Float
+    ) -> [Float] {
+        let ratio = pow(freqMax / freqMin, 1.0 / Float(bucketCount))
+        return (0 ..< bucketCount).map { index in
+            let lowFrequency = freqMin * pow(ratio, Float(index))
+            let highFrequency = freqMin * pow(ratio, Float(index + 1))
+            let centerFrequency = sqrt(lowFrequency * highFrequency)
+            let octaves = log2(centerFrequency / freqMin)
+            return spectralTiltDecibelsPerOctave * octaves
+        }
     }
 
     private static func computeBucketRanges(
