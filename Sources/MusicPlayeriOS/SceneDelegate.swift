@@ -28,6 +28,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
 
         let window = UIWindow(windowScene: windowScene)
+        let storedTheme = UserDefaults.standard.string(forKey: AppTheme.storageKey)
+        window.overrideUserInterfaceStyle = (storedTheme.flatMap(AppTheme.init(rawValue:)) ?? .system)
+            .userInterfaceStyle
 
         let musicDirectory = environment.musicDirectory
         let cache = environment.metadataCache

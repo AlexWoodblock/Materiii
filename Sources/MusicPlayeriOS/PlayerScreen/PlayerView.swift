@@ -1,6 +1,7 @@
 import Core
 import MetadataDB
 import SwiftUI
+import UIKit
 
 struct PlayerView: View {
     let viewModel: PlayerViewModel
@@ -36,10 +37,6 @@ struct PlayerView: View {
             return ""
         }
         return system
-    }
-
-    private var theme: AppTheme {
-        AppTheme(rawValue: themeRawValue) ?? .system
     }
 
     private var isImporting: Bool {
@@ -198,7 +195,12 @@ struct PlayerView: View {
             .presentationDetents([.fraction(PlayerStyles.sheetDetentFraction)])
             .presentationCornerRadius(PlayerStyles.sheetCornerRadius)
         }
-        .preferredColorScheme(theme.colorScheme)
+        .onAppear {
+            applyTheme()
+        }
+        .onChange(of: themeRawValue) { _, _ in
+            applyTheme()
+        }
     }
 
     private var portraitLayout: some View {
@@ -291,6 +293,16 @@ struct PlayerView: View {
                 dampingFraction: PlayerStyles.chartTransitionSpringDamping
             )) {
                 chartOffset = 0
+            }
+        }
+    }
+
+    private func applyTheme() {
+        let style = (AppTheme(rawValue: themeRawValue) ?? .system).userInterfaceStyle
+        for scene in UIApplication.shared.connectedScenes {
+            guard let windowScene = scene as? UIWindowScene else { continue }
+            for window in windowScene.windows {
+                window.overrideUserInterfaceStyle = style
             }
         }
     }

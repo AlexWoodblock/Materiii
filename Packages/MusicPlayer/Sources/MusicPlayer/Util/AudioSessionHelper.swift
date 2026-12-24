@@ -1,5 +1,6 @@
 import AVFoundation
 import Core
+import Dispatch
 
 #if canImport(UIKit)
 import UIKit
@@ -18,22 +19,31 @@ public enum NowPlayingInfo {
     }
 
     public static func configureRemoteCommands(
-        play: (@MainActor @Sendable () -> Void)? = nil,
-        pause: (@MainActor @Sendable () -> Void)? = nil,
-        next: (@MainActor @Sendable () -> Void)? = nil,
-        previous: (@MainActor @Sendable () -> Void)? = nil
+        play: (@Sendable () async -> Void)? = nil,
+        pause: (@Sendable () async -> Void)? = nil,
+        togglePlayPause: (@Sendable () async -> Void)? = nil,
+        next: (@Sendable () async -> Void)? = nil,
+        previous: (@Sendable () async -> Void)? = nil
     ) {
         AudioSessionHelper.setupRemoteCommands(
             play: play,
             pause: pause,
+            togglePlayPause: togglePlayPause,
             nextTrack: next,
             previousTrack: previous
         )
+    }
+
+    public static func updatePlaybackRate(_ rate: Double) async {
+        #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
+        await AudioSessionHelper.updatePlaybackRate(rate)
+        #endif
     }
 }
 
 @MainActor
 enum AudioSessionHelper {
+    private static var currentPlaybackRate: Double = 1
     nonisolated static func activatePlaybackSession() throws {
         #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
         let session = AVAudioSession.sharedInstance()
@@ -45,6 +55,7 @@ enum AudioSessionHelper {
     static func clear() {
         #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        currentPlaybackRate = 1
         #endif
     }
 
@@ -73,7 +84,8 @@ enum AudioSessionHelper {
             nowPlayingInfo[MPMediaItemPropertyArtwork] = makeArtwork(from: artworkImage)
         }
 
-        nowPlayingInfo[MPNowPlayingInfoPropertyPlaybackRate] = 1.0
+        nowPlayingInfo[MPNowPlayingInfoPropertyPlaybackRate] = currentPlaybackRate
+        nowPlayingInfo[MPNowPlayingInfoPropertyDefaultPlaybackRate] = 1.0
 
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
         #endif
@@ -85,6 +97,16 @@ enum AudioSessionHelper {
         }
     }
 
+    static func updatePlaybackRate(_ rate: Double) {
+        #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
+        currentPlaybackRate = rate
+        var nowPlayingInfo = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
+        nowPlayingInfo[MPNowPlayingInfoPropertyPlaybackRate] = rate
+        nowPlayingInfo[MPNowPlayingInfoPropertyDefaultPlaybackRate] = 1.0
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
+        #endif
+    }
+
     static func updateElapsedTime(_ duration: Duration) {
         #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
         let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * 1e-18
@@ -94,27 +116,40 @@ enum AudioSessionHelper {
         #endif
     }
 
+    private nonisolated static let remoteCommandTimeout: DispatchTimeInterval = .seconds(2)
+
+    private nonisolated static func performRemoteCommand(
+        _ action: @escaping @Sendable () async -> Void
+    ) -> MPRemoteCommandHandlerStatus {
+        let semaphore = DispatchSemaphore(value: 0)
+        Task {
+            await action()
+            semaphore.signal()
+        }
+        let result = semaphore.wait(timeout: .now() + remoteCommandTimeout)
+        return result == .success ? .success : .commandFailed
+    }
+
     nonisolated static func setupRemoteCommands(
-        play: (@MainActor @Sendable () -> Void)? = nil,
-        pause: (@MainActor @Sendable () -> Void)? = nil,
-        nextTrack: (@MainActor @Sendable () -> Void)? = nil,
-        previousTrack: (@MainActor @Sendable () -> Void)? = nil
+        play: (@Sendable () async -> Void)? = nil,
+        pause: (@Sendable () async -> Void)? = nil,
+        togglePlayPause: (@Sendable () async -> Void)? = nil,
+        nextTrack: (@Sendable () async -> Void)? = nil,
+        previousTrack: (@Sendable () async -> Void)? = nil
     ) {
         #if os(iOS) || os(tvOS)
         let center = MPRemoteCommandCenter.shared()
 
         center.playCommand.removeTarget(nil)
         center.pauseCommand.removeTarget(nil)
+        center.togglePlayPauseCommand.removeTarget(nil)
         center.nextTrackCommand.removeTarget(nil)
         center.previousTrackCommand.removeTarget(nil)
 
         if let play {
             center.playCommand.isEnabled = true
             center.playCommand.addTarget { _ in
-                Task {
-                    await play()
-                }
-                return .success
+                performRemoteCommand(play)
             }
         } else {
             center.playCommand.isEnabled = false
@@ -123,13 +158,19 @@ enum AudioSessionHelper {
         if let pause {
             center.pauseCommand.isEnabled = true
             center.pauseCommand.addTarget { _ in
-                Task {
-                    await pause()
-                }
-                return .success
+                performRemoteCommand(pause)
             }
         } else {
             center.pauseCommand.isEnabled = false
+        }
+
+        if let togglePlayPause {
+            center.togglePlayPauseCommand.isEnabled = true
+            center.togglePlayPauseCommand.addTarget { _ in
+                performRemoteCommand(togglePlayPause)
+            }
+        } else {
+            center.togglePlayPauseCommand.isEnabled = false
         }
 
         if let nextTrack {

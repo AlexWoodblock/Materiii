@@ -68,16 +68,24 @@ final class PlayerViewModel {
 
         NowPlayingInfo.configureRemoteCommands(
             play: { [weak self] in
-                Task { await self?.play() }
+                guard let self else { return }
+                await play()
             },
             pause: { [weak self] in
-                Task { await self?.pause() }
+                guard let self else { return }
+                await pause()
+            },
+            togglePlayPause: { [weak self] in
+                guard let self else { return }
+                await togglePlayPause()
             },
             next: { [weak self] in
-                Task { await self?.next() }
+                guard let self else { return }
+                await next()
             },
             previous: { [weak self] in
-                Task { await self?.previous() }
+                guard let self else { return }
+                await previous()
             }
         )
     }
@@ -332,6 +340,7 @@ final class PlayerViewModel {
                 stateTask = Task { [weak self] in
                     for await state in player.playbackStates {
                         self?.playbackState = state
+                        await NowPlayingInfo.updatePlaybackRate(state == .playing ? 1 : 0)
                     }
                 }
 
@@ -403,7 +412,9 @@ final class PlayerViewModel {
     }
 
     func togglePlayPause() async {
-        if playbackState == .playing {
+        guard let player else { return }
+        let currentState = await player.currentPlaybackState
+        if currentState == .playing {
             await pause()
         } else {
             await play()

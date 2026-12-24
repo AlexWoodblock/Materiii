@@ -2,7 +2,6 @@ import Logging
 import MusicPlayer
 import UIKit
 
-// TODOWDB: fix AirPods not playing music after pause
 // TODOWDB: fix ugly clipping in "Up next"
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {

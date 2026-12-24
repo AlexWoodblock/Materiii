@@ -1,5 +1,6 @@
 import Core
 import SwiftUI
+import UIKit
 
 enum AppTheme: String, CaseIterable, Identifiable {
     case system
@@ -12,10 +13,10 @@ enum AppTheme: String, CaseIterable, Identifiable {
         rawValue
     }
 
-    var colorScheme: ColorScheme? {
+    var userInterfaceStyle: UIUserInterfaceStyle {
         switch self {
         case .system:
-            nil
+            .unspecified
         case .light:
             .light
         case .dark:
