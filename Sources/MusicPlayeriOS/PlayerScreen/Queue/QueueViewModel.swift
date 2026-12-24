@@ -34,11 +34,17 @@ final class QueueViewModel {
 
     init() {}
 
-    func setInitialTracks(_ tracks: [QueueTrack]) {
+    func setInitialTracks(_ tracks: [QueueTrack], shuffle: Bool = false) {
         originalTracks = tracks
-        shuffledTracks = tracks
-        isShuffled = false
-        currentTrack = tracks.first
+        if shuffle {
+            shuffledTracks = tracks.shuffled()
+            isShuffled = true
+            currentTrack = shuffledTracks.first
+        } else {
+            shuffledTracks = tracks
+            isShuffled = false
+            currentTrack = tracks.first
+        }
     }
 
     func updateTrackMetadata(_ tracks: [QueueTrack]) {
@@ -93,11 +99,6 @@ final class QueueViewModel {
         if isShuffled {
             shuffledTracks.shuffle()
         }
-        onStateChange?()
-    }
-
-    func setShuffleEnabled(_ enabled: Bool) {
-        isShuffled = enabled
         onStateChange?()
     }
 

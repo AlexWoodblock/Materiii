@@ -282,9 +282,8 @@ final class FileBrowserViewModel {
 
     private func startPlayback(with urls: [URL], shuffle: Bool, startIndex: Int, folderName: String) async {
         let tracks = await trackFactory.loadTracks(from: urls)
-        let orderedTracks = shuffle ? tracks.shuffled() : tracks
-        guard !orderedTracks.isEmpty else { return }
+        guard !tracks.isEmpty else { return }
 
-        await onStartPlayback?(orderedTracks, shuffle, startIndex, folderName)
+        await onStartPlayback?(tracks, shuffle, startIndex, folderName)
     }
 }

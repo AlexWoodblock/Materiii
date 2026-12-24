@@ -163,12 +163,12 @@ struct PlayerView: View {
                 onDismiss: { showingFileBrowser = false },
                 onStartPlayback: { tracks, shuffle, startIndex, folderName in
                     viewModel.setCurrentFolder(folderName)
-                    viewModel.queueViewModel.setInitialTracks(tracks)
-                    if shuffle {
-                        viewModel.queueViewModel.setShuffleEnabled(true)
-                    }
+                    viewModel.queueViewModel.setInitialTracks(tracks, shuffle: shuffle)
                     let index = min(startIndex, tracks.count - 1)
-                    Task { await viewModel.selectTrack(tracks[index]) }
+                    let startTrack = shuffle
+                        ? (viewModel.queueViewModel.currentTrack ?? tracks[index])
+                        : tracks[index]
+                    Task { await viewModel.selectTrack(startTrack) }
                 },
                 onTracksDeleted: { urls in
                     await viewModel.removeTracks(urls)
