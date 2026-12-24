@@ -109,6 +109,18 @@
         }
       }
     },
+    "error.openFailedWithDetails" : {
+      "comment" : "Error when the emulator cannot open a file, including diagnostic details. Format: %1$@ = C library error message, %2$@ = file extension, %3$@ = detected header format, %4$@ = first header bytes in hex",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to open file: %1$@ (extension: .%2$@, detected header: %3$@, first bytes: %4$@)"
+          }
+        }
+      }
+    },
     "error.psf2NotSupported" : {
       "comment" : "Error when trying to play a PSF2 file",
       "extractionState" : "manual",

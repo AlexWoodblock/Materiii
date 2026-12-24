@@ -17,6 +17,7 @@ public enum SystemAccentPalette {
     private static let psfExtension = "psf"
     private static let gymExtension = "gym"
     private static let vgmExtension = "vgm"
+    private static let vgzExtension = "vgz"
     private static let hashSeed: UInt32 = 660
     private static let hashMultiplier: UInt32 = 0x9E37_79B1
     private static let hashRotation: UInt32 = 7
@@ -44,7 +45,8 @@ public enum SystemAccentPalette {
         switch normalized {
         case minipsfExtension:
             return psfExtension
-        case gymExtension:
+        case gymExtension,
+             vgzExtension:
             return vgmExtension
         default:
             return normalized

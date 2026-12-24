@@ -52,6 +52,9 @@ let package = Package(
                 .define("BLARGG_LITTLE_ENDIAN", .when(platforms: [.macOS, .iOS, .tvOS, .visionOS, .watchOS])),
                 .define("VGM_YM2612_NUKED"),
                 .unsafeFlags(["-w"]),
+            ],
+            linkerSettings: [
+                .linkedLibrary("z"),
             ]
         ),
         .target(

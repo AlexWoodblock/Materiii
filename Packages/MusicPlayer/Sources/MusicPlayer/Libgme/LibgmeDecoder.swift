@@ -6,6 +6,12 @@ enum LibgmeError: Error {
     case fileDoesNotExist(URL)
     case unsupportedFormat(MusicFormat)
     case openFailed(String)
+    case openFailedWithDetails(
+        error: String,
+        fileExtension: String,
+        detectedHeader: String,
+        headerBytes: String
+    )
     case startTrackFailed(String)
     case renderFailed(String)
     case decoderNotLinked
@@ -20,6 +26,13 @@ extension LibgmeError: LocalizedError {
             String(localized: .errorUnsupportedMusicFormat(String(describing: format)))
         case let .openFailed(message):
             String(localized: .errorOpenFailed(message))
+        case let .openFailedWithDetails(error, fileExtension, detectedHeader, headerBytes):
+            String(localized: .errorOpenFailedWithDetails(
+                error,
+                fileExtension,
+                detectedHeader,
+                headerBytes
+            ))
         case let .startTrackFailed(message):
             String(localized: .errorStartTrackFailed(message))
         case let .renderFailed(message):
@@ -34,6 +47,9 @@ final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
     private static let defaultOptions: MusicPlayerOptions = [.looping]
     private static let millisecondsPerSecond = 1000.0
     private static let outputChannelCount: Int64 = 2
+    private static let headerByteCount = 8
+    private static let headerSignatureLength = 4
+    private static let unavailableDetail = "-"
 
     private struct TrackInfo {
         let metadata: MusicMetadata
@@ -67,7 +83,13 @@ final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
         }
 
         if let openError {
-            throw LibgmeError.openFailed(String(cString: openError))
+            let headerDetails = Self.fileHeaderDetails(at: path)
+            throw LibgmeError.openFailedWithDetails(
+                error: String(cString: openError),
+                fileExtension: path.pathExtension.lowercased(),
+                detectedHeader: headerDetails.detectedFormat,
+                headerBytes: headerDetails.headerBytes
+            )
         }
 
         self.emulator = openedEmulator
@@ -300,6 +322,38 @@ final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
 
         let string = String(cString: cString)
         return string.isEmpty ? nil : string
+    }
+
+    private static func fileHeaderDetails(
+        at url: URL
+    ) -> (detectedFormat: String, headerBytes: String) {
+        guard let handle = try? FileHandle(forReadingFrom: url) else {
+            return (unavailableDetail, unavailableDetail)
+        }
+        defer {
+            try? handle.close()
+        }
+        guard let data = try? handle.read(upToCount: headerByteCount), !data.isEmpty else {
+            return (unavailableDetail, unavailableDetail)
+        }
+
+        let bytes = Array(data.prefix(headerByteCount))
+        let headerBytes = bytes
+            .map { String(format: "%02X", $0) }
+            .joined(separator: " ")
+        guard bytes.count >= headerSignatureLength else {
+            return (unavailableDetail, headerBytes)
+        }
+
+        let signatureData = Data(bytes.prefix(headerSignatureLength))
+        let detectedFormat = signatureData.withUnsafeBytes { rawBuffer -> String in
+            guard let baseAddress = rawBuffer.baseAddress else {
+                return unavailableDetail
+            }
+            let identified = String(cString: gme_identify_header(baseAddress))
+            return identified.isEmpty ? unavailableDetail : identified
+        }
+        return (detectedFormat, headerBytes)
     }
 
     deinit {

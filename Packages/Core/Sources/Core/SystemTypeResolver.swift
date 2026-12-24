@@ -10,13 +10,14 @@ public enum SystemTypeResolver {
     private static let sapExtension = "sap"
     private static let spcExtension = "spc"
     private static let vgmExtension = "vgm"
+    private static let vgzExtension = "vgz"
     private static let psfExtension = "psf"
     private static let minipsfExtension = "minipsf"
     private static let psf2Extension = "psf2"
 
     public static let supportedExtensions: [String] = [
         ayExtension, gbsExtension, gymExtension, hesExtension, kssExtension,
-        nsfExtension, sapExtension, spcExtension, vgmExtension,
+        nsfExtension, sapExtension, spcExtension, vgmExtension, vgzExtension,
         psfExtension, minipsfExtension, psf2Extension,
     ]
 
@@ -46,7 +47,8 @@ public enum SystemTypeResolver {
             return .atari
         case Self.spcExtension:
             return .superNintendo
-        case Self.vgmExtension:
+        case Self.vgmExtension,
+             Self.vgzExtension:
             return .masterSystem
         case Self.psfExtension,
              Self.minipsfExtension,
