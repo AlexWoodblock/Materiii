@@ -41,8 +41,6 @@ let package = Package(
             name: "CLibgme",
             exclude: [
                 "gme/ext/LICENSE",
-                "gme/ext/CHANGELOG.md",
-                "gme/ext/README.md",
             ],
             sources: ["CGME.c", "gme"],
             publicHeadersPath: "include/gme",
