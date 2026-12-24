@@ -108,8 +108,12 @@ struct FolderContentsView: View {
                         }
                     }
                 }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
             }
         }
+        .background(Color.clear)
+        .containerBackground(.clear, for: .navigation)
         .navigationTitle(folderName)
         .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
         .task {

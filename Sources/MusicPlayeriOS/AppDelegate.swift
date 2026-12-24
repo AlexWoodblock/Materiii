@@ -3,7 +3,9 @@ import MusicPlayer
 import UIKit
 
 // TODOWDB: fix choppy playlist manager view
-// TODOWDB: make playlist management a sidebar
+// TODOWDB: remove the test button
+// TODOWDB: make "waves" fade slower on pause
+// TODOWDB: make "waves" more prominent
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG

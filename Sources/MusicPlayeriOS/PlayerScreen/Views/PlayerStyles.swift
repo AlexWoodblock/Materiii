@@ -32,6 +32,7 @@ class PlayerStyles {
     static let glassRadiusLarge: CGFloat = 20 * baseUnit
     static let emptyStateButtonMaxWidth: CGFloat = 60 * baseUnit
     static let sheetCornerRadius: CGFloat = 16
+    static let fileBrowserSheetCornerRadius: CGFloat = 32
 
     // MARK: - Gesture Thresholds
 

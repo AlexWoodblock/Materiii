@@ -108,6 +108,9 @@ struct FileBrowserView: View {
                 }
             }
             .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(Color.clear)
+            .containerBackground(.clear, for: .navigation)
             .navigationTitle(String(localized: .filebrowserTitle))
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
@@ -141,5 +144,7 @@ struct FileBrowserView: View {
                 await viewModel.loadFolders()
             }
         }
+        .background(Color.clear)
+        .containerBackground(.clear, for: .navigation)
     }
 }
