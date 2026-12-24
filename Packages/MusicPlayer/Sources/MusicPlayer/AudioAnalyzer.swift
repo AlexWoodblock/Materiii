@@ -8,8 +8,8 @@ final class AudioAnalyzer: @unchecked Sendable {
     private static let freqMax: Float = 20000
     private static let smoothingDecay: Float = 0.45
     private static let smoothingFactor: Float = 0.55
-    private static let spectralTiltDecibelsPerOctave: Float = 1.8
-    private static let dynamicRangeDecibels: Float = 27
+    private static let spectralTiltDecibelsPerOctave: Float = 3.3
+    private static let dynamicRangeDecibels: Float = 23
     private static let minimumLinearMagnitude: Float = 1e-6
 
     private let fftSize = 1024
