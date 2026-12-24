@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 actor PlaybackController {
@@ -189,16 +190,13 @@ actor PlaybackController {
 
     private func normalizedDuration(_ rawDuration: Duration) -> Duration {
         guard options.contains(.looping),
-              let totalDuration = decoder.metadata.duration
+              let totalDuration = decoder.metadata.duration,
+              totalDuration >= MusicMetadata.minimumKnownDuration
         else {
             return rawDuration
         }
 
         let totalSeconds = Self.seconds(from: totalDuration)
-        guard totalSeconds > 0 else {
-            return rawDuration
-        }
-
         let rawSeconds = Self.seconds(from: rawDuration)
         return Duration.seconds(rawSeconds.truncatingRemainder(dividingBy: totalSeconds))
     }

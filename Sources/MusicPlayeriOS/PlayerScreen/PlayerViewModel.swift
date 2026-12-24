@@ -18,6 +18,8 @@ enum TrackTransitionDirection {
 @Observable
 final class PlayerViewModel {
     private static let secondsInAttosecond = 1e-18
+    private static let millisecondsPerSecond = 1000.0
+    private static let unknownDurationExtensionMilliseconds = 20000.0
     private static let frequencyPollingInterval: Duration = .milliseconds(16)
     private static let lowPowerFrequencyPollingInterval: Duration = .milliseconds(200)
     private static let logger = Logger(label: "PlayerViewModel")
@@ -43,6 +45,7 @@ final class PlayerViewModel {
     private(set) var trackTransitionDirection: TrackTransitionDirection = .forward
 
     private var player: (any MusicPlayer)?
+    private var forcesLooping = false
     private var stateTask: Task<Void, Never>?
     private var durationTask: Task<Void, Never>?
     private var optionsTask: Task<Void, Never>?
@@ -302,6 +305,7 @@ final class PlayerViewModel {
             await player.pause()
         }
         player = nil
+        forcesLooping = false
 
         playbackState = .paused
         elapsedSeconds = 0
@@ -327,6 +331,7 @@ final class PlayerViewModel {
         optionsTask?.cancel()
         frequencyTask?.cancel()
         player = nil
+        forcesLooping = false
 
         let url = track.url
         guard let format = SystemTypeResolver.resolve(byPath: url.path) else {
@@ -366,6 +371,9 @@ final class PlayerViewModel {
                     totalSeconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * Self
                         .secondsInAttosecond
                 }
+                let hasKnownTotalDuration = (loadedMetadata.duration ?? .zero) >= MusicMetadata.minimumKnownDuration
+                let forcesLoopingForTrack = !hasKnownTotalDuration
+                forcesLooping = forcesLoopingForTrack
                 elapsedSeconds = 0
 
                 stateTask = Task { [weak self] in
@@ -379,14 +387,22 @@ final class PlayerViewModel {
                     for await duration in player.playbackDuration {
                         let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) *
                             Self.secondsInAttosecond
-                        self?.elapsedSeconds = seconds
+                        guard let self else { continue }
+                        elapsedSeconds = seconds
+                        if !hasKnownTotalDuration {
+                            let estimatedTotal = Self.estimatedTotalSeconds(forElapsedSeconds: seconds)
+                            totalSeconds = estimatedTotal
+                            await NowPlayingInfo.updatePlaybackDuration(estimatedTotal)
+                        }
                     }
                 }
 
                 optionsTask = Task { [weak self] in
                     for await options in player.options {
-                        self?.isLooping = options.contains(.looping)
-                        self?.saveState()
+                        guard let self else { continue }
+                        guard !forcesLoopingForTrack else { continue }
+                        isLooping = options.contains(.looping)
+                        saveState()
                     }
                 }
 
@@ -401,7 +417,7 @@ final class PlayerViewModel {
                     }
                 }
 
-                let savedOptions: MusicPlayerOptions = isLooping ? [.looping] : []
+                let savedOptions: MusicPlayerOptions = isLooping || forcesLoopingForTrack ? [.looping] : []
                 try await player.set(options: savedOptions)
                 if autoPlay {
                     try await player.play()
@@ -427,6 +443,12 @@ final class PlayerViewModel {
                 self.error = error.localizedDescription
             }
         }
+    }
+
+    private static func estimatedTotalSeconds(forElapsedSeconds elapsedSeconds: TimeInterval) -> TimeInterval {
+        let playedMilliseconds = elapsedSeconds * millisecondsPerSecond
+        guard playedMilliseconds > 0 else { return 0 }
+        return elapsedSeconds * (playedMilliseconds + unknownDurationExtensionMilliseconds) / playedMilliseconds
     }
 
     func play() async {
@@ -461,6 +483,12 @@ final class PlayerViewModel {
 
     func toggleLooping() async {
         guard let player else { return }
+        if forcesLooping {
+            isLooping.toggle()
+            saveState()
+            error = nil
+            return
+        }
         let newOptions: MusicPlayerOptions = isLooping ? [] : [.looping]
         do {
             try await player.set(options: newOptions)

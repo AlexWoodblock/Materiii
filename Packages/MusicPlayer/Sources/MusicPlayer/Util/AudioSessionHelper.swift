@@ -39,6 +39,12 @@ public enum NowPlayingInfo {
         await AudioSessionHelper.updatePlaybackRate(rate)
         #endif
     }
+
+    public static func updatePlaybackDuration(_ seconds: Double) async {
+        #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
+        await AudioSessionHelper.updatePlaybackDuration(seconds)
+        #endif
+    }
 }
 
 @MainActor
@@ -76,7 +82,7 @@ enum AudioSessionHelper {
         if let game = metadata.game {
             nowPlayingInfo[MPMediaItemPropertyAlbumTitle] = game
         }
-        if let duration = metadata.duration {
+        if let duration = metadata.duration, duration >= MusicMetadata.minimumKnownDuration {
             let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * 1e-18
             nowPlayingInfo[MPMediaItemPropertyPlaybackDuration] = seconds
         }
@@ -112,6 +118,15 @@ enum AudioSessionHelper {
         let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * 1e-18
         var nowPlayingInfo = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
         nowPlayingInfo[MPNowPlayingInfoPropertyElapsedPlaybackTime] = seconds
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
+        #endif
+    }
+
+    static func updatePlaybackDuration(_ seconds: Double) {
+        #if os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
+        guard seconds > 0 else { return }
+        var nowPlayingInfo = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
+        nowPlayingInfo[MPMediaItemPropertyPlaybackDuration] = seconds
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
         #endif
     }

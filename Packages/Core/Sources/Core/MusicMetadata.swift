@@ -1,6 +1,8 @@
 import Foundation
 
 public struct MusicMetadata: Sendable {
+    public static let minimumKnownDuration: Duration = .seconds(1)
+
     public let title: String?
     public let author: String?
     public let game: String?
