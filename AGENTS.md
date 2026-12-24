@@ -21,7 +21,11 @@
 - Minimum deployment: iOS 26.0, macOS 15.0
 
 ## Testing
-- **No tests exist** anywhere in the repo (no `.xctestplan`, no test targets, no test source files).
+- `Tests/MateriiiTests/` contains the app-hosted `MateriiiTests` XCTest target.
+- `PSFPlaybackTests.testPlayFinalFantasyTacticsTrack` reads the imported Final Fantasy Tactics files from the app's `Documents/Music/Final Fantasy Tactics` directory, so run it on a physical device that already has those files (the simulator usually does not):
+  ```
+  xcodebuild test -project Materiii.xcodeproj -scheme Materiii -destination 'platform=iOS,id=<device-udid>' -only-testing:MateriiiTests/PSFPlaybackTests
+  ```
 
 ## Linting & formatting
 - SwiftLint and SwiftFormat are installed via Homebrew (`brew install swiftlint swiftformat`).
