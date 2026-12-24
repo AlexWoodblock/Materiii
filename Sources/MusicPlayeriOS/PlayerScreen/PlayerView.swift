@@ -6,6 +6,9 @@ struct PlayerView: View {
     let viewModel: PlayerViewModel
     let metadataCache: MetadataCache
 
+    @Environment(ImportViewModel.self)
+    private var importViewModel
+
     @State private var showingQueue = false
     @State private var showingFileBrowser = false
     @State private var showingImportPicker = false
@@ -32,6 +35,20 @@ struct PlayerView: View {
         return system
     }
 
+    private var isImporting: Bool {
+        if case .importing = importViewModel.state {
+            return true
+        }
+        return false
+    }
+
+    private var importProgress: Double {
+        if case let .importing(progress, _) = importViewModel.state {
+            return progress
+        }
+        return 0
+    }
+
     var body: some View {
         NavigationStack {
             GeometryReader { proxy in
@@ -42,10 +59,38 @@ struct PlayerView: View {
                         isPlaying: viewModel.playbackState == .playing
                     )
 
-                    if isLandscape {
-                        landscapeLayout(in: proxy.size)
-                    } else {
-                        portraitLayout
+                    PlayerStyles.overlayColor
+                        .opacity(isImporting ? ImportStyles.overlayOpacity : 0)
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
+                        .animation(
+                            .easeInOut(duration: ImportStyles.overlayFadeDuration),
+                            value: isImporting
+                        )
+
+                    Group {
+                        if isLandscape {
+                            landscapeLayout(in: proxy.size)
+                        } else {
+                            portraitLayout
+                        }
+                    }
+                    .scaleEffect(isImporting ? ImportStyles.contentScale : 1)
+                    .animation(
+                        .spring(
+                            response: ImportStyles.scaleAnimationResponse,
+                            dampingFraction: ImportStyles.scaleAnimationDamping
+                        ),
+                        value: isImporting
+                    )
+                    .allowsHitTesting(!isImporting)
+
+                    if isImporting {
+                        PlayerStyles.overlayColor.opacity(ImportStyles.touchBlockerOpacity)
+                            .contentShape(Rectangle())
+                            .ignoresSafeArea()
+                            .onTapGesture {}
+                            .gesture(DragGesture(minimumDistance: 0).onChanged { _ in })
                     }
 
                     ImportFlowView(showingPicker: $showingImportPicker)
@@ -102,6 +147,8 @@ struct PlayerView: View {
                         Image(systemName: SystemImages.musicNoteList)
                             .foregroundStyle(Color.accentColor)
                     }
+                    .disabled(isImporting)
+                    .opacity(isImporting ? ImportStyles.contentDimmedOpacity : 1)
                 }
             }
         }
@@ -182,6 +229,14 @@ struct PlayerView: View {
                     buckets: viewModel.frequencyBuckets,
                     isPlaying: viewModel.playbackState == .playing
                 )
+                .opacity(isImporting ? ImportStyles.contentDimmedOpacity : 1)
+                .animation(.easeInOut(duration: ImportStyles.contentFadeDuration), value: isImporting)
+                .overlay {
+                    if isImporting {
+                        importProgressRing
+                            .transition(.opacity)
+                    }
+                }
             }
             .scaleEffect(musicUIScale)
             .offset(x: chartOffset)
@@ -260,6 +315,8 @@ struct PlayerView: View {
             onSelectPlaylist: { showingFileBrowser = true },
             onAddTracks: { showingImportPicker = true }
         )
+        .opacity(isImporting ? ImportStyles.contentDimmedOpacity : 1)
+        .animation(.easeInOut(duration: ImportStyles.contentFadeDuration), value: isImporting)
     }
 
     private var playerPill: some View {
@@ -272,5 +329,96 @@ struct PlayerView: View {
             onToggleShuffle: { viewModel.toggleShuffle() },
             onToggleLooping: { await viewModel.toggleLooping() }
         )
+        .opacity(isImporting ? ImportStyles.contentDimmedOpacity : 1)
+        .animation(.easeInOut(duration: ImportStyles.contentFadeDuration), value: isImporting)
+    }
+
+    private var importProgressRing: some View {
+        let progress = min(max(importProgress, 0), 1)
+        let inset = ImportStyles.progressRingLineWidth / 2
+        let cornerRadius = EqualizerViewStyles.glassCornerRadius - inset
+        let ringShape = ImportProgressRingShape(
+            cornerRadius: cornerRadius,
+            gapFraction: ImportStyles.progressRingTopGapFraction
+        )
+        return ZStack {
+            if progress > 0 {
+                ringShape
+                    .trim(from: 0, to: progress)
+                    .stroke(
+                        AngularGradient(
+                            colors: [
+                                ImportStyles.progressRingEndColor,
+                                ImportStyles.progressRingStartColor,
+                            ],
+                            center: .center,
+                            startAngle: .degrees(ImportStyles.progressRingGradientStartAngleDegrees),
+                            endAngle: .degrees(ImportStyles.progressRingGradientEndAngleDegrees)
+                        ),
+                        style: StrokeStyle(
+                            lineWidth: ImportStyles.progressRingLineWidth,
+                            lineCap: .round,
+                            lineJoin: .round
+                        )
+                    )
+                    .shadow(
+                        color: ImportStyles.progressRingGlowColor.opacity(ImportStyles.progressRingGlowOpacity),
+                        radius: ImportStyles.progressRingGlowRadius
+                    )
+            }
+        }
+        .padding(inset)
+        .animation(.linear(duration: ImportStyles.progressRingAnimationDuration), value: progress)
+        .allowsHitTesting(false)
+    }
+}
+
+private struct ImportProgressRingShape: Shape {
+    let cornerRadius: CGFloat
+    let gapFraction: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let radius = min(cornerRadius, min(rect.width, rect.height) / 2)
+        let maximumGap = max(0, rect.width / 2 - radius)
+        let gap = min(rect.width * gapFraction, maximumGap)
+        let startPoint = CGPoint(x: rect.midX - gap, y: rect.minY)
+        let endPoint = CGPoint(x: rect.midX + gap, y: rect.minY)
+
+        var path = Path()
+        path.move(to: startPoint)
+        path.addLine(to: CGPoint(x: rect.minX + radius, y: rect.minY))
+        path.addArc(
+            center: CGPoint(x: rect.minX + radius, y: rect.minY + radius),
+            radius: radius,
+            startAngle: .degrees(270),
+            endAngle: .degrees(180),
+            clockwise: true
+        )
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - radius))
+        path.addArc(
+            center: CGPoint(x: rect.minX + radius, y: rect.maxY - radius),
+            radius: radius,
+            startAngle: .degrees(180),
+            endAngle: .degrees(90),
+            clockwise: true
+        )
+        path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.maxY))
+        path.addArc(
+            center: CGPoint(x: rect.maxX - radius, y: rect.maxY - radius),
+            radius: radius,
+            startAngle: .degrees(90),
+            endAngle: .degrees(0),
+            clockwise: true
+        )
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + radius))
+        path.addArc(
+            center: CGPoint(x: rect.maxX - radius, y: rect.minY + radius),
+            radius: radius,
+            startAngle: .degrees(0),
+            endAngle: .degrees(-90),
+            clockwise: true
+        )
+        path.addLine(to: endPoint)
+        return path
     }
 }

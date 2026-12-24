@@ -2,10 +2,8 @@ import Logging
 import MusicPlayer
 import UIKit
 
-// TODOWDB: fix the race condition where music import may not finish sometimes
-// TODOWDB: allow queueing the track
-// TODOWDB: make import animation more appealing
 // TODOWDB: fix choppy playlist manager view
+// TODOWDB: make playlist management a sidebar
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG

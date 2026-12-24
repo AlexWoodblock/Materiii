@@ -52,18 +52,6 @@
         }
       }
     },
-    "error.databaseInitFailed" : {
-      "comment" : "Error shown when CoreData persistent container fails to initialize, %@ = error description",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Failed to initialize database: %@"
-          }
-        }
-      }
-    },
     "error.unsupportedFileFormat" : {
       "comment" : "Error shown when the music file format cannot be resolved",
       "extractionState" : "manual",
@@ -84,18 +72,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unsupported music file format"
-          }
-        }
-      }
-    },
-    "filebrowser.done" : {
-      "comment" : "Done button in the file browser toolbar",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
           }
         }
       }
@@ -364,54 +340,6 @@
         }
       }
     },
-    "import.newFolderPrompt" : {
-      "comment" : "Prompt for naming a new folder",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name the new folder"
-          }
-        }
-      }
-    },
-    "import.pickFiles" : {
-      "comment" : "Button to pick files to import",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import Files"
-          }
-        }
-      }
-    },
-    "import.pickFolder" : {
-      "comment" : "Button to pick a folder to import",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import Folder"
-          }
-        }
-      }
-    },
-    "import.progress" : {
-      "comment" : "Progress text showing current file and count, %1$@ = filename, %2$lld = current number, %3$lld = total",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importing %1$@ (%2$lld of %3$lld)"
-          }
-        }
-      }
-    },
     "import.save" : {
       "comment" : "Button to save the folder name and start importing",
       "extractionState" : "manual",
@@ -480,30 +408,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Now playing"
-          }
-        }
-      }
-    },
-    "queue.looping" : {
-      "comment" : "Label in the queue separator indicating the playlist loops",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Looping"
-          }
-        }
-      }
-    },
-    "testImport.populating" : {
-      "comment" : "Status while populating test tracks",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Populating queue with test tracks..."
           }
         }
       }
