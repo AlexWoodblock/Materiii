@@ -162,13 +162,12 @@ struct PlayerView: View {
                 metadataCache: metadataCache,
                 onDismiss: { showingFileBrowser = false },
                 onStartPlayback: { tracks, shuffle, startIndex, folderName in
-                    viewModel.setCurrentFolder(folderName)
-                    viewModel.queueViewModel.setInitialTracks(tracks, shuffle: shuffle)
-                    let index = min(startIndex, tracks.count - 1)
-                    let startTrack = shuffle
-                        ? (viewModel.queueViewModel.currentTrack ?? tracks[index])
-                        : tracks[index]
-                    Task { await viewModel.selectTrack(startTrack) }
+                    await viewModel.startPlayback(
+                        tracks: tracks,
+                        shuffle: shuffle,
+                        startIndex: startIndex,
+                        folderName: folderName
+                    )
                 },
                 onTracksDeleted: { urls in
                     await viewModel.removeTracks(urls)

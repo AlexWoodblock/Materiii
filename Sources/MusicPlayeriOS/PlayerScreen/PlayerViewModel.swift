@@ -107,8 +107,38 @@ final class PlayerViewModel {
         queueViewModel.updateTrackMetadata(tracks)
     }
 
-    func setCurrentFolder(_ folderName: String) {
+    func startPlayback(
+        tracks: [QueueTrack],
+        shuffle: Bool,
+        startIndex: Int,
+        folderName: String
+    ) async {
+        guard !tracks.isEmpty else { return }
+
+        let isSamePlaylist = currentFolderName == folderName
+        let previousTrack = queueViewModel.currentTrack
+        let previousTracks = queueViewModel.visibleTracks
+
         currentFolderName = folderName
+        queueViewModel.setInitialTracks(tracks, shuffle: shuffle)
+        let index = min(max(startIndex, 0), tracks.count - 1)
+        let startTrack = shuffle
+            ? (queueViewModel.currentTrack ?? tracks[index])
+            : tracks[index]
+
+        if isSamePlaylist,
+           let previousTrack,
+           let previousIndex = previousTracks.firstIndex(where: { $0.url == previousTrack.url }),
+           let selectedIndex = previousTracks.firstIndex(where: { $0.url == startTrack.url })
+        {
+            trackTransitionDirection = selectedIndex < previousIndex ? .backward : .forward
+        } else {
+            trackTransitionDirection = .forward
+        }
+
+        queueViewModel.currentTrack = startTrack
+        saveState()
+        await load(track: startTrack)
     }
 
     func loadInitial() async {

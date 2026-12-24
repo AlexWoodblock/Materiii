@@ -46,7 +46,6 @@ struct QueueView: View {
                             showsIndicator: track.id == viewModel.currentTrack?.id,
                             isPlaying: isPlaying
                         ) {
-                            viewModel.currentTrack = track
                             onSelectTrack(track)
                         }
                         .listRowBackground(Color.clear)
