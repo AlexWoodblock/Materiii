@@ -166,7 +166,7 @@ struct QueueView: View {
                     Task { await onToggleLooping() }
                 } label: {
                     Image(systemName: SystemImages.repeat)
-                        .font(.title3)
+                        .font(.system(size: PlayerStyles.queueHeaderButtonIconSize))
                         .foregroundStyle(isLooping ? Color.accentColor : .secondary)
                 }
 
@@ -174,7 +174,7 @@ struct QueueView: View {
                     viewModel.toggleShuffle()
                 } label: {
                     Image(systemName: SystemImages.shuffle)
-                        .font(.title3)
+                        .font(.system(size: PlayerStyles.queueHeaderButtonIconSize))
                         .foregroundStyle(viewModel.isShuffled ? Color.accentColor : .secondary)
                 }
             }

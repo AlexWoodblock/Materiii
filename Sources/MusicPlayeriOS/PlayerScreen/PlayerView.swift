@@ -178,7 +178,7 @@ struct PlayerView: View {
                 }
             )
             .presentationDetents([.fraction(PlayerStyles.fileBrowserDetentFraction)])
-            .presentationCornerRadius(PlayerStyles.fileBrowserSheetCornerRadius)
+            .presentationCornerRadius(PlayerStyles.bottomSheetCornerRadius)
         }
         .sheet(isPresented: $showingQueue) {
             QueueView(
@@ -194,7 +194,7 @@ struct PlayerView: View {
                 onDismiss: { showingQueue = false }
             )
             .presentationDetents([.fraction(PlayerStyles.sheetDetentFraction)])
-            .presentationCornerRadius(PlayerStyles.sheetCornerRadius)
+            .presentationCornerRadius(PlayerStyles.bottomSheetCornerRadius)
         }
         .onAppear {
             applyTheme()
