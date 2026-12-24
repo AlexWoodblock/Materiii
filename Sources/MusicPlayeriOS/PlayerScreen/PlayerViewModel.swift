@@ -384,8 +384,12 @@ final class PlayerViewModel {
 
                 stateTask = Task { [weak self] in
                     for await state in player.playbackStates {
-                        self?.playbackState = state
+                        guard let self else { continue }
+                        playbackState = state
                         await NowPlayingInfo.updatePlaybackRate(state == .playing ? 1 : 0)
+                        if state == .ended {
+                            await next()
+                        }
                     }
                 }
 
