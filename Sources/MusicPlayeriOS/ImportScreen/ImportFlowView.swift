@@ -119,7 +119,7 @@ struct ImportFlowView: View {
             .fileImporter(
                 isPresented: $showingPicker,
                 allowedContentTypes: Self.utTypes,
-                allowsMultipleSelection: true
+                allowsMultipleSelection: false
             ) {
                 handlePicked($0)
             }

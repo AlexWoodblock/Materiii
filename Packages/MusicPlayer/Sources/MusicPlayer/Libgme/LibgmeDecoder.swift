@@ -70,33 +70,11 @@ final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
     private let trackTotalFrames: Int64?
 
     init(path: URL, sampleRate: Int32) throws {
-        guard FileManager.default.fileExists(atPath: path.path) else {
-            throw LibgmeError.fileDoesNotExist(path)
-        }
-
         self.path = path
         self.sampleRate = sampleRate
 
-        var openedEmulator: OpaquePointer?
-        let openError = path.path.withCString { filePath in
-            gme_open_file(filePath, &openedEmulator, Int32(sampleRate))
-        }
-
-        if let openError {
-            let headerDetails = Self.fileHeaderDetails(at: path)
-            throw LibgmeError.openFailedWithDetails(
-                error: String(cString: openError),
-                fileExtension: path.pathExtension.lowercased(),
-                detectedHeader: headerDetails.detectedFormat,
-                headerBytes: headerDetails.headerBytes
-            )
-        }
-
-        self.emulator = openedEmulator
-
-        guard let emulator else {
-            throw LibgmeError.openFailed("libgme did not return an emulator")
-        }
+        let emulator = try Self.openEmulator(at: path, sampleRate: sampleRate)
+        self.emulator = emulator
 
         Self.apply(options: options, to: emulator)
         gme_ignore_silence(emulator, 1)
@@ -113,6 +91,18 @@ final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
         metadata = trackInfo.metadata
         trackTotalFrames = trackInfo.totalFrames
         renderedFrames = 0
+    }
+
+    static func readMetadata(path: URL, sampleRate: Int32) throws -> MusicMetadata {
+        let emulator = try openEmulator(at: path, sampleRate: sampleRate)
+        defer {
+            gme_delete(emulator)
+        }
+        return Self.loadTrackInfo(
+            from: emulator,
+            sampleRate: sampleRate,
+            trackIndex: 0
+        ).metadata
     }
 
     func render(into buffer: UnsafeMutablePointer<Int16>, sampleCount: Int32) throws {
@@ -249,6 +239,32 @@ final class LibgmeDecoder: AudioDecoder, @unchecked Sendable {
 
         renderedFrames = 0
         isRestartPending = false
+    }
+
+    private static func openEmulator(at path: URL, sampleRate: Int32) throws -> OpaquePointer {
+        guard FileManager.default.fileExists(atPath: path.path) else {
+            throw LibgmeError.fileDoesNotExist(path)
+        }
+
+        var openedEmulator: OpaquePointer?
+        let openError = path.path.withCString { filePath in
+            gme_open_file(filePath, &openedEmulator, sampleRate)
+        }
+
+        if let openError {
+            let headerDetails = fileHeaderDetails(at: path)
+            throw LibgmeError.openFailedWithDetails(
+                error: String(cString: openError),
+                fileExtension: path.pathExtension.lowercased(),
+                detectedHeader: headerDetails.detectedFormat,
+                headerBytes: headerDetails.headerBytes
+            )
+        }
+
+        guard let emulator = openedEmulator else {
+            throw LibgmeError.openFailed("libgme did not return an emulator")
+        }
+        return emulator
     }
 
     private static func apply(

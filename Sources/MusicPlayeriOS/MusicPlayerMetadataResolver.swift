@@ -8,8 +8,7 @@ struct MusicPlayerMetadataResolver: MetadataResolver {
         guard let format = SystemTypeResolver.resolve(byPath: url.path) else {
             throw ResolverError.unsupportedFormat
         }
-        let player = try await MusicPlayerFactory().createMusicPlayer(path: url, format: format)
-        return try await player.metadata
+        return try MusicPlayerFactory().loadMetadata(path: url, format: format)
     }
 }
 

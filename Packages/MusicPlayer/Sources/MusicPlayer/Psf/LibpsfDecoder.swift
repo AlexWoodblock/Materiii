@@ -93,6 +93,30 @@ final class LibpsfDecoder: AudioDecoder, @unchecked Sendable {
         try initializePS1(with: ownSections, tags: tags)
     }
 
+    static func readMetadata(path: URL) throws -> MusicMetadata {
+        guard FileManager.default.fileExists(atPath: path.path) else {
+            throw PsfError.fileDoesNotExist(path)
+        }
+
+        let fileData = try Data(contentsOf: path)
+        let tags = Self.parseTags(from: fileData)
+        let metadata = Self.makeMetadata(from: tags, path: path)
+
+        if fileData.count >= 4, fileData.prefix(4) == Data([0x50, 0x53, 0x46, 0x02]) {
+            throw PsfError.psf2NotSupported
+        }
+
+        if fileData.count >= 8, fileData.prefix(8) == Data("PS-X EXE".utf8) {
+            return metadata
+        }
+
+        guard fileData.count >= 16, fileData.prefix(3) == Data("PSF".utf8) else {
+            throw PsfError.invalidPSFFile(String(localized: .errorUnknownFileFormat))
+        }
+
+        return metadata
+    }
+
     func render(into buffer: UnsafeMutablePointer<Int16>, sampleCount: Int32) throws {
         lock.lock()
         defer { lock.unlock() }

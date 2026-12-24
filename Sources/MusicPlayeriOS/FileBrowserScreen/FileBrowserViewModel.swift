@@ -83,28 +83,9 @@ final class FileBrowserViewModel {
             }
 
             if !fileURLs.isEmpty {
-                var metadata: [URL: MusicMetadata] = [:]
-                metadata.reserveCapacity(fileURLs.count)
-                await withTaskGroup(of: (URL, MusicMetadata).self) { group in
-                    for url in fileURLs {
-                        group.addTask {
-                            let meta = try? await self.metadataCache.getMetadata(at: url)
-                            return (url, meta ?? MusicMetadata(
-                                title: url.deletingPathExtension().lastPathComponent,
-                                author: nil,
-                                game: nil,
-                                system: nil,
-                                duration: nil
-                            ))
-                        }
-                    }
-                    for await (url, meta) in group {
-                        metadata[url] = meta
-                    }
-                }
-                let loadedMetadata = metadata
+                let metadata = await metadataCache.loadMetadata(for: fileURLs)
                 await MainActor.run {
-                    trackMetadata[folder] = loadedMetadata
+                    trackMetadata[folder] = metadata
                 }
             } else {
                 await MainActor.run {

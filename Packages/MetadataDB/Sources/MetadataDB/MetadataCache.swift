@@ -3,6 +3,8 @@ import Foundation
 import SwiftData
 
 public actor MetadataCache {
+    private static let maximumConcurrentResolutions = 4
+
     private let resolver: any MetadataResolver
     private let modelContainer: ModelContainer
     private let musicDirectory: URL
@@ -37,31 +39,7 @@ public actor MetadataCache {
 
         guard !uncached.isEmpty else { return [] }
 
-        let resolver = resolver
-        let results = await withTaskGroup(of: (URL, MusicMetadata)?.self) { group in
-            for file in uncached {
-                group.addTask {
-                    guard !Task.isCancelled else { return nil }
-                    guard let metadata = try? await resolver.resolveMetadata(at: file) else {
-                        return nil
-                    }
-                    return Task.isCancelled ? nil : (file, metadata)
-                }
-            }
-
-            var collected: [(URL, MusicMetadata)] = []
-            collected.reserveCapacity(uncached.count)
-            for await result in group {
-                if Task.isCancelled {
-                    group.cancelAll()
-                    break
-                }
-                if let result {
-                    collected.append(result)
-                }
-            }
-            return collected
-        }
+        let results = await Self.resolveMetadata(for: uncached, resolver: resolver)
 
         try Task.checkCancellation()
         guard !results.isEmpty else { return [] }
@@ -70,6 +48,46 @@ public actor MetadataCache {
         let indexedURLs = results.map(\.0)
         indexingUpdatesContinuation.yield(indexedURLs)
         return indexedURLs
+    }
+
+    public func loadMetadata(for urls: [URL]) async -> [URL: MusicMetadata] {
+        let normalized = urls.map(Self.normalizedURL)
+        let keys = normalized.map { cacheKey(for: $0) }
+        let cached = (try? fetchAll(keys: keys)) ?? [:]
+
+        var results: [URL: MusicMetadata] = [:]
+        var uncached: [(original: URL, normalized: URL, key: String)] = []
+
+        for ((originalURL, url), key) in zip(zip(urls, normalized), keys) {
+            if let metadata = cached[key] {
+                results[originalURL] = metadata
+                results[url] = metadata
+            } else {
+                uncached.append((originalURL, url, key))
+            }
+        }
+
+        guard !uncached.isEmpty else { return results }
+
+        let resolved = await Self.resolveMetadata(
+            for: uncached.map(\.normalized),
+            resolver: resolver
+        )
+        if !resolved.isEmpty {
+            try? store(resolved)
+            indexingUpdatesContinuation.yield(resolved.map(\.0))
+        }
+
+        var resolvedByKey: [String: MusicMetadata] = [:]
+        for (url, metadata) in resolved {
+            resolvedByKey[cacheKey(for: url)] = metadata
+        }
+        for item in uncached {
+            guard let metadata = resolvedByKey[item.key] else { continue }
+            results[item.original] = metadata
+            results[item.normalized] = metadata
+        }
+        return results
     }
 
     public func moveMetadata(from oldURL: URL, to newURL: URL) throws {
@@ -156,6 +174,52 @@ public actor MetadataCache {
         }
 
         return all
+    }
+
+    private static func resolveMetadata(
+        for urls: [URL],
+        resolver: any MetadataResolver
+    ) async -> [(URL, MusicMetadata)] {
+        await withTaskGroup(of: (URL, MusicMetadata)?.self) { group in
+            var nextIndex = 0
+            let initialTaskCount = min(maximumConcurrentResolutions, urls.count)
+
+            for _ in 0 ..< initialTaskCount {
+                let file = urls[nextIndex]
+                nextIndex += 1
+                group.addTask {
+                    guard !Task.isCancelled else { return nil }
+                    guard let metadata = try? await resolver.resolveMetadata(at: file) else {
+                        return nil
+                    }
+                    return Task.isCancelled ? nil : (file, metadata)
+                }
+            }
+
+            var collected: [(URL, MusicMetadata)] = []
+            collected.reserveCapacity(urls.count)
+            for await result in group {
+                if Task.isCancelled {
+                    group.cancelAll()
+                    break
+                }
+                if let result {
+                    collected.append(result)
+                }
+                if nextIndex < urls.count {
+                    let file = urls[nextIndex]
+                    nextIndex += 1
+                    group.addTask {
+                        guard !Task.isCancelled else { return nil }
+                        guard let metadata = try? await resolver.resolveMetadata(at: file) else {
+                            return nil
+                        }
+                        return Task.isCancelled ? nil : (file, metadata)
+                    }
+                }
+            }
+            return collected
+        }
     }
 
     private func makeContext() -> ModelContext {
