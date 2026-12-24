@@ -9,6 +9,7 @@ struct FileBrowserView: View {
     @State private var folderToRename: String?
     @State private var renameText = ""
     @State private var showingRenameAlert = false
+    @State private var showingDisclaimer = false
     let onDismiss: () -> Void
 
     init(
@@ -119,6 +120,15 @@ struct FileBrowserView: View {
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showingDisclaimer = true
+                    } label: {
+                        Image(systemName: SystemImages.infoCircle)
+                            .foregroundStyle(Color.accentColor)
+                    }
+                    .accessibilityLabel(String(localized: .disclaimerButtonInfo))
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         onDismiss()
@@ -150,5 +160,10 @@ struct FileBrowserView: View {
         }
         .background(Color.clear)
         .containerBackground(.clear, for: .navigation)
+        .sheet(isPresented: $showingDisclaimer) {
+            DisclaimerView()
+                .presentationDetents([.fraction(DisclaimerStyles.sheetDetentFraction)])
+                .presentationCornerRadius(DisclaimerStyles.sheetCornerRadius)
+        }
     }
 }

@@ -52,6 +52,150 @@
         }
       }
     },
+    "disclaimer.button.info" : {
+      "comment" : "Accessibility label for the info button in the playlist management view",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Info"
+          }
+        }
+      }
+    },
+    "disclaimer.close" : {
+      "comment" : "Close button for the disclaimer screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "disclaimer.intro" : {
+      "comment" : "Introductory disclaimer text for open-source software",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app includes open-source software listed below. These components are provided \"as is\", without warranty of any kind. See each license for the full disclaimer and limitation of liability."
+          }
+        }
+      }
+    },
+    "disclaimer.license.apache2" : {
+      "comment" : "Apache License 2.0 display name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apache License 2.0"
+          }
+        }
+      }
+    },
+    "disclaimer.license.apache2Exception" : {
+      "comment" : "Apache License 2.0 with Swift Runtime Library Exception display name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apache License 2.0 with Swift Runtime Library Exception"
+          }
+        }
+      }
+    },
+    "disclaimer.license.bsd3" : {
+      "comment" : "BSD 3-Clause License display name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSD 3-Clause License"
+          }
+        }
+      }
+    },
+    "disclaimer.license.lgpl21" : {
+      "comment" : "GNU Lesser General Public License 2.1 display name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LGPL 2.1 or later"
+          }
+        }
+      }
+    },
+    "disclaimer.license.mit" : {
+      "comment" : "MIT License display name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIT License"
+          }
+        }
+      }
+    },
+    "disclaimer.openSource" : {
+      "comment" : "Section title for open-source software acknowledgements",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open-source software"
+          }
+        }
+      }
+    },
+    "disclaimer.sourceCode" : {
+      "comment" : "Link label for the corresponding source code repository",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source code"
+          }
+        }
+      }
+    },
+    "disclaimer.title" : {
+      "comment" : "Title of the disclaimer screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disclaimers"
+          }
+        }
+      }
+    },
+    "disclaimer.trademarks" : {
+      "comment" : "Trademark and affiliation disclaimer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app is not affiliated with, endorsed by, or sponsored by Nintendo, Sega, Sony, Yamaha, or any other trademark owner. Game titles, music, and trademarks belong to their respective owners."
+          }
+        }
+      }
+    },
     "error.unsupportedFileFormat" : {
       "comment" : "Error shown when the music file format cannot be resolved",
       "extractionState" : "manual",

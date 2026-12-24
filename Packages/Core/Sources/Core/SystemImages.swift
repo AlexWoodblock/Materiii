@@ -18,4 +18,6 @@ public enum SystemImages {
     public static let circleLefthalfFilled = "circle.lefthalf.filled"
     public static let sunMax = "sun.max"
     public static let moon = "moon"
+    public static let infoCircle = "info.circle"
+    public static let link = "link"
 }
