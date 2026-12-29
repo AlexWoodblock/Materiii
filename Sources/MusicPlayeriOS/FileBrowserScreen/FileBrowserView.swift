@@ -117,12 +117,12 @@ struct FileBrowserView: View {
             .scrollContentBackground(.hidden)
             .background(Color.clear)
             .containerBackground(.clear, for: .navigation)
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaInset(edge: .top) {
                 HStack(spacing: FileBrowserStyles.switcherSpacing) {
                     ThemeSwitcherPill()
                     VisualizationStyleSwitcherPill()
                 }
-                .padding(.bottom, FileBrowserStyles.themeSwitcherBottomPadding)
+                .padding(.top, FileBrowserStyles.switcherEdgePadding)
             }
             .navigationTitle(String(localized: .filebrowserTitle))
             .navigationBarTitleDisplayMode(.inline)

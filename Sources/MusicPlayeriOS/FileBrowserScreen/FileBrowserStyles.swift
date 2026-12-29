@@ -9,7 +9,7 @@ enum FileBrowserStyles {
     static let actionButtonHorizontalPadding: CGFloat = 24
     static let actionButtonVerticalPadding: CGFloat = 12
     static let actionButtonFontSize: CGFloat = 17
-    static let themeSwitcherBottomPadding: CGFloat = 12
+    static let switcherEdgePadding: CGFloat = 12
     static let switcherSpacing: CGFloat = 12
     static let trackIndexWidth: CGFloat = 32
     static let rowSeparatorTint: Color = .primary.opacity(0.1)
