@@ -399,7 +399,6 @@ struct PlayerView: View {
             glowColor: systemAccentColor.opacity(ImportStyles.progressRingGlowOpacity),
             glowRadius: ImportStyles.progressRingGlowRadius
         )
-        .padding(inset)
         .animation(.linear(duration: ImportStyles.progressRingAnimationDuration), value: progress)
         .allowsHitTesting(false)
     }
@@ -494,7 +493,8 @@ private struct ImportProgressRingView: View, Animatable {
             let clampedProgress = min(max(progress, 0), 1)
             guard clampedProgress > 0 else { return }
 
-            let rect = CGRect(origin: .zero, size: size)
+            let inset = lineWidth / 2
+            let rect = CGRect(origin: .zero, size: size).insetBy(dx: inset, dy: inset)
             let shape = ImportProgressRingShape(cornerRadius: cornerRadius, gapFraction: gapFraction)
             let points = Self.points(for: shape.path(in: rect))
             let cumulativeLengths = Self.cumulativeLengths(for: points)
