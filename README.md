@@ -63,3 +63,8 @@ licenses; see [`LICENSES/`](LICENSES/) and
 with, endorsed by, or sponsored by Nintendo, Sega, Sony, Yamaha, or any other
 trademark owner. No game ROMs, Sony proprietary BIOS files, or music files are
 included; OpenPSF embeds the MIT-licensed OpenBIOS.
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for development guidelines,
+[`SECURITY.md`](SECURITY.md) for vulnerability reporting, and
+[`THIRD_PARTY_UPDATES.md`](THIRD_PARTY_UPDATES.md) for dependency/license update
+procedures.
