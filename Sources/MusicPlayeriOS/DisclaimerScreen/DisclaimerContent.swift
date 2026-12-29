@@ -11,7 +11,7 @@ struct DisclaimerComponent: Identifiable, Sendable {
 
 enum DisclaimerContent {
     private static let materiiiSourceURL = URL(
-        string: "https://github.com/AlexWoodblock/Player"
+        string: "https://github.com/AlexWoodblock/Materiii"
     )
     private static let libgmeSourceURL = URL(
         string: "https://github.com/AlexWoodblock/game-music-emu"

@@ -63,7 +63,7 @@ cat > "$WORK_DIR/README.md" <<EOF
 
 This repository contains the libgme 0.6.5 source used by the Materiii app.
 
-The \`gme/\` directory is synced from \`Packages/Libgme/Sources/CLibgme/gme\` in the [Materiii repository](https://github.com/AlexWoodblock/Player) by \`Scripts/upload-libgme.sh\`.
+The \`gme/\` directory is synced from \`Packages/Libgme/Sources/CLibgme/gme\` in the [Materiii repository](https://github.com/AlexWoodblock/Materiii) by \`Scripts/upload-libgme.sh\`.
 
 - Materiii source commit: \`$APP_COMMIT\`
 - Sync tag: \`$FORK_TAG\`
