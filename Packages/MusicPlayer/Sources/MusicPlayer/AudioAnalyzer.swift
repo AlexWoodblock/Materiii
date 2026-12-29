@@ -11,8 +11,8 @@ final class AudioAnalyzer: @unchecked Sendable {
     private static let spectralTiltDecibelsPerOctave: Float = 3.3
     private static let dynamicRangeDecibels: Float = 23
     private static let minimumLinearMagnitude: Float = 1e-6
-    private static let amplitudeGateLowerRMS: Float = 0.003
-    private static let amplitudeGateUpperRMS: Float = 0.03
+    private static let amplitudeGateLowerRMS: Float = 0.001
+    private static let amplitudeGateUpperRMS: Float = 0.012
 
     private let fftSize = 1024
     private let log2n: vDSP_Length
