@@ -4,6 +4,12 @@ Materiii is a game-music player for iOS, built with SwiftUI and UIKit, with
 audio engines for libgme formats and PlayStation PSF1/minipsf files (via
 OpenPSF; PSF2 is not supported).
 
+## Screenshots
+
+| Dark | Light |
+|---|---|
+| <img src="Docs/Screenshots/materiii-dark.png" width="320" alt="Materiii dark appearance"> | <img src="Docs/Screenshots/materiii-light.png" width="320" alt="Materiii light appearance"> |
+
 ## Requirements
 
 - Xcode 26.2 or later
