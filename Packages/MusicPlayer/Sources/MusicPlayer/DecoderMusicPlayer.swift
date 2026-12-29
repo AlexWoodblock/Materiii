@@ -77,4 +77,8 @@ final class DecoderMusicPlayer: MusicPlayer, Sendable {
     func setPlaybackRate(_ rate: Double) async {
         await playbackController.setPlaybackRate(rate)
     }
+
+    func setReducedEnergyMode(_ enabled: Bool) async {
+        await playbackController.setReducedEnergyMode(enabled)
+    }
 }

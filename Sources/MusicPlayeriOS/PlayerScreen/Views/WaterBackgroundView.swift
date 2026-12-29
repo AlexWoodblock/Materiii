@@ -7,6 +7,7 @@ struct WaterBackgroundView: View {
     let buckets: [Float32]
     let isPlaying: Bool
     let isSlowedDown: Bool
+    let showsWaves: Bool
 
     @Environment(\.colorScheme)
     private var colorScheme
@@ -20,13 +21,21 @@ struct WaterBackgroundView: View {
         layerCount: WaterBackgroundStyles.layerFractions.count
     )
 
+    private var shouldPauseAnimation: Bool {
+        isLowPowerModeEnabled || !showsWaves
+    }
+
+    private var shouldShowWaves: Bool {
+        showsWaves && !isLowPowerModeEnabled
+    }
+
     var body: some View {
         TimelineView(
             .animation(
                 minimumInterval: isSlowedDown
                     ? WaterBackgroundStyles.slowedFrameInterval
                     : WaterBackgroundStyles.frameInterval,
-                paused: isLowPowerModeEnabled
+                paused: shouldPauseAnimation
             )
         ) { timeline in
             let time = timeline.date.timeIntervalSinceReferenceDate
@@ -36,7 +45,7 @@ struct WaterBackgroundView: View {
             Canvas { context, size in
                 let frame = state.update(targetEnergy: targetEnergy, targetShape: targetShape, time: time)
                 drawBackground(in: &context, size: size)
-                if !isLowPowerModeEnabled {
+                if shouldShowWaves {
                     drawWaves(
                         in: &context,
                         size: size,

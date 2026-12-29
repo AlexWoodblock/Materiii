@@ -602,6 +602,42 @@
         }
       }
     },
+    "visualization.histogramOnlyReducedEnergy": {
+      "comment": "Visualization style option showing only the histogram with reduced energy usage",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histogram only (reduced energy)"
+          }
+        }
+      }
+    },
+    "visualization.histogramOnly": {
+      "comment": "Visualization style option showing only the histogram",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histogram only"
+          }
+        }
+      }
+    },
+    "visualization.histogramWithBackground": {
+      "comment": "Visualization style option showing the histogram with the animated water background",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histogram + background"
+          }
+        }
+      }
+    },
     "debug.runImportAnimationSlowly": {
       "comment": "Debug menu item that previews the import animation slowly",
       "extractionState": "manual",

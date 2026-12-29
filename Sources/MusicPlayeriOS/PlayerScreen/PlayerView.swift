@@ -13,6 +13,9 @@ struct PlayerView: View {
     @AppStorage(AppTheme.storageKey)
     private var themeRawValue = AppTheme.system.rawValue
 
+    @AppStorage(VisualizationStyle.storageKey)
+    private var visualizationStyleRawValue = VisualizationStyle.histogramWithBackground.rawValue
+
     @State private var showingQueue = false
     @State private var showingFileBrowser = false
     @State private var showingImportPicker = false
@@ -48,6 +51,10 @@ struct PlayerView: View {
         )
     }
 
+    private var visualizationStyle: VisualizationStyle {
+        VisualizationStyle(rawValue: visualizationStyleRawValue) ?? .histogramWithBackground
+    }
+
     private var isImporting: Bool {
         if case .importing = importViewModel.state {
             return true
@@ -73,7 +80,8 @@ struct PlayerView: View {
                 ZStack {
                     PlayerWaterBackground(
                         viewModel: viewModel,
-                        isSlowedDown: isPlaybackVisualsSlowedDown
+                        isSlowedDown: isPlaybackVisualsSlowedDown,
+                        showsWaves: visualizationStyle.showsBackgroundWaves
                     )
 
                     PlayerStyles.overlayColor
@@ -137,6 +145,7 @@ struct PlayerView: View {
                 }
             }
             .task {
+                await viewModel.setReducedEnergyMode(visualizationStyle.usesReducedEnergy)
                 await viewModel.loadInitial()
             }
             .alert(
@@ -213,6 +222,9 @@ struct PlayerView: View {
         }
         .onChange(of: themeRawValue) { _, _ in
             applyTheme()
+        }
+        .onChange(of: visualizationStyleRawValue) { _, _ in
+            Task { await viewModel.setReducedEnergyMode(visualizationStyle.usesReducedEnergy) }
         }
         .onChange(of: isPlaybackVisualsSlowedDown) { _, isSlowedDown in
             viewModel.setVisualizationSlowedDown(isSlowedDown)
@@ -448,12 +460,14 @@ private struct PlayerControlsContainer: View {
 private struct PlayerWaterBackground: View {
     let viewModel: PlayerViewModel
     let isSlowedDown: Bool
+    let showsWaves: Bool
 
     var body: some View {
         WaterBackgroundView(
             buckets: viewModel.frequencyBuckets,
             isPlaying: viewModel.playbackState == .playing,
-            isSlowedDown: isSlowedDown
+            isSlowedDown: isSlowedDown,
+            showsWaves: showsWaves
         )
     }
 }

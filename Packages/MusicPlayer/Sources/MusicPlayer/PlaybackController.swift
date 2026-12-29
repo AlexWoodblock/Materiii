@@ -23,6 +23,7 @@ actor PlaybackController {
     private(set) var currentDuration: Duration = .seconds(0)
     private(set) var options: MusicPlayerOptions = [.looping]
     private(set) var playbackRate: Double = 1
+    private var isReducedEnergyModeEnabled = false
 
     private var endMonitorTask: Task<Void, Never>?
     private var durationMonitorTask: Task<Void, Never>?
@@ -121,6 +122,18 @@ actor PlaybackController {
 
         playbackRate = clampedRate
         audioOutput.setPlaybackRate(clampedRate)
+    }
+
+    func setReducedEnergyMode(_ enabled: Bool) {
+        guard isReducedEnergyModeEnabled != enabled else {
+            return
+        }
+
+        isReducedEnergyModeEnabled = enabled
+        if currentPlaybackState == .playing {
+            stopFrequencyAnalysis()
+            startFrequencyAnalysis()
+        }
     }
 
     private func updateState(_ state: MusicPlaybackState) {
@@ -238,9 +251,8 @@ actor PlaybackController {
         frequencyAnalysisTask = Task { [weak self] in
             while !Task.isCancelled {
                 do {
-                    let interval = ProcessInfo.processInfo.isLowPowerModeEnabled
-                        ? Self.lowPowerFrequencyAnalysisInterval
-                        : Self.frequencyAnalysisInterval
+                    let interval = await self?.currentFrequencyAnalysisInterval()
+                        ?? Self.frequencyAnalysisInterval
                     try await Task.sleep(for: interval)
                 } catch {
                     return
@@ -248,6 +260,14 @@ actor PlaybackController {
 
                 await self?.runFrequencyAnalysis()
             }
+        }
+    }
+
+    private func currentFrequencyAnalysisInterval() -> Duration {
+        if isReducedEnergyModeEnabled || ProcessInfo.processInfo.isLowPowerModeEnabled {
+            Self.lowPowerFrequencyAnalysisInterval
+        } else {
+            Self.frequencyAnalysisInterval
         }
     }
 

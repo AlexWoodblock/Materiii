@@ -28,6 +28,10 @@ class PlayerStyles {
     static let smallIconSize: CGFloat = 7 * baseUnit
     static let largeIconSize: CGFloat = 14 * baseUnit
     static let smallerIconSize: CGFloat = 5 * baseUnit
+    static let visualizationBackgroundIconSize: CGFloat = 3.5 * baseUnit
+    static let visualizationHistogramIconSize: CGFloat = 2.75 * baseUnit
+    static let visualizationBackgroundIconOffsetY: CGFloat = baseUnit
+    static let visualizationHistogramIconOffsetY: CGFloat = -0.5 * baseUnit
     static let glassRadiusSmall: CGFloat = 14 * baseUnit
     static let glassRadiusLarge: CGFloat = 20 * baseUnit
     static let emptyStateButtonMaxWidth: CGFloat = 60 * baseUnit

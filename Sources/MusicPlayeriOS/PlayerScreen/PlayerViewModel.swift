@@ -50,6 +50,7 @@ final class PlayerViewModel {
     private var player: (any MusicPlayer)?
     private var forcesLooping = false
     private var isVisualizationSlowedDown = false
+    private var isReducedEnergyModeEnabled = false
     private var stateTask: Task<Void, Never>?
     private var durationTask: Task<Void, Never>?
     private var optionsTask: Task<Void, Never>?
@@ -124,6 +125,12 @@ final class PlayerViewModel {
 
     func setVisualizationSlowedDown(_ slowedDown: Bool) {
         isVisualizationSlowedDown = slowedDown
+    }
+
+    func setReducedEnergyMode(_ enabled: Bool) async {
+        isReducedEnergyModeEnabled = enabled
+        guard let player else { return }
+        await player.setReducedEnergyMode(enabled)
     }
 
     func startPlayback(
@@ -483,10 +490,12 @@ final class PlayerViewModel {
                         }
                         let interval: Duration = if self?.isVisualizationSlowedDown == true {
                             Self.slowedFrequencyPollingInterval
+                        } else if ProcessInfo.processInfo.isLowPowerModeEnabled
+                            || self?.isReducedEnergyModeEnabled == true
+                        {
+                            Self.lowPowerFrequencyPollingInterval
                         } else {
-                            ProcessInfo.processInfo.isLowPowerModeEnabled
-                                ? Self.lowPowerFrequencyPollingInterval
-                                : Self.frequencyPollingInterval
+                            Self.frequencyPollingInterval
                         }
                         try? await Task.sleep(for: interval)
                     }
@@ -494,6 +503,7 @@ final class PlayerViewModel {
 
                 let savedOptions: MusicPlayerOptions = isLooping || forcesLoopingForTrack ? [.looping] : []
                 await player.setPlaybackRate(playbackRate)
+                await player.setReducedEnergyMode(isReducedEnergyModeEnabled)
                 try await player.set(options: savedOptions)
                 if autoPlay {
                     try await player.play()

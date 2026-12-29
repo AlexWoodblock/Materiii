@@ -21,4 +21,7 @@ public enum SystemImages {
     public static let infoCircle = "info.circle"
     public static let link = "link"
     public static let checkmark = "checkmark"
+    public static let chartBar = "chart.bar"
+    public static let chartBarFill = "chart.bar.fill"
+    public static let waterWaves = "water.waves"
 }

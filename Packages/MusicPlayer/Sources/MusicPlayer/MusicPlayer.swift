@@ -20,6 +20,7 @@ public protocol MusicPlayer: Sendable {
 
     func set(options: MusicPlayerOptions) async throws
     func setPlaybackRate(_ rate: Double) async
+    func setReducedEnergyMode(_ enabled: Bool) async
 }
 
 public struct MusicPlayerOptions: OptionSet, Sendable {
