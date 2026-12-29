@@ -384,6 +384,14 @@ struct PlayerView: View {
             cornerRadius: cornerRadius,
             gapFraction: ImportStyles.progressRingTopGapFraction
         )
+        let darkerAccentColor = systemAccentColor.mix(
+            with: .black,
+            by: ImportStyles.progressRingGradientDarkenAmount
+        )
+        let lighterAccentColor = systemAccentColor.mix(
+            with: .white,
+            by: ImportStyles.progressRingGradientLightenAmount
+        )
         return ZStack {
             if progress > 0 {
                 ringShape
@@ -391,8 +399,9 @@ struct PlayerView: View {
                     .stroke(
                         AngularGradient(
                             colors: [
-                                ImportStyles.progressRingEndColor,
-                                systemAccentColor,
+                                darkerAccentColor,
+                                lighterAccentColor,
+                                darkerAccentColor,
                             ],
                             center: .center,
                             startAngle: .degrees(ImportStyles.progressRingGradientStartAngleDegrees),

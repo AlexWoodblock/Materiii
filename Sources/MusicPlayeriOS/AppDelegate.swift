@@ -2,7 +2,6 @@ import Logging
 import MusicPlayer
 import UIKit
 
-// TODOWDB: fix importing progress bar color
 // TODOWDB: clean git history
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
