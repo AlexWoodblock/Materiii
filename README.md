@@ -6,6 +6,25 @@ Materiii is a game-music player for iOS, built with SwiftUI and UIKit, with
 audio engines for libgme formats and PlayStation PSF1/minipsf files (via
 OpenPSF; PSF2 is not supported).
 
+## Supported formats
+
+| Extension(s) | System / format | Engine |
+|---|---|---|
+| `.ay` | ZX Spectrum / Amstrad CPC (AY) | libgme |
+| `.gbs` | Nintendo Game Boy (GBS) | libgme |
+| `.gym` | Sega Genesis / Mega Drive (GYM) | libgme |
+| `.hes` | NEC TurboGrafx-16 / PC Engine (HES) | libgme |
+| `.kss` | MSX / Z80 systems (KSS) | libgme |
+| `.nsf` | Nintendo NES / Famicom (NSF) | libgme |
+| `.sap` | Atari 8-bit (SAP/POKEY) | libgme |
+| `.spc` | Super Nintendo / Super Famicom (SPC) | libgme |
+| `.vgm`, `.vgz` | Sega VGM (`.vgz` is zlib-compressed) | libgme |
+| `.psf`, `.minipsf` | PlayStation PSF1 / miniPSF (OpenBIOS-based) | OpenPSF |
+
+PSF files can reference external `.psflib` libraries; those support files are
+imported alongside the track but are not standalone playable files. PSF2,
+miniPSF2, and AKAO files are not supported.
+
 ## Screenshots
 
 | Dark | Light |
