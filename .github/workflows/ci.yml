@@ -35,8 +35,11 @@ jobs:
 
       - name: Build and test
         run: |
+          xcodebuild -version
+          SIMULATOR_ID="$(bash Scripts/ci-simulator-id.sh)"
+          echo "Using simulator: $SIMULATOR_ID"
           xcodebuild test \
             -project Materiii.xcodeproj \
             -scheme Materiii \
-            -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
             -derivedDataPath build/ci
