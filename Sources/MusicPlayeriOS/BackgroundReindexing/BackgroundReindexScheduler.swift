@@ -79,7 +79,7 @@ final class BackgroundReindexScheduler {
     private func reindex() async -> Bool {
         do {
             try Task.checkCancellation()
-            _ = try await indexer.reindexMissingFiles()
+            _ = try await indexer.reindexMissingFiles(dropStaleEntries: true)
             return !Task.isCancelled
         } catch is CancellationError {
             Self.logger.info("Background reindex cancelled")

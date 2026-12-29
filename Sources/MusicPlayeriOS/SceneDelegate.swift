@@ -58,8 +58,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             )
 
             window.rootViewController = UIHostingController(
-                rootView: PlayerView(viewModel: playerViewModel, metadataCache: cache)
-                    .environment(importViewModel)
+                rootView: PlayerView(
+                    viewModel: playerViewModel,
+                    metadataCache: cache,
+                    libraryIndexer: environment.libraryIndexer
+                )
+                .environment(importViewModel)
             )
             self.importViewModel = importViewModel
             startPendingZipImports()

@@ -1,4 +1,5 @@
 import Core
+import Importing
 import SwiftUI
 
 #if DEBUG
@@ -29,6 +30,7 @@ private enum DebugPlaybackRate: Double, CaseIterable, Identifiable {
 private struct DebugMenuContent: View {
     let importViewModel: ImportViewModel
     let playerViewModel: PlayerViewModel
+    let libraryIndexer: MusicLibraryIndexer
 
     var body: some View {
         Menu(String(localized: .debugMenuUi)) {
@@ -50,15 +52,36 @@ private struct DebugMenuContent: View {
                 }
             }
         }
+
+        Menu(String(localized: .debugMenuReindexing)) {
+            Button(String(localized: .debugReindexDropStaleEntries)) {
+                Task {
+                    _ = try? await libraryIndexer.reindexMissingFiles(dropStaleEntries: true)
+                }
+            }
+            Button(String(localized: .debugReindexKeepStaleEntries)) {
+                Task {
+                    _ = try? await libraryIndexer.reindexMissingFiles(dropStaleEntries: false)
+                }
+            }
+        }
     }
 }
 #endif
 
 extension View {
-    func debugMenu(importViewModel: ImportViewModel, playerViewModel: PlayerViewModel) -> some View {
+    func debugMenu(
+        importViewModel: ImportViewModel,
+        playerViewModel: PlayerViewModel,
+        libraryIndexer: MusicLibraryIndexer
+    ) -> some View {
         #if DEBUG
         contextMenu {
-            DebugMenuContent(importViewModel: importViewModel, playerViewModel: playerViewModel)
+            DebugMenuContent(
+                importViewModel: importViewModel,
+                playerViewModel: playerViewModel,
+                libraryIndexer: libraryIndexer
+            )
         }
         #else
         self

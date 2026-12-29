@@ -15,10 +15,17 @@ public actor MusicLibraryIndexer {
     }
 
     @discardableResult
-    public func reindexMissingFiles() async throws -> [URL] {
+    public func reindexMissingFiles(dropStaleEntries: Bool = true) async throws -> [URL] {
         try Task.checkCancellation()
 
         let files = try musicFiles()
+        if dropStaleEntries {
+            let removedCount = try await metadataCache.removeStaleMetadata(keeping: files)
+            if removedCount > 0 {
+                Self.logger.debug("Removed \(removedCount) stale metadata entries")
+            }
+        }
+
         guard !files.isEmpty else {
             Self.logger.debug("No music files found in music directory")
             return []

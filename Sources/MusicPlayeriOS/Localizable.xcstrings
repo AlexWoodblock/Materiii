@@ -733,6 +733,42 @@
           }
         }
       }
+    },
+    "debug.menu.reindexing": {
+      "comment": "Debug menu submenu title for reindexing actions",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reindexing"
+          }
+        }
+      }
+    },
+    "debug.reindex.dropStaleEntries": {
+      "comment": "Debug menu item that reindexes and drops stale metadata entries",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reindex (drop stale entries)"
+          }
+        }
+      }
+    },
+    "debug.reindex.keepStaleEntries": {
+      "comment": "Debug menu item that reindexes without dropping stale metadata entries",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reindex (keep stale entries)"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

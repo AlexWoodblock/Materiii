@@ -1,4 +1,5 @@
 import Core
+import Importing
 import MetadataDB
 import SwiftUI
 import UIKit
@@ -6,6 +7,7 @@ import UIKit
 struct PlayerView: View {
     let viewModel: PlayerViewModel
     let metadataCache: MetadataCache
+    let libraryIndexer: MusicLibraryIndexer
 
     @Environment(ImportViewModel.self)
     private var importViewModel
@@ -300,7 +302,11 @@ struct PlayerView: View {
         }
         .frame(maxWidth: .infinity)
         .layoutPriority(1)
-        .debugMenu(importViewModel: importViewModel, playerViewModel: viewModel)
+        .debugMenu(
+            importViewModel: importViewModel,
+            playerViewModel: viewModel,
+            libraryIndexer: libraryIndexer
+        )
         .task(id: viewModel.metadataTrackID) {
             let previousTrackID = displayedTrackID
             displayedTrackID = viewModel.metadataTrackID

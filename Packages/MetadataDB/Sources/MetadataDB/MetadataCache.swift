@@ -129,6 +129,23 @@ public actor MetadataCache {
         try context.save()
     }
 
+    @discardableResult
+    public func removeStaleMetadata(keeping files: [URL]) throws -> Int {
+        let existingKeys = Set(files.map { cacheKey(for: Self.normalizedURL($0)) })
+        let context = makeContext()
+        let records = try context.fetch(FetchDescriptor<CachedMetadata>())
+        var removedCount = 0
+
+        for record in records where !existingKeys.contains(record.urlPath) {
+            context.delete(record)
+            removedCount += 1
+        }
+
+        guard removedCount > 0 else { return 0 }
+        try context.save()
+        return removedCount
+    }
+
     public func getMetadata(at url: URL) async throws -> MusicMetadata {
         let normalized = Self.normalizedURL(url)
         let key = cacheKey(for: normalized)
