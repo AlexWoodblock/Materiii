@@ -124,6 +124,18 @@
         }
       }
     },
+    "disclaimer.license.gpl3" : {
+      "comment" : "GNU General Public License 3.0 or later display name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPL 3.0 or later"
+          }
+        }
+      }
+    },
     "disclaimer.license.lgpl21" : {
       "comment" : "GNU Lesser General Public License 2.1 display name",
       "extractionState" : "manual",

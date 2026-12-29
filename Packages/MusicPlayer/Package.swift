@@ -17,6 +17,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../Core"),
+        .package(path: "../OpenPSF"),
         .package(url: "https://github.com/apple/swift-atomics.git", from: "1.2.0"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.5.4"),
     ],
@@ -27,8 +28,8 @@ let package = Package(
                 .product(name: "Core", package: "Core"),
                 .product(name: "Atomics", package: "swift-atomics"),
                 .product(name: "Logging", package: "swift-log"),
+                .product(name: "COpenPSF", package: "OpenPSF"),
                 "CLibgme",
-                "CLibaopsf",
             ],
             resources: [.process("Localizable.xcstrings")],
             linkerSettings: [
@@ -51,32 +52,6 @@ let package = Package(
                 .headerSearchPath("gme"),
                 .define("BLARGG_LITTLE_ENDIAN", .when(platforms: [.macOS, .iOS, .tvOS, .visionOS, .watchOS])),
                 .define("VGM_YM2612_NUKED"),
-                .unsafeFlags(["-w"]),
-            ],
-            linkerSettings: [
-                .linkedLibrary("z"),
-            ]
-        ),
-        .target(
-            name: "CLibaopsf",
-            sources: [
-                "Capsf.c",
-                "eng_psf.c",
-                "eng_psf2.c",
-                "psx_hw.c",
-                "psx.c",
-                "r3000dis.c",
-                "spu/spu.c",
-                "spu/spucore.c",
-            ],
-            publicHeadersPath: ".",
-            cSettings: [
-                .headerSearchPath("."),
-                .headerSearchPath("spu"),
-                .define("LSB_FIRST"),
-                .define("EMU_COMPILE"),
-                .define("EMU_LITTLE_ENDIAN"),
-                .define("INLINE", to: "static inline"),
                 .unsafeFlags(["-w"]),
             ],
             linkerSettings: [

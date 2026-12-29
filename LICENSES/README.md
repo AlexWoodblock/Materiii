@@ -1,22 +1,22 @@
-# Third-Party Licenses
+# License and Notice Files
 
 This directory contains the verbatim license and notice texts for third-party
-components distributed with Materiii. The root `LICENSE` file applies to
-original Materiii code only.
+components distributed with Materiii. The root `LICENSE` (GPL-3.0-or-later)
+applies to original Materiii code and is compatible with all components below.
 
 | File | Component(s) |
 |---|---|
+| `GPL-3.0-or-later.txt` | Materiii app code, OpenPSF, highly_experimental core |
+| `GPL-2.0.txt` | libgme upstream reference text (LGPL-2.1 base) |
 | `LGPL-2.1-or-later.txt` | libgme / Game Music Emu (including Nuked OPN2) |
-| `GPL-2.0.txt` | libgme upstream reference text |
 | `MIT-emu2413.txt` | emu2413 |
-| `BSD-3-Clause-AO-SDK.txt` | Audio Overload SDK files with BSD-3 headers/license classification (`eng_psf.c`, `eng_psf2.c`, `psx_hw.c`, `ao.h`, `psx_external.h`, `psx_internal.h`) |
-| `BSD-3-Clause-MAME-PSX.txt` | MAME PSX CPU emulator (`smf`) — BSD-3 status of vendored snapshot pending verification |
-| `MAME-pre-2016.txt` | Pre-0.172 MAME license referenced by the Audio Overload SDK for some files — pending resolution |
+| `MIT-psflib.txt` | psflib (bundled in OpenPSF) |
+| `MIT-OpenBIOS.txt` | OpenBIOS binary (embedded in OpenPSF) |
 | `Apache-2.0.txt` | swift-log (base Apache License 2.0 text) |
 | `Apache-2.0-with-Swift-Runtime-Library-Exception.txt` | swift-atomics |
 | `swift-log-NOTICE.txt` | swift-log NOTICE, including SwiftNIO attribution |
 | `MIT-ZIPFoundation.txt` | ZIPFoundation |
 
 See `../THIRD_PARTY_NOTICES.md` for component versions, copyright holders,
-source URLs, local modifications, and unresolved license items in
-`CLibaopsf`.
+source URLs, and local modifications. `Packages/OpenPSF/LICENSES/` contains the
+same OpenPSF/psflib/OpenBIOS texts colocated with the vendored source.

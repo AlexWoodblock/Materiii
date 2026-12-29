@@ -1,8 +1,13 @@
 # Materiii
 
-## Prerequisites
+Materiii is a game-music player for iOS, built with SwiftUI and UIKit, with
+audio engines for libgme formats and PlayStation PSF files (via OpenPSF).
 
-Install the required tools via Homebrew:
+## Requirements
+
+- Xcode 26.2 or later
+- iOS 26.0+ / macOS 15.0+ for the package targets
+- Homebrew tools:
 
 ```bash
 brew install xcodegen swiftlint swiftformat lefthook
@@ -18,9 +23,42 @@ xcodegen generate
 lefthook install
 ```
 
-Open `Materiii.xcodeproj` and run on an iOS 17+ device or simulator.
+Open `Materiii.xcodeproj` and run on an iOS 26+ simulator or device.
 
-## How to prepare the project for running on an iOS device
+Run the PSF decoder test locally:
 
-1. Create `Supporting/Signing.xcconfig` from `Supporting/Signing.xcconfig.example` and set `DEVELOPMENT_TEAM` to your Apple Developer Team ID. This file is gitignored, so each machine keeps its own team.
-2. Run `xcodegen generate`
+```bash
+xcodebuild test -project Materiii.xcodeproj -scheme Materiii \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  -only-testing:MateriiiTests/PSFDecoderTests
+```
+
+## Running on an iOS device
+
+1. Create `Supporting/Signing.xcconfig` from `Supporting/Signing.xcconfig.example`
+   and set `DEVELOPMENT_TEAM` to your Apple Developer Team ID. This file is
+   gitignored, so each machine keeps its own team.
+2. Run `xcodegen generate`.
+
+## Project layout
+
+- `Sources/MusicPlayeriOS/` — iOS app UI and app lifecycle.
+- `Packages/Core/` — shared types (`MusicFormat`, system resolvers, images).
+- `Packages/MusicPlayer/` — audio playback engine and Swift decoders.
+  - `Packages/MusicPlayer/Sources/CLibgme/` — vendored libgme C/C++ source.
+  - `Packages/MusicPlayer/Sources/MusicPlayer/Psf/OpenPsfDecoder.swift` —
+    OpenPSF-backed PSF decoder.
+- `Packages/OpenPSF/` — vendored OpenPSF 2.2.0 packaged for SwiftPM.
+- `Packages/MetadataDB/` — CoreData metadata cache/resolver.
+- `Packages/Importing/` — file importer and archive import.
+- `Tests/MateriiiTests/` — XCTest target for the audio engine.
+
+## Licensing
+
+Materiii is licensed under the **GNU General Public License, version 3 or
+later** (`LICENSE`). Third-party components remain under their respective
+licenses; see [`LICENSES/`](LICENSES/) and
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Materiii is not affiliated
+with, endorsed by, or sponsored by Nintendo, Sega, Sony, Yamaha, or any other
+trademark owner. No game ROMs, Sony proprietary BIOS files, or music files are
+included; OpenPSF embeds the MIT-licensed OpenBIOS.

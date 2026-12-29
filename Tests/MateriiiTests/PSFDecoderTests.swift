@@ -44,7 +44,7 @@ final class PSFDecoderTests: XCTestCase {
         let psfURL = try Self.makeSyntheticPSFFile()
         defer { try? FileManager.default.removeItem(at: psfURL) }
 
-        let decoder = try LibpsfDecoder(path: psfURL)
+        let decoder = try OpenPsfDecoder(path: psfURL)
         XCTAssertEqual(decoder.metadata.title, Self.syntheticTitle)
 
         var samples = [Int16](repeating: 0, count: Self.renderSampleCount)
@@ -66,7 +66,7 @@ final class PSFDecoderTests: XCTestCase {
         var psf = Data(repeating: 0, count: 16)
         psf.replaceSubrange(0 ..< 4, with: [0x50, 0x53, 0x46, 0x01])
         writeUInt32LE(UInt32(compressedSection.count), to: &psf, at: 8)
-        writeUInt32LE(UInt32(section.count), to: &psf, at: 12)
+        writeUInt32LE(crc32(compressedSection), to: &psf, at: 12)
         psf.append(compressedSection)
         psf.append(Data("[TAG]title=\(Self.syntheticTitle)\n".utf8))
 
@@ -107,6 +107,17 @@ final class PSFDecoderTests: XCTestCase {
         }
         appendUInt32BE(adler32(input), to: &stream)
         return stream
+    }
+
+    private static func crc32(_ data: Data) -> UInt32 {
+        var crc: UInt32 = 0xFFFF_FFFF
+        for byte in data {
+            crc ^= UInt32(byte)
+            for _ in 0 ..< 8 {
+                crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0 : 0xEDB8_8320)
+            }
+        }
+        return crc ^ 0xFFFF_FFFF
     }
 
     private static func adler32(_ data: Data) -> UInt32 {

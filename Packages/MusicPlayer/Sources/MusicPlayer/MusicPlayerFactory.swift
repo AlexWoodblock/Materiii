@@ -26,7 +26,7 @@ public final class MusicPlayerFactory {
         case .masterSystem:
             return try DecoderMusicPlayer(decoder: LibgmeDecoder(path: path, sampleRate: sampleRate))
         case .playStation:
-            return try DecoderMusicPlayer(decoder: LibpsfDecoder(path: path))
+            return try DecoderMusicPlayer(decoder: OpenPsfDecoder(path: path))
         }
     }
 
@@ -52,7 +52,7 @@ public final class MusicPlayerFactory {
         case .masterSystem:
             return try LibgmeDecoder.readMetadata(path: path, sampleRate: sampleRate)
         case .playStation:
-            return try LibpsfDecoder.readMetadata(path: path)
+            return try OpenPsfDecoder.readMetadata(path: path)
         }
     }
 }

@@ -10,11 +10,43 @@ struct DisclaimerComponent: Identifiable, Sendable {
 }
 
 enum DisclaimerContent {
+    private static let materiiiSourceURL = URL(
+        string: "https://github.com/AlexWoodblock/Player"
+    )
     private static let libgmeSourceURL = URL(
         string: "https://github.com/AlexWoodblock/game-music-emu"
     )
+    private static let emu2413SourceURL = URL(
+        string: "https://github.com/digital-sound-antiques/emu2413"
+    )
+    private static let openpsfSourceURL = URL(
+        string: "https://github.com/myst6re/openpsf"
+    )
+    private static let psflibSourceURL = URL(
+        string: "https://github.com/kode54/psflib"
+    )
+    private static let openbiosSourceURL = URL(
+        string: "https://github.com/pcsx-redux/nugget"
+    )
+    private static let swiftLogSourceURL = URL(
+        string: "https://github.com/apple/swift-log"
+    )
+    private static let swiftAtomicsSourceURL = URL(
+        string: "https://github.com/apple/swift-atomics"
+    )
+    private static let zipFoundationSourceURL = URL(
+        string: "https://github.com/weichsel/ZIPFoundation"
+    )
 
     static let components: [DisclaimerComponent] = [
+        DisclaimerComponent(
+            id: "materiii",
+            name: "Materiii",
+            copyright: "Copyright © 2026 Aleksandr Leontev",
+            licenseName: String(localized: .disclaimerLicenseGpl3),
+            licenseText: loadLicenseText(named: "gpl-3.0"),
+            sourceURL: materiiiSourceURL
+        ),
         DisclaimerComponent(
             id: "libgme",
             name: "Game Music Emu (libgme)",
@@ -37,23 +69,31 @@ enum DisclaimerContent {
             copyright: "Copyright © Mitsutaka Okazaki",
             licenseName: String(localized: .disclaimerLicenseMit),
             licenseText: loadLicenseText(named: "mit-emu2413"),
-            sourceURL: nil
+            sourceURL: emu2413SourceURL
         ),
         DisclaimerComponent(
-            id: "aopsf",
-            name: "Audio Overload SDK (aopsf)",
-            copyright: "Copyright © 2007-2008 R. Belmont and Richard Bannister; © 2015 Christopher Snowhill",
-            licenseName: String(localized: .disclaimerLicenseBsd3),
-            licenseText: loadLicenseText(named: "bsd-3-aopsf"),
-            sourceURL: nil
+            id: "openpsf",
+            name: "OpenPSF",
+            copyright: "Copyright © kode54, myst6re, and OpenPSF contributors",
+            licenseName: String(localized: .disclaimerLicenseGpl3),
+            licenseText: loadLicenseText(named: "gpl-3.0"),
+            sourceURL: openpsfSourceURL
         ),
         DisclaimerComponent(
-            id: "mame-psx",
-            name: "MAME PSX CPU emulator",
-            copyright: "Copyright © 2003 smf",
-            licenseName: String(localized: .disclaimerLicenseBsd3),
-            licenseText: loadLicenseText(named: "bsd-3-mame-psx"),
-            sourceURL: nil
+            id: "psflib",
+            name: "psflib",
+            copyright: "Copyright © 2012-2015 Christopher Snowhill",
+            licenseName: String(localized: .disclaimerLicenseMit),
+            licenseText: loadLicenseText(named: "mit-psflib"),
+            sourceURL: psflibSourceURL
+        ),
+        DisclaimerComponent(
+            id: "openbios",
+            name: "OpenBIOS",
+            copyright: "Copyright © 2019 PCSX-Redux authors",
+            licenseName: String(localized: .disclaimerLicenseMit),
+            licenseText: loadLicenseText(named: "mit-openbios"),
+            sourceURL: openbiosSourceURL
         ),
         DisclaimerComponent(
             id: "swift-log",
@@ -61,7 +101,7 @@ enum DisclaimerContent {
             copyright: "Copyright © 2018, 2019 The SwiftLog Project",
             licenseName: String(localized: .disclaimerLicenseApache2),
             licenseText: loadLicenseText(named: "apache-2.0-swift-log"),
-            sourceURL: nil
+            sourceURL: swiftLogSourceURL
         ),
         DisclaimerComponent(
             id: "swift-atomics",
@@ -69,7 +109,7 @@ enum DisclaimerContent {
             copyright: "Copyright © 2020-2025 Apple Inc. and the Swift project authors",
             licenseName: String(localized: .disclaimerLicenseApache2Exception),
             licenseText: loadLicenseText(named: "apache-2.0-swift-atomics"),
-            sourceURL: nil
+            sourceURL: swiftAtomicsSourceURL
         ),
         DisclaimerComponent(
             id: "zipfoundation",
@@ -77,7 +117,7 @@ enum DisclaimerContent {
             copyright: "Copyright © 2017-2026 Thomas Zoechling",
             licenseName: String(localized: .disclaimerLicenseMit),
             licenseText: loadLicenseText(named: "mit-zipfoundation"),
-            sourceURL: nil
+            sourceURL: zipFoundationSourceURL
         ),
     ]
 
