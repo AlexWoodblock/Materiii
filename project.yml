@@ -16,10 +16,6 @@ packages:
     path: Packages/MetadataDB
   Importing:
     path: Packages/Importing
-  Libgme:
-    path: Packages/Libgme
-  OpenPSF:
-    path: Packages/OpenPSF
   swift-log:
     url: https://github.com/apple/swift-log
     from: 1.5.4
