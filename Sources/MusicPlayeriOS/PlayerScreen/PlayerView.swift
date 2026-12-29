@@ -380,10 +380,6 @@ struct PlayerView: View {
         let progress = min(max(importProgress, 0), 1)
         let inset = ImportStyles.progressRingLineWidth / 2
         let cornerRadius = EqualizerViewStyles.glassCornerRadius - inset
-        let ringShape = ImportProgressRingShape(
-            cornerRadius: cornerRadius,
-            gapFraction: ImportStyles.progressRingTopGapFraction
-        )
         let darkerAccentColor = systemAccentColor.mix(
             with: .black,
             by: ImportStyles.progressRingGradientDarkenAmount
@@ -392,33 +388,16 @@ struct PlayerView: View {
             with: .white,
             by: ImportStyles.progressRingGradientLightenAmount
         )
-        return ZStack {
-            if progress > 0 {
-                ringShape
-                    .trim(from: 0, to: progress)
-                    .stroke(
-                        AngularGradient(
-                            colors: [
-                                darkerAccentColor,
-                                lighterAccentColor,
-                                darkerAccentColor,
-                            ],
-                            center: .center,
-                            startAngle: .degrees(ImportStyles.progressRingGradientStartAngleDegrees),
-                            endAngle: .degrees(ImportStyles.progressRingGradientEndAngleDegrees)
-                        ),
-                        style: StrokeStyle(
-                            lineWidth: ImportStyles.progressRingLineWidth,
-                            lineCap: .round,
-                            lineJoin: .round
-                        )
-                    )
-                    .shadow(
-                        color: systemAccentColor.opacity(ImportStyles.progressRingGlowOpacity),
-                        radius: ImportStyles.progressRingGlowRadius
-                    )
-            }
-        }
+        return ImportProgressRingView(
+            progress: progress,
+            lineWidth: ImportStyles.progressRingLineWidth,
+            cornerRadius: cornerRadius,
+            gapFraction: ImportStyles.progressRingTopGapFraction,
+            startColor: darkerAccentColor,
+            endColor: lighterAccentColor,
+            glowColor: systemAccentColor.opacity(ImportStyles.progressRingGlowOpacity),
+            glowRadius: ImportStyles.progressRingGlowRadius
+        )
         .padding(inset)
         .animation(.linear(duration: ImportStyles.progressRingAnimationDuration), value: progress)
         .allowsHitTesting(false)
@@ -486,6 +465,183 @@ private struct PlayerEqualizerContent: View {
         EqualizerView(
             buckets: viewModel.frequencyBuckets,
             isPlaying: viewModel.playbackState == .playing
+        )
+    }
+}
+
+private struct ImportProgressRingView: View, Animatable {
+    private static let curveSubdivisions = 24
+    private static let segmentLengthLineWidthMultiplier: CGFloat = 0.5
+
+    var progress: Double
+    let lineWidth: CGFloat
+    let cornerRadius: CGFloat
+    let gapFraction: CGFloat
+    let startColor: Color
+    let endColor: Color
+    let glowColor: Color
+    let glowRadius: CGFloat
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            let clampedProgress = min(max(progress, 0), 1)
+            guard clampedProgress > 0 else { return }
+
+            let rect = CGRect(origin: .zero, size: size)
+            let shape = ImportProgressRingShape(cornerRadius: cornerRadius, gapFraction: gapFraction)
+            let points = Self.points(for: shape.path(in: rect))
+            let cumulativeLengths = Self.cumulativeLengths(for: points)
+            guard let totalLength = cumulativeLengths.last, totalLength > 0 else { return }
+
+            let targetLength = totalLength * clampedProgress
+            let segmentLength = max(lineWidth * Self.segmentLengthLineWidthMultiplier, 1)
+            var traveledLength: CGFloat = 0
+
+            while traveledLength < targetLength {
+                let nextLength = min(traveledLength + segmentLength, targetLength)
+                guard let startPoint = Self.point(
+                          at: traveledLength,
+                          points: points,
+                          cumulativeLengths: cumulativeLengths
+                      ),
+                      let endPoint = Self.point(at: nextLength, points: points, cumulativeLengths: cumulativeLengths)
+                else {
+                    break
+                }
+
+                let colorProgress = ((traveledLength + nextLength) / 2) / totalLength
+                let color = startColor.mix(with: endColor, by: colorProgress)
+                var segment = Path()
+                segment.move(to: startPoint)
+                segment.addLine(to: endPoint)
+                context.stroke(
+                    segment,
+                    with: .color(color),
+                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round)
+                )
+
+                traveledLength = nextLength
+            }
+        }
+        .shadow(color: glowColor, radius: glowRadius)
+    }
+
+    private static func points(for path: Path) -> [CGPoint] {
+        var points: [CGPoint] = []
+        var current = CGPoint.zero
+        var start = CGPoint.zero
+
+        path.cgPath.applyWithBlock { elementPointer in
+            let element = elementPointer.pointee
+            switch element.type {
+            case .moveToPoint:
+                current = element.points[0]
+                start = current
+                points.append(current)
+            case .addLineToPoint:
+                current = element.points[0]
+                points.append(current)
+            case .addQuadCurveToPoint:
+                let control = element.points[0]
+                let end = element.points[1]
+                let origin = current
+                for index in 1 ... curveSubdivisions {
+                    let t = CGFloat(index) / CGFloat(curveSubdivisions)
+                    let inverseT = 1 - t
+                    let x = inverseT * inverseT * origin.x
+                        + 2 * inverseT * t * control.x
+                        + t * t * end.x
+                    let y = inverseT * inverseT * origin.y
+                        + 2 * inverseT * t * control.y
+                        + t * t * end.y
+                    points.append(CGPoint(x: x, y: y))
+                }
+                current = end
+            case .addCurveToPoint:
+                let control1 = element.points[0]
+                let control2 = element.points[1]
+                let end = element.points[2]
+                let origin = current
+                for index in 1 ... curveSubdivisions {
+                    let t = CGFloat(index) / CGFloat(curveSubdivisions)
+                    let inverseT = 1 - t
+                    let x = inverseT * inverseT * inverseT * origin.x
+                        + 3 * inverseT * inverseT * t * control1.x
+                        + 3 * inverseT * t * t * control2.x
+                        + t * t * t * end.x
+                    let y = inverseT * inverseT * inverseT * origin.y
+                        + 3 * inverseT * inverseT * t * control1.y
+                        + 3 * inverseT * t * t * control2.y
+                        + t * t * t * end.y
+                    points.append(CGPoint(x: x, y: y))
+                }
+                current = end
+            case .closeSubpath:
+                if current != start {
+                    points.append(start)
+                }
+                current = start
+            @unknown default:
+                break
+            }
+        }
+
+        return points
+    }
+
+    private static func cumulativeLengths(for points: [CGPoint]) -> [CGFloat] {
+        guard !points.isEmpty else { return [] }
+        var lengths: [CGFloat] = [0]
+        lengths.reserveCapacity(points.count)
+        for index in 1 ..< points.count {
+            let dx = points[index].x - points[index - 1].x
+            let dy = points[index].y - points[index - 1].y
+            lengths.append((lengths.last ?? 0) + hypot(dx, dy))
+        }
+        return lengths
+    }
+
+    private static func point(
+        at distance: CGFloat,
+        points: [CGPoint],
+        cumulativeLengths: [CGFloat]
+    ) -> CGPoint? {
+        guard points.count >= 2, cumulativeLengths.count == points.count else {
+            return nil
+        }
+        if distance <= 0 {
+            return points[0]
+        }
+        guard let total = cumulativeLengths.last, distance < total else {
+            return points[points.count - 1]
+        }
+
+        var low = 0
+        var high = cumulativeLengths.count - 1
+        while low + 1 < high {
+            let middle = (low + high) / 2
+            if cumulativeLengths[middle] <= distance {
+                low = middle
+            } else {
+                high = middle
+            }
+        }
+
+        let segmentLength = cumulativeLengths[high] - cumulativeLengths[low]
+        guard segmentLength > 0 else {
+            return points[low]
+        }
+        let fraction = (distance - cumulativeLengths[low]) / segmentLength
+        let start = points[low]
+        let end = points[high]
+        return CGPoint(
+            x: start.x + (end.x - start.x) * fraction,
+            y: start.y + (end.y - start.y) * fraction
         )
     }
 }

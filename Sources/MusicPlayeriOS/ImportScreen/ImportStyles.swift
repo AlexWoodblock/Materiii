@@ -26,8 +26,6 @@ class ImportStyles {
     static let progressRingLineWidth: CGFloat = 2 * baseUnit
     static let progressRingGradientDarkenAmount: Double = 0.25
     static let progressRingGradientLightenAmount: Double = 0.8
-    static let progressRingGradientStartAngleDegrees: Double = -90
-    static let progressRingGradientEndAngleDegrees: Double = 270
     static let progressRingTopGapFraction: CGFloat = 0.04
     static let progressRingAnimationDuration: Double = 0.16
     static let progressRingGlowOpacity: Double = 0.35
