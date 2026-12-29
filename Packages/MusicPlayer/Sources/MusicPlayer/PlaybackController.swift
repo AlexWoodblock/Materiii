@@ -93,21 +93,18 @@ actor PlaybackController {
             emitCurrentPlaybackDuration()
 
         case .playing:
-            stopDurationMonitor()
-            stopEndMonitor()
-            stopFrequencyAnalysis()
             do {
                 try decoder.set(options: options)
-                try audioOutput.start()
-                updateState(.playing)
-                startEndMonitorIfNeeded()
-                startDurationMonitor()
-                startFrequencyAnalysis()
-                emitCurrentPlaybackDuration()
             } catch {
+                stopEndMonitor()
+                stopDurationMonitor()
+                stopFrequencyAnalysis()
+                audioOutput.pause()
                 updateState(.paused)
                 throw error
             }
+            startEndMonitorIfNeeded()
+            emitCurrentPlaybackDuration()
 
         case .ended:
             try decoder.set(options: options)
@@ -182,8 +179,12 @@ actor PlaybackController {
         let rawDuration = decoder.currentPlaybackDuration()
         let duration = normalizedDuration(rawDuration)
         currentDuration = duration
+        let totalDuration = decoder.metadata.duration
         Task { @MainActor in
             AudioSessionHelper.updateElapsedTime(duration)
+            if let totalDuration, totalDuration >= MusicMetadata.minimumKnownDuration {
+                AudioSessionHelper.updatePlaybackDuration(Self.seconds(from: totalDuration))
+            }
         }
         playbackDurationContinuation.yield(duration)
     }

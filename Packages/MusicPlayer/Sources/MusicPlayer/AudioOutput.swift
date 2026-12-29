@@ -70,8 +70,8 @@ final class AudioOutput: @unchecked Sendable {
     }
 
     func start() throws {
-        if engine.isRunning {
-            engine.stop()
+        guard !engine.isRunning else {
+            return
         }
 
         try AudioSessionHelper.activatePlaybackSession()
