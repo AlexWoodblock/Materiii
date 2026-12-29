@@ -11,6 +11,8 @@ final class AudioAnalyzer: @unchecked Sendable {
     private static let spectralTiltDecibelsPerOctave: Float = 3.3
     private static let dynamicRangeDecibels: Float = 23
     private static let minimumLinearMagnitude: Float = 1e-6
+    private static let amplitudeGateLowerRMS: Float = 0.003
+    private static let amplitudeGateUpperRMS: Float = 0.03
 
     private let fftSize = 1024
     private let log2n: vDSP_Length
@@ -72,6 +74,10 @@ final class AudioAnalyzer: @unchecked Sendable {
         let count = accumulator.readLatest(into: &readBuffer, maxCount: fftSize)
         guard count == fftSize else { return }
 
+        var rms: Float = 0
+        vDSP_rmsqv(readBuffer, 1, &rms, vDSP_Length(fftSize))
+        let amplitudeGate = Self.amplitudeGate(rms: rms)
+
         vDSP_vmul(readBuffer, 1, window, 1, &readBuffer, 1, vDSP_Length(fftSize))
 
         realp.withUnsafeMutableBufferPointer { realBuf in
@@ -104,23 +110,23 @@ final class AudioAnalyzer: @unchecked Sendable {
             bucketAvgs[i] = sum / Float(range.count)
         }
 
-        let maxAvg = bucketAvgs.max() ?? 1
-        guard maxAvg > 0 else { return }
-
+        let maxAvg = bucketAvgs.max() ?? 0
         vDSP_vsmul(smoothed, 1, [Self.smoothingDecay], &smoothed, 1, vDSP_Length(Self.bucketCount))
 
-        for i in 0 ..< Self.bucketCount {
-            let linearNormalized = max(bucketAvgs[i] / maxAvg, Self.minimumLinearMagnitude)
-            let relativeDecibels = 20 * log10(linearNormalized)
-            let weightedDecibels = relativeDecibels + bucketTiltDecibels[i]
-            let normalized = min(
-                1,
-                max(
-                    0,
-                    (weightedDecibels + Self.dynamicRangeDecibels) / Self.dynamicRangeDecibels
+        if maxAvg > 0, amplitudeGate > 0 {
+            for i in 0 ..< Self.bucketCount {
+                let linearNormalized = max(bucketAvgs[i] / maxAvg, Self.minimumLinearMagnitude)
+                let relativeDecibels = 20 * log10(linearNormalized)
+                let weightedDecibels = relativeDecibels + bucketTiltDecibels[i]
+                let normalized = min(
+                    1,
+                    max(
+                        0,
+                        (weightedDecibels + Self.dynamicRangeDecibels) / Self.dynamicRangeDecibels
+                    )
                 )
-            )
-            smoothed[i] += Self.smoothingFactor * normalized
+                smoothed[i] += Self.smoothingFactor * normalized * amplitudeGate
+            }
         }
 
         lock.lock()
@@ -140,6 +146,17 @@ final class AudioAnalyzer: @unchecked Sendable {
         smoothed = [Float](repeating: 0, count: Self.bucketCount)
         latest = [Float](repeating: 0, count: Self.bucketCount)
         lock.unlock()
+    }
+
+    private static func amplitudeGate(rms: Float) -> Float {
+        let normalized = min(
+            1,
+            max(
+                0,
+                (rms - amplitudeGateLowerRMS) / (amplitudeGateUpperRMS - amplitudeGateLowerRMS)
+            )
+        )
+        return normalized * normalized * (3 - 2 * normalized)
     }
 
     private static func computeBucketTiltDecibels(
