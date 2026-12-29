@@ -428,7 +428,7 @@ final class PlayerViewModel {
             guard let self else { return }
             do {
                 try Task.checkCancellation()
-                let player = try await MusicPlayerFactory().createMusicPlayer(path: url, format: format)
+                let player = try await MusicPlayerFactory.createMusicPlayer(path: url, format: format)
                 try Task.checkCancellation()
                 self.player = player
 
