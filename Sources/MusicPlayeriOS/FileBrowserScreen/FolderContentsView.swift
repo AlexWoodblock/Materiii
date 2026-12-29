@@ -119,6 +119,7 @@ struct FolderContentsView: View {
                             } label: {
                                 Image(systemName: SystemImages.trash)
                             }
+                            .tint(FileBrowserStyles.destructiveTint)
                             .accessibilityLabel(String(localized: .filebrowserDelete))
                         }
                     }

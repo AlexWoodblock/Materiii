@@ -12,4 +12,5 @@ enum FileBrowserStyles {
     static let themeSwitcherBottomPadding: CGFloat = 12
     static let trackIndexWidth: CGFloat = 32
     static let rowSeparatorTint: Color = .primary.opacity(0.1)
+    static let destructiveTint: Color = .red
 }

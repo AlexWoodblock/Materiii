@@ -78,6 +78,7 @@ struct FileBrowserView: View {
                             } label: {
                                 Image(systemName: SystemImages.trash)
                             }
+                            .tint(FileBrowserStyles.destructiveTint)
                             .accessibilityLabel(String(localized: .filebrowserDelete))
 
                             Button {
