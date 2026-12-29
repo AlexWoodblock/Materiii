@@ -37,9 +37,21 @@ enum WaterBackgroundStyles {
     static let primarySpeed: Double = 0.55
     static let waveSampleCount = 56
 
+    // MARK: - Frequency Shape Response
+
+    static let frequencyShapeGain: CGFloat = 1.0
+    static let shapeSmoothingTimeConstant: TimeInterval = 0.14
+    static let lowFrequencyShapeBoost: Double = 0.4
+    static let midFrequencyShapeBoost: Double = 0.45
+    static let highFrequencyShapeBoost: Double = 0.6
+    static let shapePhaseDanceRange: Double = 1.1
+    static let tertiaryFrequencyRatio: Double = 2.7
+    static let tertiaryAmplitudeRatio: CGFloat = 0.24
+    static let tertiarySpeedRatio: Double = 1.45
+
     // MARK: - Energy Response
 
-    static let energyOpacityBoost: Double = 0.12
+    static let energyOpacityBoost: Double = 0.09
     static let waveGradientBottomOpacityMultiplier: Double = 0.28
     static let waveGradientCrestOpacityMultiplier: Double = 0.22
     static let waveGradientPeakLocation: Double = 0.4
