@@ -40,9 +40,17 @@ playground.xcworkspace
 .swiftpm/
 Packages/*/.swiftpm/
 
-# XcodeGen generated files
-*.xcodeproj
+# XcodeGen generated files (keep the resolved SwiftPM workspace lock file tracked)
 *.xcworkspace
+*.xcodeproj
+!Materiii.xcodeproj/
+Materiii.xcodeproj/*
+!Materiii.xcodeproj/project.xcworkspace/
+Materiii.xcodeproj/project.xcworkspace/*
+!Materiii.xcodeproj/project.xcworkspace/xcshareddata/
+Materiii.xcodeproj/project.xcworkspace/xcshareddata/*
+!Materiii.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+!Materiii.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 Supporting/*
 !Supporting/Signing.xcconfig.example
 

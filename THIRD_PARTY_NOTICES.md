@@ -21,7 +21,7 @@ belong to their respective owners.
 | highly_experimental (bundled in OpenPSF) | Included in OpenPSF | GPL-3.0-or-later | Neill Corlett, kode54, and contributors |
 | psflib (bundled in OpenPSF) | Included in OpenPSF | MIT | Christopher Snowhill, 2012-2015 |
 | OpenBIOS (embedded in OpenPSF) | `openbios-he.bin.zlib` | MIT | PCSX-Redux authors, 2019 |
-| swift-log | SwiftPM dependency (workspace lock currently 1.17.2; package locks 1.15.0/1.18.0) | Apache-2.0 | The SwiftLog Project; SwiftNIO attribution in NOTICE |
+| swift-log | 1.17.2 (`c7413d967b97aae67c46452bf7645bdb7b200e8e`), locked in workspace and package `Package.resolved` files | Apache-2.0 | The SwiftLog Project; SwiftNIO attribution in NOTICE |
 | swift-atomics | 1.3.1 (`0442cb5a3f98ab802acb777929fdb446bda11a34`) | Apache-2.0 with Swift Runtime Library Exception | Apple Inc. and the Swift project authors |
 | ZIPFoundation | 0.9.21 (`e7048f0569f0ba37df26f8357f560b9d25e9a284`) | MIT | Thomas Zoechling, 2017-2026 |
 
@@ -89,10 +89,8 @@ belong to their respective owners.
 ### swift-log
 
 - **Location:** SwiftPM dependency `https://github.com/apple/swift-log.git`
-- **Version:** resolved by SwiftPM; the current workspace lock uses 1.17.2
-  (`c7413d967b97aae67c46452bf7645bdb7b200e8e`), while individual package
-  locks resolve 1.15.0/1.18.0. The Apache-2.0 license and NOTICE are identical
-  across these versions.
+- **Version:** 1.17.2 (`c7413d967b97aae67c46452bf7645bdb7b200e8e`), pinned across
+  the Xcode workspace and package `Package.resolved` files.
 - **License:** Apache-2.0 (`LICENSES/Apache-2.0.txt`)
 - **NOTICE:** `LICENSES/swift-log-NOTICE.txt`, including attribution to
   SwiftNIO for derived lock implementation and scripts.
