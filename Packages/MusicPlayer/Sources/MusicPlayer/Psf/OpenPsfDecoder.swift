@@ -8,7 +8,6 @@ enum PsfError: Error {
     case invalidPSFFile(String)
     case startFailed(String)
     case renderFailed(String)
-    case psf2NotSupported
 }
 
 extension PsfError: LocalizedError {
@@ -24,8 +23,6 @@ extension PsfError: LocalizedError {
             String(localized: .errorStartPSFTrackFailed(message))
         case let .renderFailed(message):
             String(localized: .errorRenderPSFAudioFailed(message))
-        case .psf2NotSupported:
-            String(localized: .errorPsf2NotSupported)
         }
     }
 }
@@ -38,13 +35,10 @@ final class OpenPsfDecoder: AudioDecoder, @unchecked Sendable {
 
     private static let psfExtension = "psf"
     private static let minipsfExtension = "minipsf"
-    private static let psf2Extension = "psf2"
     private static let playStationSystemName = "PlayStation"
-    private static let playStation2SystemName = "PlayStation 2"
     private static let defaultLengthMilliseconds: Int32 = 170_000
     private static let defaultFadeMilliseconds: Int32 = 10000
     private static let maximumDecodeFrames = 1024
-    private static let psf2Magic = Data([0x50, 0x53, 0x46, 0x02])
 
     private static let coreInitialized: Bool = openpsf_initialize_psx_core_embedded()
 
@@ -66,10 +60,6 @@ final class OpenPsfDecoder: AudioDecoder, @unchecked Sendable {
         }
 
         self.path = path
-
-        if try Self.hasPrefix(path: path, bytes: Self.psf2Magic) {
-            throw PsfError.psf2NotSupported
-        }
 
         guard Self.coreInitialized else {
             throw PsfError.startFailed(String(localized: .errorStartFailed))
@@ -102,10 +92,6 @@ final class OpenPsfDecoder: AudioDecoder, @unchecked Sendable {
     static func readMetadata(path: URL) throws -> MusicMetadata {
         guard FileManager.default.fileExists(atPath: path.path) else {
             throw PsfError.fileDoesNotExist(path)
-        }
-
-        if try hasPrefix(path: path, bytes: psf2Magic) {
-            throw PsfError.psf2NotSupported
         }
 
         guard let created = openpsf_create() else {
@@ -243,13 +229,6 @@ final class OpenPsfDecoder: AudioDecoder, @unchecked Sendable {
         renderedFrames = 0
     }
 
-    private static func hasPrefix(path: URL, bytes: Data) throws -> Bool {
-        let handle = try FileHandle(forReadingFrom: path)
-        defer { try? handle.close() }
-        let header = try handle.read(upToCount: bytes.count) ?? Data()
-        return header == bytes
-    }
-
     private static func readTags(from psf: OpaquePointer) -> [String: String] {
         let count = Int(openpsf_get_tag_count(psf))
         var tags: [String: String] = [:]
@@ -313,8 +292,6 @@ final class OpenPsfDecoder: AudioDecoder, @unchecked Sendable {
         case psfExtension,
              minipsfExtension:
             playStationSystemName
-        case psf2Extension:
-            playStation2SystemName
         default:
             nil
         }

@@ -1,7 +1,8 @@
 # Materiii
 
 Materiii is a game-music player for iOS, built with SwiftUI and UIKit, with
-audio engines for libgme formats and PlayStation PSF files (via OpenPSF).
+audio engines for libgme formats and PlayStation PSF1/minipsf files (via
+OpenPSF; PSF2 is not supported).
 
 ## Requirements
 
@@ -47,7 +48,7 @@ xcodebuild test -project Materiii.xcodeproj -scheme Materiii \
 - `Packages/MusicPlayer/` — audio playback engine and Swift decoders.
   - `Packages/MusicPlayer/Sources/CLibgme/` — vendored libgme C/C++ source.
   - `Packages/MusicPlayer/Sources/MusicPlayer/Psf/OpenPsfDecoder.swift` —
-    OpenPSF-backed PSF decoder.
+    OpenPSF-backed PSF1/minipsf decoder.
 - `Packages/OpenPSF/` — vendored OpenPSF 2.2.0 packaged for SwiftPM.
 - `Packages/MetadataDB/` — CoreData metadata cache/resolver.
 - `Packages/Importing/` — file importer and archive import.

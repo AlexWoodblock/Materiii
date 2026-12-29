@@ -13,12 +13,11 @@ public enum SystemTypeResolver {
     private static let vgzExtension = "vgz"
     private static let psfExtension = "psf"
     private static let minipsfExtension = "minipsf"
-    private static let psf2Extension = "psf2"
 
     public static let supportedExtensions: [String] = [
         ayExtension, gbsExtension, gymExtension, hesExtension, kssExtension,
         nsfExtension, sapExtension, spcExtension, vgmExtension, vgzExtension,
-        psfExtension, minipsfExtension, psf2Extension,
+        psfExtension, minipsfExtension,
     ]
 
     public static let supportExtensions: Set<String> = ["psflib"]
@@ -51,8 +50,7 @@ public enum SystemTypeResolver {
              Self.vgzExtension:
             return .masterSystem
         case Self.psfExtension,
-             Self.minipsfExtension,
-             Self.psf2Extension:
+             Self.minipsfExtension:
             return .playStation
         default:
             return nil

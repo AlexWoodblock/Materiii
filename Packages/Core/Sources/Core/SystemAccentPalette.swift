@@ -25,7 +25,6 @@ public enum SystemAccentPalette {
     private static let vgzExtension = "vgz"
     private static let minipsfExtension = "minipsf"
     private static let psfExtension = "psf"
-    private static let psf2Extension = "psf2"
 
     private static let zxSpectrumSystem = "zx spectrum"
     private static let gameBoySystem = "game boy"
@@ -167,8 +166,7 @@ public enum SystemAccentPalette {
             atariSystem
         case spcExtension:
             snesSystem
-        case psfExtension,
-             psf2Extension:
+        case psfExtension:
             playStationSystem
         default:
             fileExtension

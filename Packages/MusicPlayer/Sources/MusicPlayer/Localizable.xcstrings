@@ -121,18 +121,6 @@
         }
       }
     },
-    "error.psf2NotSupported" : {
-      "comment" : "Error when trying to play a PSF2 file",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PSF2 format is not supported"
-          }
-        }
-      }
-    },
     "error.renderAudioFailed" : {
       "comment" : "Error when rendering audio fails. Format: %@ = C library error message",
       "extractionState" : "manual",

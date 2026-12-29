@@ -82,7 +82,8 @@ belong to their respective owners.
 - **Local modifications:** SwiftPM packaging, source layout adjustments, and a
   generated `openbios_data.inc` from `openbios-he.bin.zlib`. The upstream
   `r3000dis.c`/`r3000dis.h` are excluded from the SwiftPM target (not built by
-  upstream CMake either).
+  upstream CMake either). Materiii exposes only PSF1/minipsf playback; PSF2
+  files are not accepted by the app.
 
 ### swift-log
 
