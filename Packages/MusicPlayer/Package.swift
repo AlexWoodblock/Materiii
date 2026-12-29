@@ -41,6 +41,7 @@ let package = Package(
         .target(
             name: "CLibgme",
             exclude: [
+                "README.md",
                 "gme/ext/LICENSE",
             ],
             sources: ["CGME.c", "gme"],

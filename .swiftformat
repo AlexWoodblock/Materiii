@@ -12,5 +12,5 @@
 --trimwhitespace always
 --wraparguments before-first
 --wrapcollections before-first
---exclude ThirdParty,.build,Packages/*/Sources/CLibgme,Packages/*/Sources/CLibaopsf
+--exclude .build,Packages/*/Sources/CLibgme
 --enable wrapCaseBodies,wrapSwitchCases

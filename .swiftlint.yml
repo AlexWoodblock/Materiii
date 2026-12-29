@@ -3,11 +3,9 @@ included:
   - Packages
 
 excluded:
-  - ThirdParty
   - .build
   - Packages/*/.build
   - Packages/*/Sources/CLibgme
-  - Packages/*/Sources/CLibaopsf
 
 analyzer_rules:
   - unused_import
