@@ -288,6 +288,7 @@ struct PlayerView: View {
         }
         .frame(maxWidth: .infinity)
         .layoutPriority(1)
+        .debugMenu(importViewModel: importViewModel)
         .task(id: viewModel.metadataTrackID) {
             let previousTrackID = displayedTrackID
             displayedTrackID = viewModel.metadataTrackID
@@ -470,8 +471,9 @@ private struct PlayerEqualizerContent: View {
 }
 
 private struct ImportProgressRingView: View, Animatable {
-    private static let curveSubdivisions = 24
-    private static let segmentLengthLineWidthMultiplier: CGFloat = 0.5
+    private static let curveSubdivisions = 64
+    private static let sampleSpacingLineWidthMultiplier: CGFloat = 0.25
+    private static let chunkLengthLineWidthMultiplier: CGFloat = 1.5
 
     var progress: Double
     let lineWidth: CGFloat
@@ -499,33 +501,46 @@ private struct ImportProgressRingView: View, Animatable {
             guard let totalLength = cumulativeLengths.last, totalLength > 0 else { return }
 
             let targetLength = totalLength * clampedProgress
-            let segmentLength = max(lineWidth * Self.segmentLengthLineWidthMultiplier, 1)
-            var traveledLength: CGFloat = 0
+            let chunkLength = max(lineWidth * Self.chunkLengthLineWidthMultiplier, 1)
+            let sampleSpacing = max(lineWidth * Self.sampleSpacingLineWidthMultiplier, 1)
+            var chunkStart: CGFloat = 0
 
-            while traveledLength < targetLength {
-                let nextLength = min(traveledLength + segmentLength, targetLength)
+            while chunkStart < targetLength {
+                let chunkEnd = min(chunkStart + chunkLength, targetLength)
                 guard let startPoint = Self.point(
-                          at: traveledLength,
-                          points: points,
-                          cumulativeLengths: cumulativeLengths
-                      ),
-                      let endPoint = Self.point(at: nextLength, points: points, cumulativeLengths: cumulativeLengths)
-                else {
+                    at: chunkStart,
+                    points: points,
+                    cumulativeLengths: cumulativeLengths
+                ) else {
                     break
                 }
 
-                let colorProgress = ((traveledLength + nextLength) / 2) / totalLength
+                var chunkPath = Path()
+                chunkPath.move(to: startPoint)
+                var sampleLength = chunkStart + sampleSpacing
+                while sampleLength < chunkEnd {
+                    if let samplePoint = Self.point(
+                        at: sampleLength,
+                        points: points,
+                        cumulativeLengths: cumulativeLengths
+                    ) {
+                        chunkPath.addLine(to: samplePoint)
+                    }
+                    sampleLength += sampleSpacing
+                }
+                if let endPoint = Self.point(at: chunkEnd, points: points, cumulativeLengths: cumulativeLengths) {
+                    chunkPath.addLine(to: endPoint)
+                }
+
+                let colorProgress = ((chunkStart + chunkEnd) / 2) / totalLength
                 let color = startColor.mix(with: endColor, by: colorProgress)
-                var segment = Path()
-                segment.move(to: startPoint)
-                segment.addLine(to: endPoint)
                 context.stroke(
-                    segment,
+                    chunkPath,
                     with: .color(color),
                     style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round)
                 )
 
-                traveledLength = nextLength
+                chunkStart = chunkEnd
             }
         }
         .shadow(color: glowColor, radius: glowRadius)

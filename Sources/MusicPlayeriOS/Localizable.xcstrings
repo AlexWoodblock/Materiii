@@ -1,609 +1,643 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "" : {
-
-    },
-    "alert.button.cancel" : {
-      "comment" : "Alert cancel button",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel"
+  "sourceLanguage": "en",
+  "strings": {
+    "": {},
+    "alert.button.cancel": {
+      "comment": "Alert cancel button",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
           }
         }
       }
     },
-    "alert.button.ok" : {
-      "comment" : "Alert dismiss button",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
+    "alert.button.ok": {
+      "comment": "Alert dismiss button",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         }
       }
     },
-    "alert.title.error" : {
-      "comment" : "Alert title for errors",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Error"
+    "alert.title.error": {
+      "comment": "Alert title for errors",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error"
           }
         }
       }
     },
-    "alert.title.success" : {
-      "comment" : "Alert title for successful operations",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Success"
+    "alert.title.success": {
+      "comment": "Alert title for successful operations",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Success"
           }
         }
       }
     },
-    "disclaimer.button.info" : {
-      "comment" : "Accessibility label for the info button in the playlist management view",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Info"
+    "disclaimer.button.info": {
+      "comment": "Accessibility label for the info button in the playlist management view",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info"
           }
         }
       }
     },
-    "disclaimer.close" : {
-      "comment" : "Close button for the disclaimer screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
+    "disclaimer.close": {
+      "comment": "Close button for the disclaimer screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
           }
         }
       }
     },
-    "disclaimer.intro" : {
-      "comment" : "Introductory disclaimer text for open-source software",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This app includes open-source software listed below. These components are provided \"as is\", without warranty of any kind. See each license for the full disclaimer and limitation of liability."
+    "disclaimer.intro": {
+      "comment": "Introductory disclaimer text for open-source software",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app includes open-source software listed below. These components are provided \"as is\", without warranty of any kind. See each license for the full disclaimer and limitation of liability."
           }
         }
       }
     },
-    "disclaimer.license.apache2" : {
-      "comment" : "Apache License 2.0 display name",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apache License 2.0"
+    "disclaimer.license.apache2": {
+      "comment": "Apache License 2.0 display name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apache License 2.0"
           }
         }
       }
     },
-    "disclaimer.license.apache2Exception" : {
-      "comment" : "Apache License 2.0 with Swift Runtime Library Exception display name",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apache License 2.0 with Swift Runtime Library Exception"
+    "disclaimer.license.apache2Exception": {
+      "comment": "Apache License 2.0 with Swift Runtime Library Exception display name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apache License 2.0 with Swift Runtime Library Exception"
           }
         }
       }
     },
-    "disclaimer.license.bsd3" : {
-      "comment" : "BSD 3-Clause License display name",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BSD 3-Clause License"
+    "disclaimer.license.bsd3": {
+      "comment": "BSD 3-Clause License display name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BSD 3-Clause License"
           }
         }
       }
     },
-    "disclaimer.license.gpl3" : {
-      "comment" : "GNU General Public License 3.0 or later display name",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GPL 3.0 or later"
+    "disclaimer.license.gpl3": {
+      "comment": "GNU General Public License 3.0 or later display name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPL 3.0 or later"
           }
         }
       }
     },
-    "disclaimer.license.lgpl21" : {
-      "comment" : "GNU Lesser General Public License 2.1 display name",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LGPL 2.1 or later"
+    "disclaimer.license.lgpl21": {
+      "comment": "GNU Lesser General Public License 2.1 display name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGPL 2.1 or later"
           }
         }
       }
     },
-    "disclaimer.license.mit" : {
-      "comment" : "MIT License display name",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MIT License"
+    "disclaimer.license.mit": {
+      "comment": "MIT License display name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIT License"
           }
         }
       }
     },
-    "disclaimer.openSource" : {
-      "comment" : "Section title for open-source software acknowledgements",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open-source software"
+    "disclaimer.openSource": {
+      "comment": "Section title for open-source software acknowledgements",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open-source software"
           }
         }
       }
     },
-    "disclaimer.sourceCode" : {
-      "comment" : "Link label for the corresponding source code repository",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Source code"
+    "disclaimer.sourceCode": {
+      "comment": "Link label for the corresponding source code repository",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source code"
           }
         }
       }
     },
-    "disclaimer.title" : {
-      "comment" : "Title of the disclaimer screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disclaimers"
+    "disclaimer.title": {
+      "comment": "Title of the disclaimer screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disclaimers"
           }
         }
       }
     },
-    "disclaimer.trademarks" : {
-      "comment" : "Trademark and affiliation disclaimer",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This app is not affiliated with, endorsed by, or sponsored by Nintendo, Sega, Sony, Yamaha, or any other trademark owner. Game titles, music, and trademarks belong to their respective owners."
+    "disclaimer.trademarks": {
+      "comment": "Trademark and affiliation disclaimer",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app is not affiliated with, endorsed by, or sponsored by Nintendo, Sega, Sony, Yamaha, or any other trademark owner. Game titles, music, and trademarks belong to their respective owners."
           }
         }
       }
     },
-    "error.unsupportedFileFormat" : {
-      "comment" : "Error shown when the music file format cannot be resolved",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unsupported file format"
+    "error.unsupportedFileFormat": {
+      "comment": "Error shown when the music file format cannot be resolved",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsupported file format"
           }
         }
       }
     },
-    "error.unsupportedMusicFileFormat" : {
-      "comment" : "Error description when a file format is not supported by the metadata resolver",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unsupported music file format"
+    "error.unsupportedMusicFileFormat": {
+      "comment": "Error description when a file format is not supported by the metadata resolver",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsupported music file format"
           }
         }
       }
     },
-    "filebrowser.delete" : {
-      "comment" : "Delete action for a playlist folder or track in the file browser",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete"
+    "filebrowser.delete": {
+      "comment": "Delete action for a playlist folder or track in the file browser",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
           }
         }
       }
     },
-    "filebrowser.rename" : {
-      "comment" : "Rename action for a playlist folder in the file browser",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rename"
+    "filebrowser.rename": {
+      "comment": "Rename action for a playlist folder in the file browser",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename"
           }
         }
       }
     },
-    "filebrowser.renameTitle" : {
-      "comment" : "Title of the alert for renaming a playlist folder",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rename playlist"
+    "filebrowser.renameTitle": {
+      "comment": "Title of the alert for renaming a playlist folder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename playlist"
           }
         }
       }
     },
-    "filebrowser.renamePlaceholder" : {
-      "comment" : "Placeholder for the playlist name text field",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Playlist name"
+    "filebrowser.renamePlaceholder": {
+      "comment": "Placeholder for the playlist name text field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlist name"
           }
         }
       }
     },
-    "filebrowser.renameInvalidName" : {
-      "comment" : "Error message shown when a playlist name is invalid",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter a valid playlist name."
+    "filebrowser.renameInvalidName": {
+      "comment": "Error message shown when a playlist name is invalid",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a valid playlist name."
           }
         }
       }
     },
-    "filebrowser.renameFolderExists" : {
-      "comment" : "Error message shown when a playlist with the new name already exists",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A playlist with this name already exists."
+    "filebrowser.renameFolderExists": {
+      "comment": "Error message shown when a playlist with the new name already exists",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A playlist with this name already exists."
           }
         }
       }
     },
-    "filebrowser.error" : {
-      "comment" : "Title shown when the file browser fails to load music folders",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Failed to load music"
+    "filebrowser.error": {
+      "comment": "Title shown when the file browser fails to load music folders",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to load music"
           }
         }
       }
     },
-    "filebrowser.empty" : {
-      "comment" : "Message shown when no music folders have been imported",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No music yet"
+    "filebrowser.empty": {
+      "comment": "Message shown when no music folders have been imported",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No music yet"
           }
         }
       }
     },
-    "filebrowser.emptyDescription" : {
-      "comment" : "Description shown when no music folders have been imported",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import music to get started."
+    "filebrowser.emptyDescription": {
+      "comment": "Description shown when no music folders have been imported",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import music to get started."
           }
         }
       }
     },
-    "filebrowser.emptyFolder" : {
-      "comment" : "Message shown when a folder has no supported audio files",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empty folder"
+    "filebrowser.emptyFolder": {
+      "comment": "Message shown when a folder has no supported audio files",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty folder"
           }
         }
       }
     },
-    "filebrowser.emptyFolderDescription" : {
-      "comment" : "Description shown when a folder has no supported audio files",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No supported audio files found in this folder."
+    "filebrowser.emptyFolderDescription": {
+      "comment": "Description shown when a folder has no supported audio files",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No supported audio files found in this folder."
           }
         }
       }
     },
-    "filebrowser.playAll" : {
-      "comment" : "Button to play all tracks in a folder",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Play All"
+    "filebrowser.playAll": {
+      "comment": "Button to play all tracks in a folder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play All"
           }
         }
       }
     },
-    "filebrowser.search.noResults" : {
-      "comment" : "Message shown when search yields no results in file browser",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No results"
+    "filebrowser.search.noResults": {
+      "comment": "Message shown when search yields no results in file browser",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results"
           }
         }
       }
     },
-    "filebrowser.search.noResultsDescription" : {
-      "comment" : "Description shown when search yields no results in file browser",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Try a different search term."
+    "filebrowser.search.noResultsDescription": {
+      "comment": "Description shown when search yields no results in file browser",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different search term."
           }
         }
       }
     },
-    "filebrowser.shuffleAll" : {
-      "comment" : "Button to shuffle all tracks in a folder",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shuffle All"
+    "filebrowser.shuffleAll": {
+      "comment": "Button to shuffle all tracks in a folder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shuffle All"
           }
         }
       }
     },
-    "filebrowser.title" : {
-      "comment" : "Navigation title for the file browser screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your music"
+    "filebrowser.title": {
+      "comment": "Navigation title for the file browser screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your music"
           }
         }
       }
     },
-    "import.completed" : {
-      "comment" : "Message when import completes with no skipped files, %lld = imported count",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Imported %lld files"
+    "import.completed": {
+      "comment": "Message when import completes with no skipped files, %lld = imported count",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported %lld files"
           }
         }
       }
     },
-    "import.completedWithSkipped" : {
-      "comment" : "Message when import completes with skipped files, %1$lld = imported, %2$lld = skipped",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Imported %1$lld, skipped %2$lld"
+    "import.completedWithSkipped": {
+      "comment": "Message when import completes with skipped files, %1$lld = imported, %2$lld = skipped",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported %1$lld, skipped %2$lld"
           }
         }
       }
     },
-    "import.defaultFolderName" : {
-      "comment" : "Default folder name for importing multiple files",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Imported Tracks"
+    "import.defaultFolderName": {
+      "comment": "Default folder name for importing multiple files",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported Tracks"
           }
         }
       }
     },
-    "import.failed" : {
-      "comment" : "Error message when import fails, %@ = error description",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import failed: %@"
+    "import.failed": {
+      "comment": "Error message when import fails, %@ = error description",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import failed: %@"
           }
         }
       }
     },
-    "import.folderNamePrompt" : {
-      "comment" : "Prompt for naming the import folder",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name this import"
+    "import.folderNamePrompt": {
+      "comment": "Prompt for naming the import folder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name this import"
           }
         }
       }
     },
-    "import.newFolder" : {
-      "comment" : "Button to create a new folder",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New Folder..."
+    "import.newFolder": {
+      "comment": "Button to create a new folder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Folder..."
           }
         }
       }
     },
-    "import.save" : {
-      "comment" : "Button to save the folder name and start importing",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save"
+    "import.save": {
+      "comment": "Button to save the folder name and start importing",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
           }
         }
       }
     },
-    "import.title" : {
-      "comment" : "Navigation title for the import screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Music Import"
+    "import.title": {
+      "comment": "Navigation title for the import screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music Import"
           }
         }
       }
     },
-    "metadata.unknown" : {
-      "comment" : "Fallback value when metadata is not available (artist, game, etc.)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown"
+    "metadata.unknown": {
+      "comment": "Fallback value when metadata is not available (artist, game, etc.)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown"
           }
         }
       }
     },
-    "player.addTracks" : {
-      "comment" : "Button in the empty player screen to add tracks",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add tracks"
+    "player.addTracks": {
+      "comment": "Button in the empty player screen to add tracks",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add tracks"
           }
         }
       }
     },
-    "player.selectPlaylist" : {
-      "comment" : "Button in the empty player screen to select a playlist",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Select your playlist"
+    "player.selectPlaylist": {
+      "comment": "Button in the empty player screen to select a playlist",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select your playlist"
           }
         }
       }
     },
-    "queue.header.nowPlaying" : {
-      "comment" : "Header text in the queue sheet indicating the currently playing track",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now playing"
+    "queue.header.nowPlaying": {
+      "comment": "Header text in the queue sheet indicating the currently playing track",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now playing"
           }
         }
       }
     },
-    "theme.dark" : {
-      "comment" : "Theme switcher dark mode option",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dark"
+    "theme.dark": {
+      "comment": "Theme switcher dark mode option",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
           }
         }
       }
     },
-    "theme.light" : {
-      "comment" : "Theme switcher light mode option",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Light"
+    "theme.light": {
+      "comment": "Theme switcher light mode option",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
           }
         }
       }
     },
-    "theme.system" : {
-      "comment" : "Theme switcher system theme option",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "System"
+    "theme.system": {
+      "comment": "Theme switcher system theme option",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        }
+      }
+    },
+    "debug.runImportAnimationSlowly": {
+      "comment": "Debug menu item that previews the import animation slowly",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run import animation slowly"
+          }
+        }
+      }
+    },
+    "debug.importAnimation.fileName": {
+      "comment": "Placeholder file name used by the debug slow import animation preview",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debug import animation"
+          }
+        }
+      }
+    },
+    "debug.menu.ui": {
+      "comment": "Debug menu submenu title for UI-related debug actions",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UI"
           }
         }
       }
     }
   },
-  "version" : "1.1"
+  "version": "1.1"
 }

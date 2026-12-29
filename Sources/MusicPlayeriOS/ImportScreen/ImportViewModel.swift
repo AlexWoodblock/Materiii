@@ -25,6 +25,12 @@ final class ImportViewModel {
     private static let minimumImportDisplaySeconds: TimeInterval = 1
     private static let progressTickInterval: Duration = .milliseconds(16)
 
+    #if DEBUG
+    private static let debugSlowImportDuration: TimeInterval = 8
+    private static let debugSlowImportTickInterval: Duration = .milliseconds(16)
+    private static let debugSlowImportCompletionDelay: Duration = .milliseconds(500)
+    #endif
+
     private let importer: Importer
 
     private(set) var state: ImportState = .idle
@@ -33,6 +39,9 @@ final class ImportViewModel {
 
     private var importStartDate: Date?
     private var importTickerTask: Task<Void, Never>?
+    #if DEBUG
+    private var debugImportTask: Task<Void, Never>?
+    #endif
     private var importID = 0
     private var actualProgress: Double = 0
     private var currentImportFile = ""
@@ -69,12 +78,45 @@ final class ImportViewModel {
     func hide() {
         importTickerTask?.cancel()
         importTickerTask = nil
+        #if DEBUG
+        debugImportTask?.cancel()
+        debugImportTask = nil
+        #endif
         importID += 1
         importStartDate = nil
         pendingFinalState = nil
         isPresented = false
         state = .idle
     }
+
+    #if DEBUG
+    func runImportAnimationSlowly() {
+        debugImportTask?.cancel()
+        importTickerTask?.cancel()
+        importTickerTask = nil
+        importID += 1
+        let id = importID
+        let currentFile = String(localized: .debugImportAnimationFileName)
+        state = .importing(progress: 0, currentFile: currentFile)
+
+        debugImportTask = Task { [weak self] in
+            let startDate = Date()
+            while !Task.isCancelled {
+                guard let self, importID == id else { return }
+                let elapsed = Date().timeIntervalSince(startDate)
+                let progress = min(elapsed / Self.debugSlowImportDuration, 1)
+                state = .importing(progress: progress, currentFile: currentFile)
+                if progress >= 1 {
+                    try? await Task.sleep(for: Self.debugSlowImportCompletionDelay)
+                    guard importID == id else { return }
+                    state = .idle
+                    return
+                }
+                try? await Task.sleep(for: Self.debugSlowImportTickInterval)
+            }
+        }
+    }
+    #endif
 
     func startFolderImport(folderURL: URL) {
         state = .pickingFolderName(defaultName: folderURL.lastPathComponent, folderURL: folderURL)
@@ -167,6 +209,10 @@ final class ImportViewModel {
     @discardableResult
     private func beginImport(currentFile: String) -> Int {
         importTickerTask?.cancel()
+        #if DEBUG
+        debugImportTask?.cancel()
+        debugImportTask = nil
+        #endif
         importID += 1
         let id = importID
         importStartDate = Date()
