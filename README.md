@@ -1,5 +1,7 @@
 # Materiii
 
+[![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/alexwoodblock0127)
+
 Materiii is a game-music player for iOS, built with SwiftUI and UIKit, with
 audio engines for libgme formats and PlayStation PSF1/minipsf files (via
 OpenPSF; PSF2 is not supported).
