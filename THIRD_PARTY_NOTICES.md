@@ -120,4 +120,4 @@ for the entire work (including OpenPSF and libgme) and the notices above.
 LGPL-2.1+ libgme is linked into the app; the GPL-3.0-or-later source release
 and notices satisfy its license terms. The former `CLibaopsf` Audio Overload
 SDK/MAME/Highly Experimental source tree has been removed from this release.
-See `PUBLISHING.md` for the release checklist.
+See `THIRD_PARTY_UPDATES.md` for dependency and license update procedures.

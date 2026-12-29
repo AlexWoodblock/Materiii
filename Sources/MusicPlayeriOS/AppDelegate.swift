@@ -4,6 +4,7 @@ import UIKit
 
 // TODOWDB: fix importing progress bar color
 // TODOWDB: fix color of delete button
+// TODOWDB: clean git history
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG
