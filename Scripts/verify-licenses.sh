@@ -28,6 +28,9 @@ REQUIRED_FILES=(
     "Packages/OpenPSF/LICENSES/GPL-3.0-or-later.txt"
     "Packages/OpenPSF/LICENSES/MIT-psflib.txt"
     "Packages/OpenPSF/LICENSES/MIT-OpenBIOS.txt"
+    "Packages/Libgme/LICENSES/LGPL-2.1-or-later.txt"
+    "Packages/Libgme/LICENSES/GPL-2.0.txt"
+    "Packages/Libgme/LICENSES/MIT-emu2413.txt"
 )
 
 for file in "${REQUIRED_FILES[@]}"; do
@@ -43,6 +46,12 @@ cmp -s "LICENSES/MIT-psflib.txt" "Packages/OpenPSF/LICENSES/MIT-psflib.txt" \
     || fail "OpenPSF psflib license differs from canonical copy"
 cmp -s "LICENSES/MIT-OpenBIOS.txt" "Packages/OpenPSF/LICENSES/MIT-OpenBIOS.txt" \
     || fail "OpenPSF OpenBIOS license differs from canonical copy"
+cmp -s "LICENSES/LGPL-2.1-or-later.txt" "Packages/Libgme/LICENSES/LGPL-2.1-or-later.txt" \
+    || fail "Libgme LGPL-2.1-or-later license differs from canonical copy"
+cmp -s "LICENSES/GPL-2.0.txt" "Packages/Libgme/LICENSES/GPL-2.0.txt" \
+    || fail "Libgme GPL-2.0 license differs from canonical copy"
+cmp -s "LICENSES/MIT-emu2413.txt" "Packages/Libgme/LICENSES/MIT-emu2413.txt" \
+    || fail "Libgme emu2413 license differs from canonical copy"
 
 APP_LICENSE_DIR="Sources/MusicPlayeriOS/DisclaimerScreen/Licenses"
 APP_LICENSE_PAIRS=(

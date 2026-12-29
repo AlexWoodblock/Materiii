@@ -72,8 +72,10 @@ xcodebuild test -project Materiii.xcodeproj -scheme Materiii \
 
 - `Sources/MusicPlayeriOS/` — iOS app UI and app lifecycle.
 - `Packages/Core/` — shared types (`MusicFormat`, system resolvers, images).
+- `Packages/Libgme/` — local `CLibgme` SwiftPM package wrapping vendored
+  [libgme](https://github.com/AlexWoodblock/game-music-emu) (fork of
+  [game-music-emu](https://github.com/libgme/game-music-emu) 0.6.5).
 - `Packages/MusicPlayer/` — audio playback engine and Swift decoders.
-  - `Packages/MusicPlayer/Sources/CLibgme/` — vendored libgme C/C++ source.
   - `Packages/MusicPlayer/Sources/MusicPlayer/Psf/OpenPsfDecoder.swift` —
     OpenPSF-backed PSF1/minipsf decoder.
 - `Packages/OpenPSF/` — vendored OpenPSF 2.2.0 packaged for SwiftPM.

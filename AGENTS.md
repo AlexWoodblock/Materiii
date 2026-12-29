@@ -4,8 +4,8 @@
 ## Project structure
 - `Sources/MusicPlayeriOS/` — iOS app entry point. UIKit (`@main` AppDelegate) hosts SwiftUI `PlayerView` via `UIHostingController`.
 - `Packages/Core/` — shared types (`MusicFormat`, `SystemTypeResolver`, `SystemImages`). Swift 6, no dependencies.
-- `Packages/MusicPlayer/` — audio engine. Exposes `MusicPlayer` protocol, `MusicPlayerFactory`, `DecoderMusicPlayer`. Depends on `Core`, `OpenPSF`, `swift-atomics`, and `swift-log`. Wraps:
-  - `CLibgme` — game music emulator (SPC, VGM, NSF, etc.)
+- `Packages/MusicPlayer/` — audio engine. Exposes `MusicPlayer` protocol, `MusicPlayerFactory`, `DecoderMusicPlayer`. Depends on `Core`, `Libgme`, `OpenPSF`, `swift-atomics`, and `swift-log`. Wraps:
+  - `CLibgme` (in `Packages/Libgme`) — game music emulator (SPC, VGM, NSF, etc.)
   - `COpenPSF` (in `Packages/OpenPSF`) — PSF1/minipsf player library (GPL-3.0-or-later; PSF2 is not supported by the app)
 - `Packages/MetadataDB/` — CoreData-backed metadata cache + resolver protocol.
 - `Packages/Importing/` — file importer actor (`Importer`) with injected `ExtensionFilter`. Copies supported files into the app's music directory and triggers detached indexing via `MetadataCache`. Depends on `Core` + `MetadataDB`.

@@ -19,4 +19,5 @@ applies to original Materiii code and is compatible with all components below.
 
 See `../THIRD_PARTY_NOTICES.md` for component versions, copyright holders,
 source URLs, and local modifications. `Packages/OpenPSF/LICENSES/` contains the
-same OpenPSF/psflib/OpenBIOS texts colocated with the vendored source.
+same OpenPSF/psflib/OpenBIOS texts, and `Packages/Libgme/LICENSES/` contains
+the libgme/emu2413 texts, colocated with their vendored source packages.

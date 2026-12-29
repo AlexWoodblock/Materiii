@@ -8,7 +8,7 @@ FORK_URL="${LIBGME_FORK_URL:-git@github.com:AlexWoodblock/game-music-emu.git}"
 LICENSE_DIR="$REPO_ROOT/LICENSES"
 LGPL_LICENSE="$LICENSE_DIR/LGPL-2.1-or-later.txt"
 GPL_LICENSE="$LICENSE_DIR/GPL-2.0.txt"
-VENDORED_DIR="$REPO_ROOT/Packages/MusicPlayer/Sources/CLibgme/gme"
+VENDORED_DIR="$REPO_ROOT/Packages/Libgme/Sources/CLibgme/gme"
 
 if [[ ! -d "$VENDORED_DIR" ]]; then
     echo "Missing vendored libgme directory: $VENDORED_DIR" >&2
@@ -63,7 +63,7 @@ cat > "$WORK_DIR/README.md" <<EOF
 
 This repository contains the libgme 0.6.5 source used by the Materiii app.
 
-The \`gme/\` directory is synced from \`Packages/MusicPlayer/Sources/CLibgme/gme\` in the [Materiii repository](https://github.com/AlexWoodblock/Player) by \`Scripts/upload-libgme.sh\`.
+The \`gme/\` directory is synced from \`Packages/Libgme/Sources/CLibgme/gme\` in the [Materiii repository](https://github.com/AlexWoodblock/Player) by \`Scripts/upload-libgme.sh\`.
 
 - Materiii source commit: \`$APP_COMMIT\`
 - Sync tag: \`$FORK_TAG\`

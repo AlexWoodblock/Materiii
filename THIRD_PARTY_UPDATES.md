@@ -21,12 +21,12 @@ whenever a dependency is updated.
    (version, copyright, license name, source URL).
 6. Run the iOS build and `PSFDecoderTests`.
 
-## libgme (`Packages/MusicPlayer/Sources/CLibgme/gme`)
+## libgme (`Packages/Libgme/Sources/CLibgme/gme`)
 
 1. Update the vendored `gme/` tree and keep local changes marked with author
    and date in the modified files.
 2. Update version/copyright notices in `LICENSES/`, `THIRD_PARTY_NOTICES.md`,
-   `Packages/MusicPlayer/Sources/CLibgme/README.md`, and the app Disclaimers.
+   `Packages/Libgme/README.md`, and the app Disclaimers.
 3. Run `Scripts/upload-libgme.sh` to publish the matching fork source and
    license notices to <https://github.com/AlexWoodblock/game-music-emu>.
 4. Verify the fork contains the matching `gme/` tree, `license.txt`,

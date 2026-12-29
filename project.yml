@@ -16,6 +16,8 @@ packages:
     path: Packages/MetadataDB
   Importing:
     path: Packages/Importing
+  Libgme:
+    path: Packages/Libgme
   OpenPSF:
     path: Packages/OpenPSF
   swift-log:

@@ -29,7 +29,7 @@ belong to their respective owners.
 
 ### libgme (Game Music Emu)
 
-- **Location:** `Packages/MusicPlayer/Sources/CLibgme/gme/`
+- **Location:** `Packages/Libgme/Sources/CLibgme/gme/`
 - **Upstream:** <https://github.com/libgme/game-music-emu> (version 0.6.5)
 - **Source used by Materiii:** <https://github.com/AlexWoodblock/game-music-emu>
 - **License:** GNU Lesser General Public License, version 2.1 or later
@@ -45,7 +45,7 @@ belong to their respective owners.
 
 ### Nuked OPN2
 
-- **Location:** `Packages/MusicPlayer/Sources/CLibgme/gme/Ym2612_Nuked.cpp`
+- **Location:** `Packages/Libgme/Sources/CLibgme/gme/Ym2612_Nuked.cpp`
 - **Upstream basis:** Nuked OPN2 (Yamaha YM3438 emulator) by Alexey Khokholov
   (Nuke.YKT), integrated into libgme.
 - **License:** LGPL-2.1-or-later, as stated in the file header and covered by
@@ -54,11 +54,11 @@ belong to their respective owners.
 
 ### emu2413
 
-- **Location:** `Packages/MusicPlayer/Sources/CLibgme/gme/ext/`
+- **Location:** `Packages/Libgme/Sources/CLibgme/gme/ext/`
 - **Upstream:** <https://github.com/digital-sound-antiques/emu2413>
   (v1.5.9)
 - **License:** MIT (`LICENSES/MIT-emu2413.txt`; also
-  `CLibgme/gme/ext/LICENSE`). The local license text matches upstream tag
+  `Packages/Libgme/Sources/CLibgme/gme/ext/LICENSE`). The local license text matches upstream tag
   `1.5.9` verbatim.
 - **Local modifications:** The vendored copy is the emu2413 revision shipped
   inside libgme 0.6.5, which includes libgme's own patches relative to the
