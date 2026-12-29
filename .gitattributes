@@ -1,0 +1,3 @@
+# Third-party C/C++ emulator sources are vendored dependencies, not project languages.
+Packages/Libgme/Sources/CLibgme/** linguist-vendored
+Packages/OpenPSF/Sources/COpenPSF/** linguist-vendored
