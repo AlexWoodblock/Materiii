@@ -4,7 +4,9 @@ included:
 
 excluded:
   - .build
+  - build
   - Packages/*/.build
+  - Packages/*/build
   - Packages/*/Sources/CLibgme
 
 analyzer_rules:

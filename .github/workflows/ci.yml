@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: brew install xcodegen swiftlint swiftformat
+
+      - name: Verify license and notice sync
+        run: bash Scripts/verify-licenses.sh
+
+      - name: Check Swift formatting
+        run: swiftformat --lint --config .swiftformat .
+
+      - name: Run SwiftLint
+        run: swiftlint lint --config .swiftlint.yml --strict
+
+      - name: Generate Xcode project
+        run: |
+          cp Supporting/Signing.xcconfig.example Supporting/Signing.xcconfig
+          xcodegen generate
+
+      - name: Build and test
+        run: |
+          xcodebuild test \
+            -project Materiii.xcodeproj \
+            -scheme Materiii \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+            -derivedDataPath build/ci
