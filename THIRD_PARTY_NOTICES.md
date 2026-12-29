@@ -39,8 +39,9 @@ belong to their respective owners.
   compressed VGM support (fork commit `94f7d5b...`, 2026-12-24). The Materiii
   fork is generated from the vendored source by `Scripts/upload-libgme.sh`.
 - **Note:** Upstream states that using the MAME YM2612 emulator backend changes
-  the library's license to GPL-2.0-or-later. Materiii enables the Nuked OPN2
-  backend (`VGM_YM2612_NUKED`), not the MAME backend.
+  the library's license to GPL-2.0-or-later. Materiii enables and ships only the
+  Nuked OPN2 backend (`VGM_YM2612_NUKED`); unused alternate `Ym2612_MAME.*` and
+  `Ym2612_GENS.*` source files were removed from the fork.
 
 ### Nuked OPN2
 
