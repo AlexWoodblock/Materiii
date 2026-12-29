@@ -60,6 +60,9 @@ class PlayerStyles {
     static let playbackBounceSpringDamping: Double = 0.55
     static let queueSpringResponse: Double = 0.35
     static let queueSpringDamping: Double = 0.7
+    static let themeSwitcherSpringResponse: Double = 0.32
+    static let themeSwitcherSpringDamping: Double = 0.72
+    static let themeSwitcherOptionTransitionScale: CGFloat = 0.7
 
     // MARK: - Sheet
 
