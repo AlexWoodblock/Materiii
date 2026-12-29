@@ -156,14 +156,11 @@ public actor Importer {
 
             let normalizedPath = entry.path.replacingOccurrences(of: "\\", with: "/")
             let components = normalizedPath.split(separator: "/").map(String.init)
-            guard !components.isEmpty else { continue }
-            guard !components.contains(where: { $0.hasPrefix(".") || $0 == "__MACOSX" }) else { continue }
-
-            guard let fileName = components.last, !fileName.isEmpty else { continue }
+            guard !components.isEmpty, !components.contains(where: { $0.hasPrefix(".") || $0 == "__MACOSX" }),
+                  let fileName = components.last, !fileName.isEmpty else { continue }
             let isMusicFile = SystemTypeResolver.resolve(byPath: fileName) != nil
             let isSupportFile = SystemTypeResolver.isSupportFile(byPath: fileName)
-            guard isMusicFile || isSupportFile else { continue }
-            guard seenFileNames.insert(fileName).inserted else { continue }
+            guard isMusicFile || isSupportFile, seenFileNames.insert(fileName).inserted else { continue }
 
             entries.append((entry: entry, fileName: fileName))
         }

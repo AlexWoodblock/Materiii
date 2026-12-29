@@ -38,9 +38,11 @@ struct QueueView: View {
     }
 
     var body: some View {
-        let originalIndices = Dictionary(uniqueKeysWithValues: viewModel.originalTracks
-            .enumerated()
-            .map { ($1.id, $0 + 1) })
+        let originalIndices = Dictionary(
+            uniqueKeysWithValues: viewModel.originalTracks
+                .enumerated()
+                .map { ($1.id, $0 + 1) }
+        )
         ScrollViewReader { proxy in
             ZStack(alignment: .topLeading) {
                 List {
@@ -145,11 +147,13 @@ struct QueueView: View {
                 x: 0,
                 y: PlayerStyles.baseUnit / 2
             )
-            .overlay(RoundedRectangle(cornerRadius: PlayerStyles.sheetCornerRadius)
-                .stroke(
-                    PlayerStyles.glassStrokeColor.opacity(PlayerStyles.strokeOpacity),
-                    lineWidth: PlayerStyles.strokeLineWidth
-                ))
+            .overlay(
+                RoundedRectangle(cornerRadius: PlayerStyles.sheetCornerRadius)
+                    .stroke(
+                        PlayerStyles.glassStrokeColor.opacity(PlayerStyles.strokeOpacity),
+                        lineWidth: PlayerStyles.strokeLineWidth
+                    )
+            )
     }
 
     private var header: some View {

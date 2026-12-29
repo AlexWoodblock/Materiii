@@ -35,10 +35,11 @@ struct AnimatedEqualizer: View {
 
     private func startAnimations() {
         for (index, config) in EqualizerStyles.barAnimations.enumerated() {
-            withAnimation(.easeInOut(duration: config.duration)
-                .repeatForever(autoreverses: true)
-                .delay(config.delay))
-            {
+            withAnimation(
+                .easeInOut(duration: config.duration)
+                    .repeatForever(autoreverses: true)
+                    .delay(config.delay)
+            ) {
                 heights[index] = config.targetHeight
             }
         }

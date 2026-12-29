@@ -188,8 +188,7 @@ public actor MetadataCache {
                 let file = urls[nextIndex]
                 nextIndex += 1
                 group.addTask {
-                    guard !Task.isCancelled else { return nil }
-                    guard let metadata = try? await resolver.resolveMetadata(at: file) else {
+                    guard !Task.isCancelled, let metadata = try? await resolver.resolveMetadata(at: file) else {
                         return nil
                     }
                     return Task.isCancelled ? nil : (file, metadata)
@@ -210,8 +209,7 @@ public actor MetadataCache {
                     let file = urls[nextIndex]
                     nextIndex += 1
                     group.addTask {
-                        guard !Task.isCancelled else { return nil }
-                        guard let metadata = try? await resolver.resolveMetadata(at: file) else {
+                        guard !Task.isCancelled, let metadata = try? await resolver.resolveMetadata(at: file) else {
                             return nil
                         }
                         return Task.isCancelled ? nil : (file, metadata)

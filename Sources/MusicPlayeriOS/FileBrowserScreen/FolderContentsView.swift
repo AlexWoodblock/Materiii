@@ -34,9 +34,11 @@ struct FolderContentsView: View {
     var body: some View {
         let trackURLs = viewModel.tracks(for: folderName)
         let metadata = viewModel.metadata(for: folderName)
-        let trackNumbers = Dictionary(uniqueKeysWithValues: trackURLs
-            .enumerated()
-            .map { ($1, $0 + 1) })
+        let trackNumbers = Dictionary(
+            uniqueKeysWithValues: trackURLs
+                .enumerated()
+                .map { ($1, $0 + 1) }
+        )
 
         return VStack {
             if trackURLs.isEmpty {

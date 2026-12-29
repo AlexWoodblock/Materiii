@@ -38,10 +38,12 @@ struct ThemeSwitcherPill: View {
                 x: 0,
                 y: PlayerStyles.baseUnit / 2
             )
-            .overlay(Capsule()
-                .stroke(
-                    PlayerStyles.glassStrokeColor.opacity(PlayerStyles.strokeOpacity),
-                    lineWidth: PlayerStyles.strokeLineWidth
-                ))
+            .overlay(
+                Capsule()
+                    .stroke(
+                        PlayerStyles.glassStrokeColor.opacity(PlayerStyles.strokeOpacity),
+                        lineWidth: PlayerStyles.strokeLineWidth
+                    )
+            )
     }
 }

@@ -61,11 +61,7 @@ final class OpenPsfDecoder: AudioDecoder, @unchecked Sendable {
 
         self.path = path
 
-        guard Self.coreInitialized else {
-            throw PsfError.startFailed(String(localized: .errorStartFailed))
-        }
-
-        guard let created = openpsf_create() else {
+        guard Self.coreInitialized, let created = openpsf_create() else {
             throw PsfError.startFailed(String(localized: .errorStartFailed))
         }
 

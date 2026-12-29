@@ -467,8 +467,7 @@ final class PlayerViewModel {
 
                 optionsTask = Task { [weak self] in
                     for await options in player.options {
-                        guard let self else { continue }
-                        guard !forcesLoopingForTrack else { continue }
+                        guard let self, !forcesLoopingForTrack else { continue }
                         isLooping = options.contains(.looping)
                         saveState()
                     }

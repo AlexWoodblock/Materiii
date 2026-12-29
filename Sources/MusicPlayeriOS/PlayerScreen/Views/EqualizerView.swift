@@ -60,10 +60,12 @@ struct EqualizerView: View {
                 x: 0,
                 y: PlayerStyles.baseUnit / 2
             )
-            .overlay(RoundedRectangle(cornerRadius: EqualizerViewStyles.glassCornerRadius)
-                .stroke(
-                    PlayerStyles.glassStrokeColor.opacity(PlayerStyles.strokeOpacity),
-                    lineWidth: PlayerStyles.strokeLineWidth
-                ))
+            .overlay(
+                RoundedRectangle(cornerRadius: EqualizerViewStyles.glassCornerRadius)
+                    .stroke(
+                        PlayerStyles.glassStrokeColor.opacity(PlayerStyles.strokeOpacity),
+                        lineWidth: PlayerStyles.strokeLineWidth
+                    )
+            )
     }
 }

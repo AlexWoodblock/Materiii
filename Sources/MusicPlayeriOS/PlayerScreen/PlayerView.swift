@@ -279,10 +279,12 @@ struct PlayerView: View {
             Color.clear
                 .contentShape(Rectangle())
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .gesture(DragGesture(minimumDistance: PlayerStyles.swipeTranslationThreshold)
-                    .onEnded { value in
-                        handleSwipe(value)
-                    })
+                .gesture(
+                    DragGesture(minimumDistance: PlayerStyles.swipeTranslationThreshold)
+                        .onEnded { value in
+                            handleSwipe(value)
+                        }
+                )
         }
         .frame(maxWidth: .infinity)
         .layoutPriority(1)
