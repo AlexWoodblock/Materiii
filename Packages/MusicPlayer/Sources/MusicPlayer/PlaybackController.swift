@@ -22,6 +22,7 @@ actor PlaybackController {
     private(set) var currentPlaybackState: MusicPlaybackState = .paused
     private(set) var currentDuration: Duration = .seconds(0)
     private(set) var options: MusicPlayerOptions = [.looping]
+    private(set) var playbackRate: Double = 1
 
     private var endMonitorTask: Task<Void, Never>?
     private var durationMonitorTask: Task<Void, Never>?
@@ -110,6 +111,16 @@ actor PlaybackController {
             try decoder.set(options: options)
             emitCurrentPlaybackDuration()
         }
+    }
+
+    func setPlaybackRate(_ rate: Double) {
+        let clampedRate = min(max(rate, AudioOutput.minimumPlaybackRate), AudioOutput.maximumPlaybackRate)
+        guard playbackRate != clampedRate else {
+            return
+        }
+
+        playbackRate = clampedRate
+        audioOutput.setPlaybackRate(clampedRate)
     }
 
     private func updateState(_ state: MusicPlaybackState) {

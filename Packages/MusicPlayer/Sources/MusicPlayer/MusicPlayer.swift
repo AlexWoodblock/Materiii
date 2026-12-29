@@ -19,6 +19,7 @@ public protocol MusicPlayer: Sendable {
     func pause() async
 
     func set(options: MusicPlayerOptions) async throws
+    func setPlaybackRate(_ rate: Double) async
 }
 
 public struct MusicPlayerOptions: OptionSet, Sendable {

@@ -20,4 +20,5 @@ public enum SystemImages {
     public static let moon = "moon"
     public static let infoCircle = "info.circle"
     public static let link = "link"
+    public static let checkmark = "checkmark"
 }

@@ -288,7 +288,7 @@ struct PlayerView: View {
         }
         .frame(maxWidth: .infinity)
         .layoutPriority(1)
-        .debugMenu(importViewModel: importViewModel)
+        .debugMenu(importViewModel: importViewModel, playerViewModel: viewModel)
         .task(id: viewModel.metadataTrackID) {
             let previousTrackID = displayedTrackID
             displayedTrackID = viewModel.metadataTrackID

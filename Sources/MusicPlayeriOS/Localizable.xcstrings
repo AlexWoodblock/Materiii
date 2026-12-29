@@ -637,6 +637,66 @@
           }
         }
       }
+    },
+    "debug.menu.playbackRate": {
+      "comment": "Debug menu submenu title for playback rate controls",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playback rate"
+          }
+        }
+      }
+    },
+    "debug.playbackRate.half": {
+      "comment": "Debug playback rate option for half speed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0.5x"
+          }
+        }
+      }
+    },
+    "debug.playbackRate.normal": {
+      "comment": "Debug playback rate option for normal speed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1x"
+          }
+        }
+      }
+    },
+    "debug.playbackRate.double": {
+      "comment": "Debug playback rate option for double speed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2x"
+          }
+        }
+      }
+    },
+    "debug.playbackRate.quadruple": {
+      "comment": "Debug playback rate option for quadruple speed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4x"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

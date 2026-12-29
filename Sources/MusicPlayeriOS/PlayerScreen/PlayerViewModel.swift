@@ -23,6 +23,7 @@ final class PlayerViewModel {
     private static let frequencyPollingInterval: Duration = .milliseconds(16)
     private static let lowPowerFrequencyPollingInterval: Duration = .milliseconds(100)
     private static let slowedFrequencyPollingInterval: Duration = .milliseconds(100)
+    private static let defaultPlaybackRate = 1.0
     private static let logger = Logger(label: "PlayerViewModel")
 
     let trackFactory: QueueTrackFactory
@@ -38,6 +39,7 @@ final class PlayerViewModel {
     private(set) var trackName: String = ""
     private(set) var fileName: String = ""
     private(set) var isLooping: Bool = true
+    private(set) var playbackRate: Double = PlayerViewModel.defaultPlaybackRate
     private(set) var hasLoadError: Bool = false
     private(set) var frequencyBuckets: [Float32] = .init(repeating: 0, count: 0)
     private(set) var canPlay: Bool = false
@@ -444,7 +446,7 @@ final class PlayerViewModel {
                     for await state in player.playbackStates {
                         guard let self else { continue }
                         playbackState = state
-                        await NowPlayingInfo.updatePlaybackRate(state == .playing ? 1 : 0)
+                        await NowPlayingInfo.updatePlaybackRate(state == .playing ? playbackRate : 0)
                         if state == .ended {
                             await next()
                         }
@@ -491,6 +493,7 @@ final class PlayerViewModel {
                 }
 
                 let savedOptions: MusicPlayerOptions = isLooping || forcesLoopingForTrack ? [.looping] : []
+                await player.setPlaybackRate(playbackRate)
                 try await player.set(options: savedOptions)
                 if autoPlay {
                     try await player.play()
@@ -572,6 +575,15 @@ final class PlayerViewModel {
             error = nil
         } catch {
             self.error = error.localizedDescription
+        }
+    }
+
+    func setPlaybackRate(_ rate: Double) async {
+        playbackRate = rate
+        guard let player else { return }
+        await player.setPlaybackRate(rate)
+        if playbackState == .playing {
+            await NowPlayingInfo.updatePlaybackRate(rate)
         }
     }
 

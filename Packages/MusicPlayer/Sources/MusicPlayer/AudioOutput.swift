@@ -14,12 +14,16 @@ extension AudioOutputError: LocalizedError {
 }
 
 final class AudioOutput: @unchecked Sendable {
+    static let minimumPlaybackRate = 0.25
+    static let maximumPlaybackRate = 4.0
+
     private static let maximumFramesToRender: AVAudioFrameCount = 4096
 
     private let decoder: any AudioDecoder
     private let engine = AVAudioEngine()
     private let renderBuffer: AudioRenderBuffer
     private let sourceNode: AVAudioSourceNode
+    private let varispeedNode = AVAudioUnitVarispeed()
     private let format: AVAudioFormat
     private let accumulator: AudioSampleAccumulator
 
@@ -63,10 +67,18 @@ final class AudioOutput: @unchecked Sendable {
             return noErr
         }
         sourceNode.auAudioUnit.maximumFramesToRender = Self.maximumFramesToRender
+        varispeedNode.auAudioUnit.maximumFramesToRender = Self.maximumFramesToRender
 
         engine.attach(sourceNode)
-        engine.connect(sourceNode, to: engine.mainMixerNode, format: format)
+        engine.attach(varispeedNode)
+        engine.connect(sourceNode, to: varispeedNode, format: format)
+        engine.connect(varispeedNode, to: engine.mainMixerNode, format: format)
         engine.prepare()
+    }
+
+    func setPlaybackRate(_ rate: Double) {
+        let clampedRate = min(max(rate, Self.minimumPlaybackRate), Self.maximumPlaybackRate)
+        varispeedNode.rate = Float(clampedRate)
     }
 
     func start() throws {

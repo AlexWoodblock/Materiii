@@ -73,4 +73,8 @@ final class DecoderMusicPlayer: MusicPlayer, Sendable {
     func set(options: MusicPlayerOptions) async throws {
         try await playbackController.set(options: options)
     }
+
+    func setPlaybackRate(_ rate: Double) async {
+        await playbackController.setPlaybackRate(rate)
+    }
 }
