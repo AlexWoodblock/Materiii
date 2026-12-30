@@ -73,6 +73,7 @@ targets:
       properties:
         CFBundleDisplayName: Materiii
         CFBundleName: Materiii
+        LSApplicationCategoryType: public.app-category.music
         UILaunchStoryboardName: ""
         LSSupportsOpeningDocumentsInPlace: true
         CFBundleDocumentTypes:
