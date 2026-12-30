@@ -24,6 +24,7 @@ final class PlayerViewModel {
     private static let lowPowerFrequencyPollingInterval: Duration = .milliseconds(100)
     private static let slowedFrequencyPollingInterval: Duration = .milliseconds(100)
     private static let defaultPlaybackRate = 1.0
+    private static let previousTrackRestartThreshold: TimeInterval = 5
     private static let logger = Logger(label: "PlayerViewModel")
 
     let trackFactory: QueueTrackFactory
@@ -319,6 +320,15 @@ final class PlayerViewModel {
     }
 
     func previous() async {
+        if elapsedSeconds > Self.previousTrackRestartThreshold, let player {
+            do {
+                try await player.restart()
+                error = nil
+            } catch {
+                self.error = error.localizedDescription
+            }
+            return
+        }
         guard let track = queueViewModel.previousTrack() else { return }
         trackTransitionDirection = .backward
         queueViewModel.currentTrack = track

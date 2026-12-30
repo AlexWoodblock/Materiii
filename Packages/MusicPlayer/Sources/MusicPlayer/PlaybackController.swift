@@ -85,6 +85,17 @@ actor PlaybackController {
         updateState(.paused)
     }
 
+    func restart() throws {
+        try decoder.requestRestart()
+        analyzer.reset()
+        accumulator.reset()
+        currentDuration = .zero
+        playbackDurationContinuation.yield(.zero)
+        Task { @MainActor in
+            AudioSessionHelper.updateElapsedTime(.zero)
+        }
+    }
+
     func set(options: MusicPlayerOptions) throws {
         self.options = options
         optionsContinuation.yield(options)

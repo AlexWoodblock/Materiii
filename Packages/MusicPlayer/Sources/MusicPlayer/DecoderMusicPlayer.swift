@@ -70,6 +70,10 @@ final class DecoderMusicPlayer: MusicPlayer, Sendable {
         await playbackController.pause()
     }
 
+    func restart() async throws {
+        try await playbackController.restart()
+    }
+
     func set(options: MusicPlayerOptions) async throws {
         try await playbackController.set(options: options)
     }

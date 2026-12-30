@@ -17,6 +17,7 @@ public protocol MusicPlayer: Sendable {
 
     func play() async throws
     func pause() async
+    func restart() async throws
 
     func set(options: MusicPlayerOptions) async throws
     func setPlaybackRate(_ rate: Double) async
